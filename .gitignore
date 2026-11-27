@@ -3,3 +3,4 @@ materials/
 data/
 __pycache__/
 *.npy
+outputs/cache/
