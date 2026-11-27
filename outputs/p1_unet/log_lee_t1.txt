@@ -1,0 +1,11 @@
+[lee_t1] ep   5 loss 0.9494 val F1 0.244 IoU 0.139 RelAreaErr +1.493
+[lee_t1] ep  10 loss 0.7343 val F1 0.390 IoU 0.242 RelAreaErr +1.938
+[lee_t1] ep  15 loss 0.6911 val F1 0.488 IoU 0.322 RelAreaErr -0.518
+[lee_t1] ep  20 loss 0.5676 val F1 0.533 IoU 0.364 RelAreaErr -0.315
+[lee_t1] ep  25 loss 0.5369 val F1 0.577 IoU 0.405 RelAreaErr -0.314
+[lee_t1] ep  30 loss 0.4962 val F1 0.595 IoU 0.424 RelAreaErr -0.165
+[lee_t1] ep  35 loss 0.4887 val F1 0.580 IoU 0.409 RelAreaErr -0.372
+[lee_t1] ep  40 loss 0.4633 val F1 0.611 IoU 0.440 RelAreaErr -0.202
+  name split    F1  IoU  Precision  Recall  Kappa  A_true_km2  A_pred_km2  A_soft_km2  RelAreaErr_agg  RelAreaErr_soft  MAE_tile_km2  MedRAE_tile  mIoU_tile  BoundaryF1
+lee_t1  test 0.773 0.63      0.655   0.942  0.717      376.03     540.561     543.978           0.438            0.447         0.362        0.562       0.46       0.495
+done in 2.5 min

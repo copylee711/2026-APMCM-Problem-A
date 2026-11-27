@@ -176,6 +176,7 @@ def main():
     ap.add_argument("--feats", default="", help="逗号分隔：dem（地形先验）、tex（SAR 纹理）、lee（Lee 斑点滤波）")
     ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
     ap.add_argument("--out", default="p1_unet")
+    ap.add_argument("--drop", default="", choices=["", "opt", "sar"], help="模态消融：置零光学或 SAR 通道")
     ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
     args = ap.parse_args()
     global TEX, AUG_GAIN, OUT
@@ -196,6 +197,10 @@ def main():
         x = make_inputs_lowmem(d)
     else:
         x = make_inputs(d, args.sar_norm, feats)
+    if args.drop == "opt":    # 模态消融：只用 SAR（光学 4 波段与 NDWI/NDVI 置零）
+        x[:, [0, 1, 2, 3, 5, 6]] = 0
+    elif args.drop == "sar":  # 只用灾前光学
+        x[:, 4] = 0
     name = args.name or f"unet_{args.encoder}_train{args.train}_{args.sar_norm}_aw{args.area_w}"
     out = OUT / name
     out.mkdir(parents=True, exist_ok=True)
