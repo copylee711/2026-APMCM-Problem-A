@@ -1,0 +1,9 @@
+train 3192  val 600  外部事件 6（验证事件 [101]）
+[C5_ext_tex_t1_valext_s1] ep   5 loss 0.7549 val F1 0.621 IoU 0.450 RelAreaErr -0.115
+[C5_ext_tex_t1_valext_s1] ep  10 loss 0.6869 val F1 0.634 IoU 0.464 RelAreaErr -0.187
+[C5_ext_tex_t1_valext_s1] ep  15 loss 0.6194 val F1 0.632 IoU 0.462 RelAreaErr -0.221
+[C5_ext_tex_t1_valext_s1] ep  20 loss 0.5917 val F1 0.631 IoU 0.461 RelAreaErr -0.278
+                   name     split    F1   IoU  Precision  Recall  Kappa  A_true_km2  A_pred_km2  A_soft_km2  RelAreaErr_agg  RelAreaErr_soft  MAE_tile_km2  MedRAE_tile  mIoU_tile  BoundaryF1
+C5_ext_tex_t1_valext_s1      test 0.838 0.721      0.783   0.901  0.802      376.03     433.091     428.699           0.152             0.14         0.177        0.358      0.513       0.596
+C5_ext_tex_t1_valext_s1 test-鄱阳湖区 0.838 0.721      0.783   0.901  0.802      376.03     433.091     428.699           0.152             0.14         0.177        0.358      0.513         NaN
+done in 8.3 min

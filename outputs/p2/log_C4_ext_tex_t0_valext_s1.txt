@@ -1,0 +1,9 @@
+train 3124  val 600  外部事件 6（验证事件 [101]）
+[C4_ext_tex_t0_valext_s1] ep   5 loss 0.6453 val F1 0.576 IoU 0.404 RelAreaErr -0.142
+[C4_ext_tex_t0_valext_s1] ep  10 loss 0.5891 val F1 0.599 IoU 0.428 RelAreaErr -0.423
+[C4_ext_tex_t0_valext_s1] ep  15 loss 0.5464 val F1 0.592 IoU 0.421 RelAreaErr -0.492
+[C4_ext_tex_t0_valext_s1] ep  20 loss 0.5226 val F1 0.574 IoU 0.402 RelAreaErr -0.551
+                   name     split    F1   IoU  Precision  Recall  Kappa  A_true_km2  A_pred_km2  A_soft_km2  RelAreaErr_agg  RelAreaErr_soft  MAE_tile_km2  MedRAE_tile  mIoU_tile  BoundaryF1
+C4_ext_tex_t0_valext_s1      test 0.749 0.598      0.903   0.639  0.693     557.275     394.546     367.384          -0.292           -0.341         0.408        0.416      0.427       0.602
+C4_ext_tex_t0_valext_s1 test-洞庭湖区 0.749 0.598      0.903   0.639  0.693     557.275     394.546     367.384          -0.292           -0.341         0.408        0.416      0.427         NaN
+done in 8.4 min

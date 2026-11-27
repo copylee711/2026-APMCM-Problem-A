@@ -74,7 +74,7 @@ def add_tex(x: torch.Tensor, on: bool) -> torch.Tensor:
     return torch.cat([x, m * v, sd * v, mn * v], 1)
 
 
-TEX_MASK = True
+TEX_MASK = False   # 默认旧实现：多种子对照中掩膜版未更优（见 docs/第2问结果.md §5.1）
 
 
 AUG_GAIN = 1.25
@@ -189,11 +189,12 @@ def main():
     ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
     ap.add_argument("--out", default="p1_unet")
     ap.add_argument("--drop", default="", choices=["", "opt", "sar"], help="模态消融：置零光学或 SAR 通道")
-    ap.add_argument("--legacy", action="store_true", help="复现旧实现：纹理池化不掩膜无效像元、增强后不截断")
+    ap.add_argument("--tex-mask", action="store_true", help="纹理池化掩膜无效像元、增强后截断到 [0,3]（对照用，未更优）")
+    ap.add_argument("--legacy", action="store_true", help="兼容旧参数：等同默认")
     ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
     args = ap.parse_args()
     global TEX, AUG_GAIN, OUT, TEX_MASK
-    TEX_MASK = not args.legacy
+    TEX_MASK = args.tex_mask and not args.legacy
     feats = [f for f in args.feats.split(",") if f]
     TEX, AUG_GAIN, OUT = "tex" in feats, args.aug_gain, ROOT / "outputs" / args.out
     if args.weights.lower() == "none":
