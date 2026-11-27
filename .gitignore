@@ -1,6 +1,7 @@
 .venv/
 materials/
-data/
+/data/
 __pycache__/
 *.npy
 outputs/cache/
+.env
