@@ -1,0 +1,16 @@
+{
+ "train": "ext0",
+ "epochs": 20,
+ "bs": 16,
+ "lr": 0.001,
+ "encoder": "resnet34",
+ "weights": "imagenet",
+ "area_w": 0.0,
+ "seed": 0,
+ "sar_norm": "scene",
+ "name": "C4_ext_tex_t0_valext",
+ "feats": "tex",
+ "aug_gain": 1.25,
+ "out": "p2",
+ "val": "ext"
+}
