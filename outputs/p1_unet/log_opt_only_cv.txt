@@ -1,0 +1,45 @@
+[opt_only_cv-f0] ep   5 loss 1.0970 val F1 0.315 IoU 0.187 RelAreaErr +2.263
+[opt_only_cv-f0] ep  10 loss 1.0414 val F1 0.504 IoU 0.336 RelAreaErr -0.536
+[opt_only_cv-f0] ep  15 loss 0.9993 val F1 0.349 IoU 0.212 RelAreaErr +2.535
+[opt_only_cv-f0] ep  20 loss 0.9534 val F1 0.556 IoU 0.385 RelAreaErr +0.137
+[opt_only_cv-f0] ep  25 loss 0.9253 val F1 0.597 IoU 0.426 RelAreaErr -0.110
+[opt_only_cv-f0] ep  30 loss 0.8853 val F1 0.614 IoU 0.443 RelAreaErr -0.081
+[opt_only_cv-f0] ep  35 loss 0.8886 val F1 0.618 IoU 0.448 RelAreaErr -0.193
+[opt_only_cv-f0] ep  40 loss 0.8596 val F1 0.614 IoU 0.443 RelAreaErr -0.168
+[opt_only_cv-f1] ep   5 loss 1.1715 val F1 0.591 IoU 0.420 RelAreaErr -0.423
+[opt_only_cv-f1] ep  10 loss 1.1020 val F1 0.790 IoU 0.652 RelAreaErr -0.053
+[opt_only_cv-f1] ep  15 loss 1.0125 val F1 0.633 IoU 0.463 RelAreaErr +0.993
+[opt_only_cv-f1] ep  20 loss 0.9693 val F1 0.833 IoU 0.714 RelAreaErr -0.047
+[opt_only_cv-f1] ep  25 loss 0.9258 val F1 0.836 IoU 0.719 RelAreaErr +0.006
+[opt_only_cv-f1] ep  30 loss 0.9044 val F1 0.838 IoU 0.722 RelAreaErr -0.001
+[opt_only_cv-f1] ep  35 loss 0.8818 val F1 0.841 IoU 0.725 RelAreaErr -0.008
+[opt_only_cv-f1] ep  40 loss 0.8746 val F1 0.840 IoU 0.724 RelAreaErr -0.022
+[opt_only_cv-f2] ep   5 loss 1.1456 val F1 0.401 IoU 0.251 RelAreaErr +1.071
+[opt_only_cv-f2] ep  10 loss 1.0670 val F1 0.427 IoU 0.272 RelAreaErr +1.544
+[opt_only_cv-f2] ep  15 loss 0.9834 val F1 0.572 IoU 0.400 RelAreaErr -0.426
+[opt_only_cv-f2] ep  20 loss 0.9318 val F1 0.569 IoU 0.398 RelAreaErr -0.131
+[opt_only_cv-f2] ep  25 loss 0.9083 val F1 0.547 IoU 0.376 RelAreaErr -0.105
+[opt_only_cv-f2] ep  30 loss 0.8683 val F1 0.606 IoU 0.435 RelAreaErr -0.309
+[opt_only_cv-f2] ep  35 loss 0.8552 val F1 0.619 IoU 0.448 RelAreaErr -0.275
+[opt_only_cv-f2] ep  40 loss 0.8413 val F1 0.615 IoU 0.444 RelAreaErr -0.209
+[opt_only_cv-f3] ep   5 loss 1.0604 val F1 0.663 IoU 0.496 RelAreaErr +0.017
+[opt_only_cv-f3] ep  10 loss 1.0177 val F1 0.731 IoU 0.576 RelAreaErr +0.349
+[opt_only_cv-f3] ep  15 loss 0.9567 val F1 0.731 IoU 0.576 RelAreaErr +0.229
+[opt_only_cv-f3] ep  20 loss 0.8914 val F1 0.804 IoU 0.673 RelAreaErr +0.279
+[opt_only_cv-f3] ep  25 loss 0.8699 val F1 0.865 IoU 0.762 RelAreaErr +0.105
+[opt_only_cv-f3] ep  30 loss 0.8391 val F1 0.841 IoU 0.726 RelAreaErr +0.131
+[opt_only_cv-f3] ep  35 loss 0.8180 val F1 0.842 IoU 0.727 RelAreaErr +0.100
+[opt_only_cv-f3] ep  40 loss 0.8093 val F1 0.851 IoU 0.740 RelAreaErr +0.090
+[opt_only_cv-f4] ep   5 loss 1.0805 val F1 0.175 IoU 0.096 RelAreaErr +1.323
+[opt_only_cv-f4] ep  10 loss 0.9831 val F1 0.565 IoU 0.394 RelAreaErr -0.290
+[opt_only_cv-f4] ep  15 loss 0.9850 val F1 0.257 IoU 0.148 RelAreaErr +0.942
+[opt_only_cv-f4] ep  20 loss 0.9435 val F1 0.570 IoU 0.399 RelAreaErr -0.440
+[opt_only_cv-f4] ep  25 loss 0.9110 val F1 0.722 IoU 0.564 RelAreaErr -0.142
+[opt_only_cv-f4] ep  30 loss 0.8629 val F1 0.703 IoU 0.542 RelAreaErr +0.048
+[opt_only_cv-f4] ep  35 loss 0.8491 val F1 0.682 IoU 0.517 RelAreaErr -0.142
+[opt_only_cv-f4] ep  40 loss 0.8388 val F1 0.668 IoU 0.501 RelAreaErr -0.292
+       name   split    F1   IoU  Precision  Recall  Kappa  A_true_km2  A_pred_km2  A_soft_km2  RelAreaErr_agg  RelAreaErr_soft  MAE_tile_km2  MedRAE_tile  mIoU_tile  BoundaryF1
+opt_only_cv      cv 0.775 0.633      0.788   0.763  0.721     933.305     903.814     970.709          -0.032            0.040         0.300        0.554      0.265       0.295
+opt_only_cv cv-鄱阳湖区 0.644 0.475      0.742   0.568  0.583     376.030     287.795     383.701          -0.235            0.020         0.347        0.591      0.226         NaN
+opt_only_cv cv-洞庭湖区 0.849 0.738      0.809   0.894  0.804     557.275     616.019     587.008           0.105            0.053         0.260        0.520      0.299         NaN
+done in 16.1 min

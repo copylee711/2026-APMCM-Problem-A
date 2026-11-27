@@ -1,0 +1,16 @@
+{
+ "train": "cv",
+ "epochs": 40,
+ "bs": 16,
+ "lr": 0.001,
+ "encoder": "resnet34",
+ "weights": "imagenet",
+ "area_w": 0.0,
+ "seed": 0,
+ "sar_norm": "scene",
+ "name": "lee_tex_cv",
+ "feats": "lee,tex",
+ "aug_gain": 1.25,
+ "out": "p1_unet",
+ "val": "att"
+}
