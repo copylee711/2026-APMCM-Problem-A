@@ -40,6 +40,21 @@ def make_inputs(d: data.Att1, sar_norm: str = "scene", feats=()) -> np.ndarray:
     return x.astype(np.float32)
 
 
+def make_inputs_lowmem(d: data.Att1, chunk: int = 256) -> np.ndarray:
+    """与 make_inputs 相同的 7 通道（SAR 按景归一化），分块计算、float16 存储，用于合并外部数据后的大样本。"""
+    ref = data.sar_scene_ref(d)
+    x = np.empty((len(d), 7) + d.sar.shape[1:], np.float16)
+    for s in range(0, len(d), chunk):
+        sl = slice(s, s + chunk)
+        o = np.asarray(d.opt[sl])
+        idx = data.indices(o)
+        sar = np.clip(np.asarray(d.sar[sl], np.float32) / np.maximum(ref[sl], 1)[:, None, None], 0, 3)
+        c = np.concatenate([o.astype(np.float32) / 255, sar[:, None], idx["ndwi"][:, None], idx["ndvi"][:, None]], 1)
+        c[~np.broadcast_to(d.valid[sl][:, None], c.shape)] = 0
+        x[sl] = c
+    return x
+
+
 def add_tex(x: torch.Tensor, on: bool) -> torch.Tensor:
     """SAR 局部纹理：5×5 局部均值、局部标准差、9×9 局部最小值（对斑点噪声和湿地边缘更稳健）。"""
     if not on:
@@ -90,7 +105,7 @@ def predict(model, x: np.ndarray, dev, bs=16, tta=True) -> np.ndarray:
     out = np.zeros((len(x), x.shape[2], x.shape[3]), np.float32)
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for i in range(0, len(x), bs):
-            xb = add_tex(torch.from_numpy(x[i:i + bs]).to(dev), TEX)
+            xb = add_tex(torch.from_numpy(x[i:i + bs]).to(dev).float(), TEX)
             if tta:
                 ps = []
                 for fl in [None, -1, -2]:
@@ -112,7 +127,7 @@ def train_one(x, d, tr_idx, va_idx, args, dev, tag):
     steps = args.epochs * int(np.ceil(len(tr_idx) / args.bs))
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.1)
     X = torch.from_numpy(x)
-    Y = torch.from_numpy(d.label.astype(np.float32))
+    Y = torch.from_numpy(d.label)
     V = torch.from_numpy(d.valid)
     best, best_state = -1, None
     for ep in range(args.epochs):
@@ -121,7 +136,7 @@ def train_one(x, d, tr_idx, va_idx, args, dev, tag):
         tl = 0.0
         for i in range(0, len(perm), args.bs):
             b = perm[i:i + args.bs]
-            xb, yb, vb = X[b].to(dev), Y[b].to(dev), V[b].to(dev)
+            xb, yb, vb = X[b].to(dev).float(), Y[b].to(dev).float(), V[b].to(dev)
             xyv = torch.cat([xb, yb[:, None], vb[:, None].float()], 1)
             xyv, _ = augment(xyv, xyv[:, :1])
             xb, yb, vb = xyv[:, :-2], xyv[:, -2], xyv[:, -1] > 0.5
@@ -169,13 +184,44 @@ def main():
         args.weights = None
     dev = torch.device("cuda")
     d = data.load()
-    x = make_inputs(d, args.sar_norm, feats)
+    ext = args.train.startswith("ext")
+    if ext:
+        # 外部数据 Sen2GF3Floods（已剔除与附件1重叠的整个事件）；region ≥100 为外部事件
+        assert "dem" not in feats and args.sar_norm == "scene"
+        from . import s2gf3
+        d = data.concat(d, s2gf3.load())
+        x = make_inputs_lowmem(d)
+    else:
+        x = make_inputs(d, args.sar_norm, feats)
     name = args.name or f"unet_{args.encoder}_train{args.train}_{args.sar_norm}_aw{args.area_w}"
     out = OUT / name
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
-    if args.train in ("0", "1"):
+    if ext:
+        # ext：只用外部事件训练，两个湖区都作测试；ext0/ext1：外部事件 + 该湖区训练，另一湖区测试
+        rng = np.random.default_rng(args.seed)
+        e_idx = np.where(d.region >= 100)[0]
+        ev = np.unique(d.region[e_idx])
+        meta = pd.read_csv(s2gf3.MM / "meta.csv")
+        va_ev = np.unique(100 + meta.event[meta.event_name == s2gf3.VAL_EVENT].values)   # 合肥事件做验证/早停
+        tr_idx = e_idx[~np.isin(d.region[e_idx], va_ev)]
+        va_idx = e_idx[np.isin(d.region[e_idx], va_ev)]
+        test_r = [0, 1]
+        if args.train in ("ext0", "ext1"):
+            tr_r = int(args.train[-1])
+            att = np.where(d.region < 100)[0]
+            folds = data.kfold_blocks(data.Att1(**{k: getattr(d, k)[att] for k in data.Att1.__dataclass_fields__}),
+                                      k=5, seed=args.seed)
+            in_tr = att[(d.region[att] == tr_r)]
+            f_tr = folds[d.region[att] == tr_r]
+            tr_idx = np.concatenate([tr_idx, va_idx, in_tr[f_tr != 0]])
+            va_idx = in_tr[f_tr == 0]
+            test_r = [1 - tr_r]
+        print(f"train {len(tr_idx)}  val {len(va_idx)}  外部事件 {len(ev)}（验证事件 {va_ev}）", flush=True)
+        model = train_one(x, d, tr_idx, va_idx, args, dev, name)
+        splits = [("test", np.where(np.isin(d.region, test_r))[0])]
+    elif args.train in ("0", "1"):
         tr_r = int(args.train)
         folds = data.kfold_blocks(d, k=5, seed=args.seed)
         in_tr = np.where(d.region == tr_r)[0]
@@ -210,9 +256,9 @@ def main():
         np.savez_compressed(out / f"prob_{split}.npz", ids=d.ids[idx], prob=(prob * 255).astype(np.uint8))
         for r in (0, 1):
             m = d.region[idx] == r
-            if m.any() and split == "cv":
+            if m.any() and (split == "cv" or ext):
                 sr, _ = metrics.evaluate(pred[m], d.label[idx][m], d.valid[idx][m], d.pix_area[idx][m], prob=prob[m])
-                rows.append(dict(name=name, split=f"cv-{data.REGION_NAMES[r]}", **sr))
+                rows.append(dict(name=name, split=f"{split}-{data.REGION_NAMES[r]}", **sr))
     if model is not None:
         torch.save(model.state_dict(), out / "model.pt")
     df = pd.DataFrame(rows)

@@ -102,6 +102,20 @@ def kfold_blocks(d: Att1, k: int = 5, seed: int = 0, size_deg: float = 0.25):
     return fold
 
 
+def concat(a: Att1, b: Att1) -> Att1:
+    """合并两个数据集（附件1 + 外部数据），region 编号须不冲突。"""
+    return Att1(**{k: np.concatenate([getattr(a, k), getattr(b, k)]) for k in Att1.__dataclass_fields__})
+
+
+def sar_scene_ref(d: Att1) -> np.ndarray:
+    """每个瓦片所在"景"（= region）有效 SAR 像元的 75 分位。"""
+    ref = np.zeros(len(d), np.float32)
+    for r in np.unique(d.region):
+        m = np.flatnonzero(d.region == r)
+        ref[m] = np.percentile(np.concatenate([d.sar[i][d.valid[i]][::7] for i in m]), 75)
+    return ref
+
+
 def sar_normalized(d: Att1, mode: str = "scene") -> np.ndarray:
     """SAR 归一化（输出约 0–3 的相对值）。
 
