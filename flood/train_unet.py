@@ -60,10 +60,21 @@ def add_tex(x: torch.Tensor, on: bool) -> torch.Tensor:
     if not on:
         return x
     s = x[:, 4:5]
-    m = F.avg_pool2d(s, 5, 1, 2, count_include_pad=False)
-    sd = (F.avg_pool2d(s * s, 5, 1, 2, count_include_pad=False) - m * m).clamp(min=0).sqrt()
-    mn = -F.max_pool2d(-s, 9, 1, 4)
-    return torch.cat([x, m, sd, mn], 1)
+    if not TEX_MASK:      # 旧实现（第2问 B/C 系列）：无效像元按 0 参与池化，黑边附近最小值被拉成 0
+        m = F.avg_pool2d(s, 5, 1, 2, count_include_pad=False)
+        sd = (F.avg_pool2d(s * s, 5, 1, 2, count_include_pad=False) - m * m).clamp(min=0).sqrt()
+        mn = -F.max_pool2d(-s, 9, 1, 4)
+        return torch.cat([x, m, sd, mn], 1)
+    # 掩膜池化：只用有效像元（SAR>0）计算邻域统计，无效像元输出置 0
+    v = (s > 0).float()
+    n = F.avg_pool2d(v, 5, 1, 2, count_include_pad=False).clamp(min=1e-6)
+    m = F.avg_pool2d(s * v, 5, 1, 2, count_include_pad=False) / n
+    sd = (F.avg_pool2d(s * s * v, 5, 1, 2, count_include_pad=False) / n - m * m).clamp(min=0).sqrt()
+    mn = -F.max_pool2d(-(s + (1 - v) * 3.0), 9, 1, 4)      # 无效像元填上限 3，不参与取最小
+    return torch.cat([x, m * v, sd * v, mn * v], 1)
+
+
+TEX_MASK = True
 
 
 AUG_GAIN = 1.25
@@ -80,7 +91,8 @@ def augment(x: torch.Tensor, y: torch.Tensor):
     a = AUG_GAIN
     g = torch.exp(torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(-np.log(a), np.log(a)))
     gam = torch.exp(torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(-np.log(a), np.log(a)))
-    x[:, 4] = (x[:, 4].clamp(min=0) * g) ** gam
+    s = (x[:, 4].clamp(min=0) * g) ** gam
+    x[:, 4] = s.clamp(max=3.0) if TEX_MASK else s     # 截断到输入尺度 [0,3]（旧实现未截断）
     return x, y
 
 
@@ -177,9 +189,11 @@ def main():
     ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
     ap.add_argument("--out", default="p1_unet")
     ap.add_argument("--drop", default="", choices=["", "opt", "sar"], help="模态消融：置零光学或 SAR 通道")
+    ap.add_argument("--legacy", action="store_true", help="复现旧实现：纹理池化不掩膜无效像元、增强后不截断")
     ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
     args = ap.parse_args()
-    global TEX, AUG_GAIN, OUT
+    global TEX, AUG_GAIN, OUT, TEX_MASK
+    TEX_MASK = not args.legacy
     feats = [f for f in args.feats.split(",") if f]
     TEX, AUG_GAIN, OUT = "tex" in feats, args.aug_gain, ROOT / "outputs" / args.out
     if args.weights.lower() == "none":

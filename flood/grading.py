@@ -77,13 +77,20 @@ def bootstrap_breaks(A, r, B=300, seed=0):
     return np.array(out)
 
 
-def residual_model(r_pred_cal, r_true_cal, bins=(0, .01, .05, .2, .5, 1.01)):
-    """按预测占比分箱，存每箱的 (真值−预测) 残差。"""
+def _logit(r, eps=1e-4):
+    r = np.clip(r, eps, 1 - eps)
+    return np.log(r / (1 - r))
+
+
+def residual_model(r_pred_cal, r_true_cal, bins=(0, .01, .05, .2, .5, 1.01), space="add"):
+    """按预测占比分箱，存每箱的残差。space="add"：真值−预测；"logit"：logit(真值)−logit(预测)
+    （[0,1] 上有界右偏，logit 空间里残差尺度更接近同方差）。"""
     b = np.digitize(r_pred_cal, bins) - 1
-    return bins, {i: (r_true_cal - r_pred_cal)[b == i] for i in range(len(bins) - 1)}
+    e = _logit(r_true_cal) - _logit(r_pred_cal) if space == "logit" else r_true_cal - r_pred_cal
+    return bins, {i: e[b == i] for i in range(len(bins) - 1)}, space
 
 
-def mc_probs(r_pred, area_unit, bins, res, brA, brR, n=2000, seed=0):
+def mc_probs(r_pred, area_unit, bins, res, brA, brR, n=2000, seed=0, space="add"):
     rng = np.random.default_rng(seed)
     b = np.digitize(r_pred, bins) - 1
     P = np.zeros((len(r_pred), 4))
@@ -91,10 +98,65 @@ def mc_probs(r_pred, area_unit, bins, res, brA, brR, n=2000, seed=0):
         e = res.get(bi, np.zeros(1))
         if len(e) == 0:
             e = np.zeros(1)
-        rt = np.clip(rp + rng.choice(e, n), 0, 1)
+        if space == "logit":
+            z = _logit(np.array([rp]))[0] + rng.choice(e, n)
+            rt = 1 / (1 + np.exp(-z))
+            rt[rt < 2e-4] = 0          # logit 下界附近视为无淹没
+        else:
+            rt = np.clip(rp + rng.choice(e, n), 0, 1)
         lv = grade(rt * au, rt, brA, brR)
         P[i] = np.bincount(lv, minlength=4)[:4] / n
     return P
+
+
+def evaluate_split(t, au, r_true, r_pred, cal, app, space, thr_from="cal"):
+    """在 cal 上拟合断点（thr_from="cal"）与残差分布，在 app 上评估点估计/MC 分级与误分概率可靠性。"""
+    fit = cal if thr_from == "cal" else np.ones_like(cal)
+    brA, brR = fit_thresholds(t["true"][fit], r_true[fit])
+    L_true = grade(t["true"], r_true, brA, brR)
+    L_pred = grade(t["pred"], r_pred, brA, brR)
+    bins, res, _ = residual_model(r_pred[cal], r_true[cal], space=space)
+    P = mc_probs(r_pred[app], au[app], bins, res, brA, brR, space=space)
+    p_mis = 1 - P.max(1)
+    mis = (P.argmax(1) != L_true[app]).astype(float)
+    g = pd.cut(p_mis, [-0.01, 0.1, 0.3, 0.5, 1.0], labels=["<10%", "10–30%", "30–50%", ">50%"])
+    rel = pd.DataFrame(dict(组=g, p=p_mis, m=mis)).groupby("组", observed=True).agg(
+        单元数=("p", "size"), 平均预测误分概率=("p", "mean"), 实际误分率=("m", "mean"))
+    return dict(点估计准确率=np.mean(L_pred[app] == L_true[app]), MC准确率=1 - mis.mean(),
+                Brier=np.mean(np.sum((P - np.eye(4)[L_true[app]]) ** 2, 1)),
+                平均预测误分概率=p_mis.mean(), 实际误分率=mis.mean(),
+                ECE误分=float(np.sum(rel.单元数 / rel.单元数.sum() * (rel.平均预测误分概率 - rel.实际误分率).abs()))), rel
+
+
+def compare(prob_path: Path):
+    """方法对比：残差空间（加性/logit）× 断点拟合集（全部/仅校准集）× 区域（两湖区合并 / 单湖区内部署）。"""
+    t = tile_areas(prob_path)
+    au = t["v"].sum((1, 2)) * t["k"]
+    r_true = t["true"] / np.maximum(au, 1e-9)
+    r_pred = t["pred"] / np.maximum(au, 1e-9)
+    d = data.load()
+    blk = data.spatial_blocks(d)[np.searchsorted(d.ids, t["ids"])]
+    rows, rels = [], []
+    for reg in (None, 0, 1):
+        inr = np.ones(len(blk), bool) if reg is None else t["region"] == reg
+        cal = inr & (blk % 2 == 0)
+        app = inr & (blk % 2 == 1)
+        for space in ("add", "logit"):
+            for thr in ("all", "cal"):
+                if reg is not None and thr == "all":
+                    continue
+                r, rel = evaluate_split(t, au, r_true, r_pred, cal, app, space, thr)
+                tag = dict(区域="两湖区" if reg is None else data.REGION_NAMES[reg], 残差空间=space, 断点拟合=thr,
+                           应用单元数=int(app.sum()))
+                rows.append({**tag, **r})
+                rels.append(rel.reset_index().assign(**tag))
+    df = pd.DataFrame(rows)
+    out = prob_path.parent
+    df.to_csv(out / "grading_compare.csv", index=False, encoding="utf-8-sig")
+    pd.concat(rels).to_csv(out / "grading_compare_reliability.csv", index=False, encoding="utf-8-sig")
+    pd.set_option("display.width", 220)
+    print(df.round(3).to_string(index=False))
+    print(pd.concat(rels).round(3).to_string(index=False))
 
 
 def run(prob_path: Path):
@@ -115,7 +177,7 @@ def run(prob_path: Path):
     blk = data.spatial_blocks(d)[np.searchsorted(d.ids, t["ids"])]
     cal = blk % 2 == 0
     app = ~cal
-    bins, res = residual_model(r_pred[cal], r_true[cal])
+    bins, res, _ = residual_model(r_pred[cal], r_true[cal])
     P = mc_probs(r_pred[app], au[app], bins, res, brA, brR)
     L_mc = P.argmax(1)
     p_mis = 1 - P.max(1)
@@ -142,4 +204,7 @@ def run(prob_path: Path):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    if len(sys.argv) > 2 and sys.argv[2] == "compare":
+        compare(Path(sys.argv[1]))
+    else:
+        run(Path(sys.argv[1]))
