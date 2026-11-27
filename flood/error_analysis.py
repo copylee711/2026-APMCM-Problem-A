@@ -37,7 +37,7 @@ def landcover(d: data.Att1, k: int = 6, seed: int = 0):
     rest = [j for j in range(k) if j not in names]
     # 剩余簇：NDVI 最高→茂密植被；亮度最高→建成区/亮裸地；其余按 NDVI 分农田/稀疏植被
     j = max(rest, key=lambda j: c[j, 1]); names[j] = "茂密植被"; rest.remove(j)
-    j = max(rest, key=lambda j: c[j, 2]); names[j] = "建成区/亮裸地"; rest.remove(j)
+    j = max(rest, key=lambda j: c[j, 2]); names[j] = "亮地表(裸露农田/建成区)"; rest.remove(j)
     if len(rest) >= 1:
         j = max(rest, key=lambda j: c[j, 0]); names[j] = "湿地/水田（偏湿）"; rest.remove(j)
     for j in sorted(rest, key=lambda j: -c[j, 1]):
