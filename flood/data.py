@@ -102,6 +102,25 @@ def kfold_blocks(d: Att1, k: int = 5, seed: int = 0, size_deg: float = 0.25):
     return fold
 
 
+def lee_filter(sar: np.ndarray, valid: np.ndarray, size: int = 5) -> np.ndarray:
+    """Lee 斑点滤波（逐瓦片，只用有效像元算局部统计）。
+    x̂ = m + k (x − m)，k = max(0, 1 − Cu²·m² / v)，Cu² 取瓦片内局部变异系数平方的 10 分位
+    （近似均质区的乘性噪声水平）。输入 uint8，输出 uint8。"""
+    from scipy.ndimage import uniform_filter
+    out = np.empty_like(sar)
+    for i in range(len(sar)):
+        x = sar[i].astype(np.float32)
+        w = valid[i].astype(np.float32)
+        n = uniform_filter(w, size) + 1e-6
+        m = uniform_filter(x * w, size) / n
+        v = np.maximum(uniform_filter(x * x * w, size) / n - m * m, 0)
+        cv2 = v / np.maximum(m * m, 1e-6)
+        cu2 = np.percentile(cv2[valid[i]], 10) if valid[i].any() else 0
+        k = np.clip(1 - cu2 * m * m / np.maximum(v, 1e-6), 0, 1)
+        out[i] = np.clip(np.rint(m + k * (x - m)), 0, 255).astype(np.uint8) * valid[i]
+    return out
+
+
 def concat(a: Att1, b: Att1) -> Att1:
     """合并两个数据集（附件1 + 外部数据），region 编号须不冲突。"""
     return Att1(**{k: np.concatenate([getattr(a, k), getattr(b, k)]) for k in Att1.__dataclass_fields__})

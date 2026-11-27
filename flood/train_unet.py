@@ -173,7 +173,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sar-norm", default="scene", choices=["scene", "tile", "raw"])
     ap.add_argument("--name", default="")
-    ap.add_argument("--feats", default="", help="逗号分隔：dem（地形先验）、tex（SAR 纹理）")
+    ap.add_argument("--feats", default="", help="逗号分隔：dem（地形先验）、tex（SAR 纹理）、lee（Lee 斑点滤波）")
     ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
     ap.add_argument("--out", default="p1_unet")
     ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
@@ -185,6 +185,8 @@ def main():
         args.weights = None
     dev = torch.device("cuda")
     d = data.load()
+    if "lee" in feats:     # SAR 斑点滤波（Lee 5×5），在归一化之前做
+        d.sar = data.lee_filter(d.sar, d.valid)
     ext = args.train.startswith("ext")
     if ext:
         # 外部数据 Sen2GF3Floods（已剔除与附件1重叠的整个事件）；region ≥100 为外部事件
