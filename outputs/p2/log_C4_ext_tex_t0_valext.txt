@@ -1,0 +1,2 @@
+train 3124  val 600  外部事件 6（验证事件 [101]）
+[C4_ext_tex_t0_valext] ep   5 loss 0.6610 val F1 0.571 IoU 0.400 RelAreaErr -0.526

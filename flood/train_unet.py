@@ -176,6 +176,7 @@ def main():
     ap.add_argument("--feats", default="", help="逗号分隔：dem（地形先验）、tex（SAR 纹理）")
     ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
     ap.add_argument("--out", default="p1_unet")
+    ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
     args = ap.parse_args()
     global TEX, AUG_GAIN, OUT
     feats = [f for f in args.feats.split(",") if f]
@@ -215,8 +216,11 @@ def main():
                                       k=5, seed=args.seed)
             in_tr = att[(d.region[att] == tr_r)]
             f_tr = folds[d.region[att] == tr_r]
-            tr_idx = np.concatenate([tr_idx, va_idx, in_tr[f_tr != 0]])
-            va_idx = in_tr[f_tr == 0]
+            if args.val == "att":     # 用该湖区留出的一折做验证（与 B 系列一致）
+                tr_idx = np.concatenate([tr_idx, va_idx, in_tr[f_tr != 0]])
+                va_idx = in_tr[f_tr == 0]
+            else:                     # 仍用合肥事件验证，湖区全部进训练
+                tr_idx = np.concatenate([tr_idx, in_tr])
             test_r = [1 - tr_r]
         print(f"train {len(tr_idx)}  val {len(va_idx)}  外部事件 {len(ev)}（验证事件 {va_ev}）", flush=True)
         model = train_one(x, d, tr_idx, va_idx, args, dev, name)

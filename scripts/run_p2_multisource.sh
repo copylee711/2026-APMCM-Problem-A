@@ -10,3 +10,7 @@ run() { name=$1; tr=$2; shift 2
 run C1_ext_tex ext --feats tex
 run C2_ext_tex_t0 ext0 --feats tex
 run C3_ext_tex_t1 ext1 --feats tex
+run C4_ext_tex_t0_valext ext0 --feats tex --val ext
+run C5_ext_tex_t1_valext ext1 --feats tex --val ext
+run C1_ext_tex_s1 ext --feats tex --seed 1
+run C1_ext_tex_s2 ext --feats tex --seed 2

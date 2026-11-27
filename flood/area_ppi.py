@@ -47,6 +47,43 @@ def ppi(pred_all, pred_s, true_s, plus=True):
     return est, se, lam
 
 
+def ppi_boot(pred_all, pred_s, true_s, rng, B=1000):
+    """PPI++ 的百分位自助法区间（Lu et al. 2025 建议：小样本时比正态近似可靠）。每次重抽都重估 λ。"""
+    N, n = len(pred_all), len(pred_s)
+    idx = rng.integers(0, n, (B, n))
+    ps, ts = pred_s[idx], true_s[idx]
+    pc, tc = ps - ps.mean(1, keepdims=True), ts - ts.mean(1, keepdims=True)
+    lam = np.clip((pc * tc).sum(1) / np.maximum((pc * pc).sum(1), 1e-12), 0, 1)
+    est = lam * pred_all.sum() + N * (ts - lam[:, None] * ps).mean(1)
+    return np.percentile(est, [2.5, 97.5])
+
+
+STRATA = (-1, 1e-4, 0.05, 2.0)     # 按预测淹没占比分层：几乎无淹没 / 少量 / 较多
+
+
+def strat_ppi(pred_all, true_all, frac_all, n, rng):
+    """分层 PPI：按预测占比分层，按层内瓦片数比例分配样本（每层至少 3 个）。
+    不用 Neyman 分配：它要用预测面积的离散度代替残差离散度，模型漏检严重时"预测无淹没"层
+    实际误差很大却只分到很少样本（洞庭训练→鄱阳测试时 RMSE 反而变大）。返回 (估计值, 标准误)。"""
+    h = np.digitize(frac_all, STRATA) - 1
+    H = len(STRATA) - 1
+    Nh = np.array([(h == k).sum() for k in range(H)])
+    w = Nh.astype(float)
+    nh = np.maximum(np.round(n * w / w.sum()).astype(int), np.minimum(3, Nh))
+    nh = np.minimum(nh, Nh)
+    est, var = 0.0, 0.0
+    for k in range(H):
+        if Nh[k] == 0:
+            continue
+        idk = np.flatnonzero(h == k)
+        s = rng.choice(idk, nh[k], replace=False)
+        r = true_all[s] - pred_all[s]
+        est += pred_all[idk].sum() + Nh[k] * r.mean()
+        if nh[k] > 1:
+            var += Nh[k] ** 2 * r.var(ddof=1) / nh[k] * (1 - nh[k] / Nh[k])
+    return est, np.sqrt(var)
+
+
 def olofsson(p_all, y_all, v_all, k_all, n_pix, rng):
     """像元级分层估计：层 = 预测淹没 / 预测非淹没；按层面积比例分配样本（每层至少 50）。"""
     flat_p = p_all[v_all]
@@ -74,11 +111,21 @@ def experiment(prob_path: Path, reps: int = 500, seed: int = 0):
     rows = []
     N = len(t["true"])
     for n in (10, 20, 30, 50, 100):
-        for method in ("PPI", "PPI++", "仅用样本外推"):
+        for method in ("PPI", "PPI++", "PPI++自助法", "分层PPI", "仅用样本外推"):
             ests, cover, widths = [], [], []
             for _ in range(reps):
                 s = rng.choice(N, n, replace=False)
-                if method == "仅用样本外推":
+                if method == "PPI++自助法":
+                    est, _, _ = ppi(t["pred"], t["pred"][s], t["true"][s], plus=True)
+                    lo, hi = ppi_boot(t["pred"], t["pred"][s], t["true"][s], rng)
+                    ests.append(est)
+                    cover.append(lo <= A_true <= hi)
+                    widths.append(hi - lo)
+                    continue
+                if method == "分层PPI":
+                    est, se = strat_ppi(t["pred"], t["true"], t["pred"] / np.maximum(t["v"].sum((1, 2)) * t["k"], 1e-9),
+                                        n, rng)
+                elif method == "仅用样本外推":
                     est = N * t["true"][s].mean()
                     se = N * t["true"][s].std(ddof=1) / np.sqrt(n)
                 else:
