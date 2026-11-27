@@ -23,13 +23,35 @@ from .data import ROOT
 OUT = ROOT / "outputs" / "p1_unet"
 
 
-def make_inputs(d: data.Att1, sar_norm: str = "scene") -> np.ndarray:
+def make_inputs(d: data.Att1, sar_norm: str = "scene", feats=()) -> np.ndarray:
+    """基础 7 通道；feats 含 "dem" 时追加地形先验 3 通道（相对高程 1 km/3 km、坡度）。
+    SAR 纹理（"tex"）在 GPU 上增强之后再算，见 add_tex。"""
     opt = d.opt.astype(np.float32) / 255.0
     sar_rel = data.sar_normalized(d, sar_norm).astype(np.float32)
     idx = data.indices(d.opt)
-    x = np.concatenate([opt, sar_rel[:, None], idx["ndwi"][:, None], idx["ndvi"][:, None]], 1)
+    chans = [opt, sar_rel[:, None], idx["ndwi"][:, None], idx["ndvi"][:, None]]
+    if "dem" in feats:
+        from . import dem
+        f = dem.load()
+        chans += [np.clip(f["rel1k"] / 10, -1, 3)[:, None], np.clip(f["rel3k"] / 20, -1, 3)[:, None],
+                  np.clip(f["slope"] / 10, 0, 3)[:, None]]
+    x = np.concatenate(chans, 1)
     x[~np.broadcast_to(d.valid[:, None], x.shape)] = 0
     return x.astype(np.float32)
+
+
+def add_tex(x: torch.Tensor, on: bool) -> torch.Tensor:
+    """SAR 局部纹理：5×5 局部均值、局部标准差、9×9 局部最小值（对斑点噪声和湿地边缘更稳健）。"""
+    if not on:
+        return x
+    s = x[:, 4:5]
+    m = F.avg_pool2d(s, 5, 1, 2, count_include_pad=False)
+    sd = (F.avg_pool2d(s * s, 5, 1, 2, count_include_pad=False) - m * m).clamp(min=0).sqrt()
+    mn = -F.max_pool2d(-s, 9, 1, 4)
+    return torch.cat([x, m, sd, mn], 1)
+
+
+AUG_GAIN = 1.25
 
 
 def augment(x: torch.Tensor, y: torch.Tensor):
@@ -40,8 +62,9 @@ def augment(x: torch.Tensor, y: torch.Tensor):
     k = int(torch.randint(0, 4, (1,)))
     x, y = torch.rot90(x, k, (-2, -1)), torch.rot90(y, k, (-2, -1))
     # SAR 辐射扰动：模拟不同传感器/拉伸（增益与 gamma）
-    g = torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(0.8, 1.25)
-    gam = torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(0.8, 1.25)
+    a = AUG_GAIN
+    g = torch.exp(torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(-np.log(a), np.log(a)))
+    gam = torch.exp(torch.empty(x.shape[0], 1, 1, device=x.device).uniform_(-np.log(a), np.log(a)))
     x[:, 4] = (x[:, 4].clamp(min=0) * g) ** gam
     return x, y
 
@@ -59,12 +82,15 @@ def loss_fn(logit, y, valid, area_w=0.0):
     return loss
 
 
+TEX = False
+
+
 def predict(model, x: np.ndarray, dev, bs=16, tta=True) -> np.ndarray:
     model.eval()
     out = np.zeros((len(x), x.shape[2], x.shape[3]), np.float32)
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for i in range(0, len(x), bs):
-            xb = torch.from_numpy(x[i:i + bs]).to(dev)
+            xb = add_tex(torch.from_numpy(x[i:i + bs]).to(dev), TEX)
             if tta:
                 ps = []
                 for fl in [None, -1, -2]:
@@ -80,7 +106,8 @@ def predict(model, x: np.ndarray, dev, bs=16, tta=True) -> np.ndarray:
 
 def train_one(x, d, tr_idx, va_idx, args, dev, tag):
     torch.manual_seed(args.seed)
-    model = smp.Unet(args.encoder, encoder_weights=args.weights, in_channels=x.shape[1], classes=1).to(dev)
+    model = smp.Unet(args.encoder, encoder_weights=args.weights, in_channels=x.shape[1] + (3 if TEX else 0),
+                     classes=1).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     steps = args.epochs * int(np.ceil(len(tr_idx) / args.bs))
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.1)
@@ -98,6 +125,7 @@ def train_one(x, d, tr_idx, va_idx, args, dev, tag):
             xyv = torch.cat([xb, yb[:, None], vb[:, None].float()], 1)
             xyv, _ = augment(xyv, xyv[:, :1])
             xb, yb, vb = xyv[:, :-2], xyv[:, -2], xyv[:, -1] > 0.5
+            xb = add_tex(xb, TEX)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 logit = model(xb)[:, 0].float()
             loss = loss_fn(logit, yb, vb, args.area_w)
@@ -130,12 +158,18 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sar-norm", default="scene", choices=["scene", "tile", "raw"])
     ap.add_argument("--name", default="")
+    ap.add_argument("--feats", default="", help="逗号分隔：dem（地形先验）、tex（SAR 纹理）")
+    ap.add_argument("--aug-gain", type=float, default=1.25, help="SAR 增益/gamma 扰动范围 [1/a, a]")
+    ap.add_argument("--out", default="p1_unet")
     args = ap.parse_args()
+    global TEX, AUG_GAIN, OUT
+    feats = [f for f in args.feats.split(",") if f]
+    TEX, AUG_GAIN, OUT = "tex" in feats, args.aug_gain, ROOT / "outputs" / args.out
     if args.weights.lower() == "none":
         args.weights = None
     dev = torch.device("cuda")
     d = data.load()
-    x = make_inputs(d, args.sar_norm)
+    x = make_inputs(d, args.sar_norm, feats)
     name = args.name or f"unet_{args.encoder}_train{args.train}_{args.sar_norm}_aw{args.area_w}"
     out = OUT / name
     out.mkdir(parents=True, exist_ok=True)

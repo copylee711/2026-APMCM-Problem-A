@@ -5,3 +5,7 @@ __pycache__/
 *.npy
 outputs/cache/
 .env
+
+# 模型权重与概率图太大，不入库
+outputs/**/*.pt
+outputs/**/*.npz

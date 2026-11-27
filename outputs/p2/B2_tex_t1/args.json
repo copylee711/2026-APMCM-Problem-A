@@ -1,0 +1,15 @@
+{
+ "train": "1",
+ "epochs": 40,
+ "bs": 16,
+ "lr": 0.001,
+ "encoder": "resnet34",
+ "weights": "imagenet",
+ "area_w": 0.0,
+ "seed": 0,
+ "sar_norm": "scene",
+ "name": "B2_tex_t1",
+ "feats": "tex",
+ "aug_gain": 1.25,
+ "out": "p2"
+}
