@@ -1,2 +1,5 @@
 .venv/
 materials/
+data/
+__pycache__/
+*.npy

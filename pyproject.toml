@@ -1,0 +1,42 @@
+[project]
+name = "2026-apmcm-problem-a"
+version = "0.1.0"
+description = "2026 APMCM Problem A: flood mapping, assessment and rescue optimization"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.8",
+    "torchvision>=0.23",
+    "segmentation-models-pytorch>=0.5",
+    "rasterio>=1.4",
+    "numpy>=2.0",
+    "scipy",
+    "pandas",
+    "scikit-learn",
+    "scikit-image",
+    "lightgbm",
+    "shap",
+    "geopandas",
+    "shapely",
+    "pyproj",
+    "osmnx>=2.0",
+    "networkx",
+    "highspy",
+    "pulp",
+    "matplotlib",
+    "seaborn",
+    "tqdm",
+    "pystac-client",
+    "planetary-computer",
+    "requests",
+    "ipykernel",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+torchvision = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
