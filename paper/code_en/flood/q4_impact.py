@@ -5,7 +5,7 @@ Inundation map (study-area 10 m grid): use LT-1B same-track change detection new
 outside the study area is treated as unobserved (excluded, coverage reported separately).
 Impact metrics:
   - New flood area and fraction (of observed study area in each township); sampling-corrected
-    area = mapped area * UA / PA (0.72/0.88 for LT-1B after review; same factor applied to JZ1
+    area = mapped area * UA / PA (0.81/0.78 for LT-1B, 310 points labelled by two people and adjudicated; same factor applied to JZ1
     without independent samples, noted accordingly).
   - Flooded population: WorldPop 2025 (100 m) calibrated to the 7th-census Hengzhou total
     (896,099), then allocated by per-cell flood fraction (uniform-in-cell assumption).
@@ -41,7 +41,7 @@ OUT = ROOT / "outputs" / "p4"
 PROC = ROOT / "data" / "proc" / "hengzhou"
 RAW = ROOT / "data" / "raw"
 KM2 = 100 / 1e6
-UA, PA = 0.72, 0.88
+UA, PA = 0.81, 0.78
 CENSUS = 896_099
 SPEED = {"motorway": 80, "trunk": 60, "primary": 60, "secondary": 50, "tertiary": 40, "motorway_link": 40,
          "trunk_link": 40, "primary_link": 40, "secondary_link": 30, "tertiary_link": 30, "unclassified": 30,

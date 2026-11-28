@@ -12,7 +12,7 @@ No. & Assumption & Type & Influence tested in \\
 \midrule
 A1 & Attachment 1 labels are the ground truth of \emph{newly} inundated pixels. & Data & Verified, Sec.~\ref{sec:data} \\
 A2 & After linear rescaling to the training scene quantile, Hengzhou SAR follows the training distribution. & Preprocessing & Quantile check; pre-flood false alarms (Sec.~\ref{sec:p3}) \\
-A3 & Background strata of the Hengzhou sample contain no missed floods. & Statistical & Exact binomial upper bound reported \\
+A3 & The far background stratum of the Hengzhou sample (no hits in 70 points) contains few missed floods. & Statistical & Exact binomial upper bound reported \\
 A4 & Map accuracy measured inside the reference-image footprint holds elsewhere. & Extrapolation & Town-level error in Monte Carlo \\
 A5 & Population is uniform within a 100\,m WorldPop cell. & Simplification & -- \\
 A6 & A road segment with $\ge$100\,m of flooded length is impassable. & Parameter & 50/100/200\,m scenarios (P4, P5) \\

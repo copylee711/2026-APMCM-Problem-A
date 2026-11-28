@@ -15,8 +15,8 @@
 A scenario is a complete flood map plus a road rule, which jointly determine demand, passable roads and available shelters; sampling each village independently would destroy this coupling. The optimization uses nine equiprobable scenarios: three maps $\times$ three road thresholds (50/100/200\,m):
 \begin{itemize}
 \item \emph{base}: the decision map (demand 30,962);
-\item \emph{expanded}: base plus low-confidence edges within 300\,m (uncertain flips, model probability 0.3--0.5), reflecting the 88\% producer's accuracy and possible later rise (demand 39,911);
-\item \emph{contracted}: patches $\ge5$\,ha only, reflecting the 72\% user's accuracy (demand 25,741).
+\item \emph{expanded}: base plus low-confidence edges within 300\,m (uncertain flips, model probability 0.3--0.5), reflecting the 78\% producer's accuracy and possible later rise (demand 39,911);
+\item \emph{contracted}: patches $\ge5$\,ha only, reflecting the 81\% user's accuracy (demand 25,741).
 \end{itemize}
 Twenty \emph{hold-out} scenarios, never used in optimization, keep each base patch with probability 0.85, add each edge patch with probability 0.5, and draw the road threshold from $U(30,250)$\,m (mean demand 31,412).
 

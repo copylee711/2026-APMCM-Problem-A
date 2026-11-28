@@ -13,7 +13,7 @@ P1 & Decision threshold & 0.2--0.7 (cross-fitted) & Area error $-7.6\%\to-1.3\%$
 P2 & Seeds of the main model & 3 seeds & F1 s.d. 0.006--0.016 \\
 P2 & Number of labelled tiles & 10--100 & RMSE 25\%$\to$7\% (Dongting) \\
 P2 & Residual model for grades & additive vs logit & ECE 0.099 vs 0.068; Poyang worse \\
-P3 & Background misses & exact binomial bound & joint 95\% bound $+117.8\km$ on top of 39.9\km \\
+P3 & Labeller; background misses & either labeller alone; binomial bound & 52.4 / 124.0\km vs 50.7\km; far band $\le$14.6\km \\
 P4 & Road threshold (A6) & 50/100/200\,m & access loss 194k/75k/34k; town order stable \\
 P4 & Weights, area accuracy & Dirichlet(4,4,4), lognormal(0.3) & first tier of six unchanged \\
 P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C better than B in 19/20 scenarios, than A in 20/20 \\
@@ -33,7 +33,7 @@ P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every settin
 \subsection{Weaknesses and improvements}
 \begin{itemize}
 \item Cross-region transfer remains the weak point (F1 about 0.8); in Hengzhou the transferred model alone was less accurate than change detection.
-\item The Hengzhou sample is small (110 points) and background strata leave a wide upper bound; more edge-band points would narrow it.
+\item The Hengzhou sample (310 points) is still modest: labellers disagree on faint darkening next to flooded patches ($\kappa=0.65$), so the edge band carries most of the remaining uncertainty; field reports or very-high-resolution optical images of 7 July would settle it.
 \item No water depth: roads are cut by flooded length. Depth from inundation edges and a DEM (FwDET \cite{fwdet}) with a depth--speed function \cite{pregnolato} would replace assumption A6.
 \item Town boundaries come from third-party village polygons, shelter capacities and boat capacity are assumed; built-up flooding is poorly seen by SAR.
 \end{itemize}

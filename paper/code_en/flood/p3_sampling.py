@@ -12,6 +12,8 @@ Usage:
   uv run python -m flood.p3_sampling sample [--n 20] -> outputs/p3/samples/points.csv, sheet_*.png
   uv run python -m flood.p3_sampling extra           -> split background into edge (<= 300 m of candidate
                                                         or model prob 0.2-0.5) and far zones, draw 20 + 10 extra
+  uv run python -m flood.p3_sampling round2          -> round 2: 200 more points (about 17 per S1-S3, 100 S4a, 50 S4b),
+                                                        sheets from sheet_15, blank sheet blank_round2.csv
   uv run python -m flood.p3_sampling estimate        -> read 'label' in points.csv and compute stratified estimate
      Background is estimated by substratum: original 20 samples falling in each substratum remain equal-probability
      samples and are pooled with the extra draws.
@@ -198,6 +200,55 @@ def extra(n_edge=20, n_far=10, seed=1):
     print("Edge zone", round((sub == 41).sum() * KM2, 1), "km2; far zone", round((sub == 42).sum() * KM2, 1), "km2")
 
 
+ROUND2 = {1: 17, 2: 17, 3: 16, 41: 100, 42: 50}     # Round 2: more background points lower the zero-hit bound; candidate strata narrow the CI
+
+
+def round2(seed=2):
+    """Round-2 draw: equal-probability sampling in each (sub)stratum after removing already sampled pixels, so the pooled
+    sample is still a simple random sample within each stratum. New ids start at a multiple of 8 plus 1, so every sheet has
+    8 rows and sheet numbers follow blank().
+    Output: appended to points.csv (round=2), sheets from sheet_15, blank_round2.csv (blank sheet for the new points)."""
+    st, tr, crs = strata_map()
+    cov = ref_coverage(st.shape, tr, crs)
+    anyref = np.zeros(st.shape, bool)
+    for m in cov.values():
+        anyref |= m
+    sub = background_split(st) * anyref
+    df = pd.read_csv(SMP / "points.csv")
+    if "round" not in df:
+        df["round"] = 1
+    if "substratum" not in df:
+        df["substratum"] = df.stratum
+    used = set(df.row.astype(int) * st.shape[1] + df.col.astype(int))
+    rng = np.random.default_rng(seed)
+    rows = []
+    for h, n in ROUND2.items():
+        mask = (sub == h) if h in (41, 42) else ((st == h) & anyref)
+        pool_all = np.flatnonzero(mask)
+        pool = np.setdiff1d(pool_all, np.fromiter(used, np.int64))
+        for k in rng.choice(pool, n, replace=False):
+            r, c = divmod(int(k), st.shape[1])
+            x, y = tr * (c + 0.5, r + 0.5)
+            ref = next(nm for nm, m in cov.items() if m[r, c])
+            lay = 4 if h in (41, 42) else h
+            rows.append(dict(stratum=lay, stratum_name=STRATA[lay], substratum=h, row=r, col=c, x=x, y=y, ref=ref,
+                             stratum_pixels=int(((st == lay) & anyref).sum()),
+                             substratum_pixels=len(pool_all) if h in (41, 42) else np.nan,
+                             label=np.nan, note="round 2", round=2))
+    add = pd.DataFrame(rows).sample(frac=1, random_state=seed).reset_index(drop=True)
+    start = int(np.ceil(df.id.max() / 8) * 8) + 1
+    add.insert(0, "id", np.arange(start, start + len(add)))
+    out = pd.concat([df, add], ignore_index=True)
+    out["stratum_n"] = out.groupby("stratum").stratum.transform("size")
+    out["weight_km2"] = out.stratum_pixels / out.stratum_n * KM2
+    out.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
+    bl = pd.DataFrame({"id": add.id, "chip": [f"sheet_{(i - 1) // 8 + 1:02d}.png row {(i - 1) % 8 + 1}" for i in add.id],
+                       "ref_image": add.ref, "label": "", "confidence": "", "note": ""})
+    bl.to_csv(SMP / "blank_round2.csv", index=False, encoding="utf-8-sig")
+    print("Added", len(add), "points, ids", start, "-", start + len(add) - 1, "; per substratum:", add.groupby("substratum").size().to_dict())
+    render(add, crs, start=(start - 1) // 8 + 1)
+
+
 def estimate():
     df = pd.read_csv(SMP / "points.csv")
     if "substratum" not in df:
@@ -292,7 +343,7 @@ def merge(apply=False):
         if len(todo):
             raise SystemExit("Unresolved points remain; not written back.")
         df["label"] = df.id.map(m.set_index("id")["adopted"])
-        df["reviewer"] = f"Team review ({len(names)} reviewers, disagreements resolved)"
+        df["reviewer"] = f"{len(names)} team members labelled independently; disagreements resolved per adjudication.csv"
         df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
         print("\nWritten back to points.csv (initial labels kept in 'claude_initial'). Re-estimating:")
         estimate()
@@ -300,9 +351,9 @@ def merge(apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["sample", "extra", "estimate", "blank", "merge"])
+    ap.add_argument("step", choices=["sample", "extra", "round2", "estimate", "blank", "merge"])
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
-    {"sample": lambda: sample(a.n), "extra": extra, "estimate": estimate, "blank": blank,
+    {"sample": lambda: sample(a.n), "extra": extra, "round2": round2, "estimate": estimate, "blank": blank,
      "merge": lambda: merge(a.apply)}[a.step]()

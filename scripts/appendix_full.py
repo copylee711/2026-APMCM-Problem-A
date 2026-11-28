@@ -17,7 +17,7 @@ GROUPS = [
       "flood/grading.py"]),
     ("Problem 3: Hengzhou preprocessing, change detection and sampling",
      ["flood/hengzhou.py", "flood/change_lt1b.py", "flood/change_sar.py", "flood/jz1_flood.py", "flood/p3_sampling.py",
-      "flood/township_stats.py", "flood/reservoir.py"]),
+      "flood/township_stats.py", "flood/reservoir.py", "scripts/p3_adjudicate.py"]),
     ("Problem 4: exposure, accessibility and assessment", ["flood/q4_impact.py", "flood/q4_assess.py"]),
     ("Problem 5: two-stage stochastic shelter model", ["flood/q5_rescue.py"]),
     ("Figures", ["flood/paper_figs.py"]),

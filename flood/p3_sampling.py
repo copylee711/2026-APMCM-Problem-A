@@ -339,7 +339,7 @@ def merge(apply=False):
         if len(todo):
             raise SystemExit("仍有未定的点，未写回。")
         df["判读"] = df.编号.map(m.set_index("编号")["采用"])
-        df["判读人"] = f"团队复核（{len(names)} 人，分歧讨论定稿）"
+        df["判读人"] = f"团队 {len(names)} 人独立判读，分歧按 adjudication.csv 裁定"
         df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
         print("\n已写回 points.csv（原初判保留在 'Claude初判' 列）。重新估计：")
         estimate()

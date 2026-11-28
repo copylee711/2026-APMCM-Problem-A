@@ -41,7 +41,7 @@ Uncertain dry$\to$wet (kept as dry) & 74.2 & Net proportion $(T-B)/2264$ & 2.1\%
 The model map and the change-detection map are combined by agreement: pixels flagged by both are high-confidence new inundation, pixels flagged only by change detection are kept, and pixels flagged only by the model are treated as low confidence. An independent check supports this ordering: on the Sentinel-2 images of 12--13 July, pixels flagged by both maps are 6.5 times more likely than the background to show a flood trace (NDVI drop $>0.3$), change-detection-only pixels 5.5 times, and model-only pixels only 3 times; 40.6 of the 60.2\km of model-only pixels were also flagged on the pre-flood scene.
 
 \subsection{Accuracy and sample-based area}
-Without ground truth, we drew a stratified random sample inside the footprint of the high-resolution reference images (928\km): S1 both maps, S2 change detection only, S3 model only, S4 background (split into an edge band within 300\,m of candidates and a far band). 110 points were interpreted on 600\,m chips (pre-flood optical, both LT-1B scenes, BC5/HTSC, post-flood optical) in random order, blind to stratum, answering ``was this pixel newly flooded water on the evening of 6 July?''. A team member labelled all points independently with written decision rules; agreement with a first interpretation was substantial (Cohen $\kappa=0.72$, 20 changes, none in the background strata), and the team labels are used. Seven points could not be decided and are excluded, leaving 103 valid points. With stratum areas $N_h$ and sample proportions $\hat p_h$,
+Without ground truth, we drew a stratified random sample inside the footprint of the high-resolution reference images (928\km): S1 both maps, S2 change detection only, S3 model only, S4 background (split into an edge band within 300\,m of candidates and a far band). 310 points were drawn in two rounds (110, then 200 more from the not-yet-sampled pixels of each stratum, three quarters of them in the background) and interpreted on 600\,m chips (pre-flood optical, both LT-1B scenes, BC5/HTSC, post-flood optical) in random order, blind to stratum, answering ``was this pixel newly flooded water on the evening of 6 July?''. Two team members labelled every point independently with written decision rules (249 of 310 identical, Cohen $\kappa=0.65$). Disagreements were settled by rules fixed in advance and recorded point by point: if one labeller could not decide, the other's label is used; first-round points take the majority with an earlier blind interpretation; the remaining 28 ties were re-examined against the same rules by a third interpreter. Every point received a label. With stratum areas $N_h$ and sample proportions $\hat p_h$,
 \begin{equation}
 \hat A=\sum_h N_h\hat p_h,\qquad \widehat{\mathrm{Var}}(\hat A)=\sum_h N_h^2\frac{\hat p_h(1-\hat p_h)}{n_h-1}.
 \end{equation}
@@ -53,18 +53,18 @@ Without ground truth, we drew a stratified random sample inside the footprint of
 \toprule
 Stratum & Area km\textsuperscript{2} & Valid points & New fraction & Estimate km\textsuperscript{2} \\
 \midrule
-S1 both maps & 24.1 & 18 & 0.83 & 20.0 \\
-S2 change detection only & 24.6 & 18 & 0.61 & 15.1 \\
-S3 model only & 20.4 & 17 & 0.24 & 4.8 \\
-S4a background, edge & 510.5 & 30 & 0 & 0 ($\le$48.5) \\
-S4b background, far & 348.6 & 20 & 0 & 0 ($\le$48.5) \\
+S1 both maps & 24.1 & 37 & 0.89 & 21.5 \\
+S2 change detection only & 24.6 & 37 & 0.73 & 18.0 \\
+S3 model only & 20.4 & 36 & 0.17 & 3.4 \\
+S4a background, edge & 510.5 & 130 & 0.015 & 7.9 \\
+S4b background, far & 348.6 & 70 & 0 & 0 ($\le$14.6) \\
 \midrule
-Total & 928 & 103 & & \textbf{39.9 [31.6, 48.2]} \\
+Total & 928 & 310 & & \textbf{50.7 [38.7, 62.6]} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The new inundation in the sampling frame is \textbf{39.9\km (95\% CI 31.6--48.2)}, conditional on no misses in the background strata. Each zero-hit stratum has an exact one-sided 95\% binomial bound of 48.5\km; a Bonferroni-adjusted joint 95\% bound for both is 117.8\km. We report this openly: the interval holds only if the background is clean. The change-detection map has user's/producer's accuracy (UA/PA) of 72\%/88\%, the single-scene model 56\%/62\%, and their intersection 83\%/50\%: in this hilly area, same-orbit change detection is more accurate than the transferred model, and both maps over-state the area (by 1.2 times for change detection, 1.1 times for the model, with far more errors of both kinds for the model), which is why mapped areas must be corrected. An independent study of the same event \cite{shan2026} found 25.37\km of new water in its downstream core area on the BC5 image of 22:38, the same order as our estimate for the larger sampling frame; its 7 July value (11.46\km) agrees with the fast recession we observe. Extending the accuracy ratio to the whole LT-1B area gives about $91.7\times0.72/0.88\approx75\km$ (assumption A4, indicative only).
+The new inundation in the sampling frame is \textbf{50.7\km (95\% CI 38.7--62.6)}. Two edge-band points are new flood, so the edge band enters the estimate (7.9\km) instead of an upper bound; only the far band has no hits, with an exact one-sided 95\% binomial bound of 14.6\km (with the first 50 background points the joint bound for both background strata was 117.8\km, which motivated the second round). The estimate depends on the labeller: either labeller alone gives 52.4 or 124.0\km. The larger value comes mainly from 16 edge-band points that only the second labeller marked as flooded because of darkening next to the point; on re-examination the centre pixel was unchanged in 15 of them. The change-detection map has user's/producer's accuracy (UA/PA) of 81\%/78\%, the single-scene model 56\%/49\%, and their intersection 89\%/42\%: in this hilly area, same-orbit change detection is more accurate than the transferred model. The change-detection total is close to the estimate (0.96 times) only because false alarms and misses nearly cancel (about one in five each), and the model misses half of the new flood; mapped areas therefore still need the sample correction, and their spatial errors remain. An independent study of the same event \cite{shan2026} found 25.37\km of new water in its downstream core area on the BC5 image of 22:38, the same order as our estimate for the larger sampling frame; its 7 July value (11.46\km) agrees with the fast recession we observe. Extending the accuracy ratio to the whole LT-1B area gives about $91.7\times0.81/0.78\approx95\km$ (assumption A4, indicative only).
 
 \subsection{Spatial distribution}
 \begin{figure}[!ht]

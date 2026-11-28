@@ -4,7 +4,7 @@ Inputs: outputs/p4/impact_township.csv (main scenario, road cut if flooded >= 10
 1) Severity grading (scale-invariant primary metric): r = corrected new flood area / observed area,
    using Problem 2 Jenks breaks (I < 1.19%, II 1.19-5.66%, III 5.66-29.4%, IV >= 29.4%); secondary
    area cap: townships with corrected area < 1 km2 are capped at Grade II. Monte Carlo grade
-   probabilities: shared accuracy factor UA/PA ~ N(0.82, 0.087) (from Problem 3 sampling CI) and
+   probabilities: shared accuracy factor UA/PA ~ N(1.04, 0.125) (from Problem 3 sampling CI) and
    conservative township multiplicative error lognormal(sigma=0.3).
 2) Composite risk R = H^a * E^b * V^c (multiplicative: low in any dimension yields low risk):
    H = r; E = flooded_population + 50 * (schools + hospitals + clinics + village offices);
@@ -26,7 +26,7 @@ P4 = ROOT / "outputs" / "p4"
 BREAKS = [0.0119, 0.0566, 0.294]
 GRADES = ["I Mild", "II Moderate", "III Severe", "IV Extreme"]
 OFFICIAL = {"Xiaoyi Town", "Yunbiao Town", "Maling Town", "Taoxu Town", "Shitang Town"}
-FACT_MU, FACT_SD, TOWN_SIG = 0.82, 0.087, 0.3
+FACT_MU, FACT_SD, TOWN_SIG = 1.04, 0.125, 0.3
 
 
 def grade(r, area):
