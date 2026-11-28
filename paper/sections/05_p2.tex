@@ -22,7 +22,7 @@ Figure~\ref{fig:p2abl} shows a clear pattern. With a single source region, ``rea
 \subsection{Correcting the area with a small probability sample}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.72\textwidth]{schem_p2}
+\includegraphics[width=0.9\textwidth]{schem_p2}
 \caption{Idea of prediction-powered area estimation: the model map covers every tile, a small random sample of labelled tiles estimates and removes the map's bias.}\label{fig:s2}
 \end{figure}
 Figure~\ref{fig:s2} shows the idea. Even C45 leaves a regional bias of $-28\%$ / $+18\%$ (seed 0, the model used in all correction experiments below). In practice an analyst can label a few dozen tiles of the target region. Prediction-powered inference (PPI) \cite{ppi,ppipp} combines the full map with these labels. With $N$ tiles, map areas $\hat A_t$ and $n$ randomly labelled tiles with true areas $A_t$,

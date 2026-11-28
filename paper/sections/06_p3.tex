@@ -17,7 +17,7 @@ Sentinel-1 (4 and 16 July) misses the peak and is used only as context.
 \subsection{Same-orbit change detection and decision fusion}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.75\textwidth]{schem_p3}
+\includegraphics[width=0.92\textwidth]{schem_p3}
 \caption{Problem 3 pipeline: same-orbit LT-1B change detection, decision fusion with the Problem 2 model map, and stratified sampling for the corrected area.}\label{fig:s3}
 \end{figure}
 The pipeline is summarized in Fig.~\ref{fig:s3}. For each LT-1B scene we compute the log amplitude of a $3\times3$ mean. Water thresholds are set at the equal-error point between samples of permanent water (JRC occurrence $\ge90$, eroded) and vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse; patches below 0.5\,ha are removed. Flips without the 3\,dB change or below the size limit are kept as an \emph{uncertain} class that keeps its pre-flood state, so flood-time water is $T=B-L+G$ and the table balances exactly, $T-B=G-L$ (Table~\ref{tab:transfer}).
