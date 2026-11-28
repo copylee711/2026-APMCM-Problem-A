@@ -1,0 +1,221 @@
+% 由 scripts/appendix_code.py 生成，勿手改
+\begin{lstlisting}[language=Python,caption={\texttt{flood/data.py}: \texttt{sar\_scene\_ref}}]
+def sar_scene_ref(d: Att1) -> np.ndarray:
+    """75th percentile of valid SAR pixels of each scene (P1)."""
+    ref = np.zeros(len(d), np.float32)
+    for r in np.unique(d.region):
+        m = np.flatnonzero(d.region == r)
+        ref[m] = np.percentile(np.concatenate([d.sar[i][d.valid[i]][::7] for i in m]), 75)
+    return ref\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/data.py}: \texttt{sar\_normalized}}]
+def sar_normalized(d: Att1, mode: str = "scene") -> np.ndarray:
+    """Scene-level (or tile-level) SAR normalization, clipped at 3 (P1)."""
+    s = d.sar.astype(np.float32)
+    if mode == "raw":
+        return s / 255.0
+    if mode == "tile":
+        ref = np.array([np.percentile(a[v], 75) if v.any() else 1 for a, v in zip(d.sar, d.valid)], np.float32)
+    elif mode == "scene":
+        ref = np.zeros(len(d), np.float32)
+        for r in np.unique(d.region):
+            m = d.region == r
+            ref[m] = np.percentile(d.sar[m][d.valid[m]][::7], 75)
+    else:
+        raise ValueError(mode)
+    return np.clip(s / np.maximum(ref, 1)[:, None, None], 0, 3)\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/train\_unet.py}: \texttt{loss\_fn}}]
+def loss_fn(logit, y, valid, area_w=0.0):
+    """BCE + Dice loss over valid pixels, optional area term (P1, P2)."""
+    v = valid.float()
+    bce = (F.binary_cross_entropy_with_logits(logit, y, reduction="none") * v).sum() / v.sum().clamp(min=1)
+    p = torch.sigmoid(logit) * v
+    inter = (p * y).sum((1, 2))
+    dice = 1 - (2 * inter + 1) / (p.sum((1, 2)) + (y * v).sum((1, 2)) + 1)
+    loss = bce + dice.mean()
+    if area_w:
+
+        loss = loss + area_w * (p.sum() - (y * v).sum()).abs() / ((y * v).sum() + 100.0)
+    return loss\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/train\_unet.py}: \texttt{boundary\_target}}]
+def boundary_target(y):
+    """Morphological-gradient boundary label for the auxiliary head."""
+    k = 2 * BOUND_R + 1
+    y4 = y[:, None]
+    dil = F.max_pool2d(y4, k, 1, BOUND_R)
+    ero = -F.max_pool2d(-y4, k, 1, BOUND_R)
+    return (dil - ero)[:, 0]\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/area\_ppi.py}: \texttt{ppi}}]
+def ppi(pred_all, pred_s, true_s, plus=True):
+    """Prediction-powered inference (PPI / PPI++) for the regional area (P2)."""
+    N, n = len(pred_all), len(pred_s)
+    lam = 1.0
+    if plus and n > 2:
+        c = np.cov(true_s, pred_s)
+
+        lam = float(np.clip(c[0, 1] / max(c[1, 1], 1e-12), 0, 1))
+    est = lam * pred_all.sum() + N * np.mean(true_s - lam * pred_s)
+    se = N * np.std(true_s - lam * pred_s, ddof=1) / np.sqrt(n) * np.sqrt(1 - n / N)
+    return est, se, lam\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/area\_ppi.py}: \texttt{strat\_ppi}}]
+def strat_ppi(pred_all, true_all, frac_all, n, rng):
+    """Stratified PPI with proportional allocation (P2)."""
+    h = np.digitize(frac_all, STRATA) - 1
+    H = len(STRATA) - 1
+    Nh = np.array([(h == k).sum() for k in range(H)])
+    w = Nh.astype(float)
+    nh = np.maximum(np.round(n * w / w.sum()).astype(int), np.minimum(3, Nh))
+    nh = np.minimum(nh, Nh)
+    est, var = 0.0, 0.0
+    for k in range(H):
+        if Nh[k] == 0:
+            continue
+        idk = np.flatnonzero(h == k)
+        s = rng.choice(idk, nh[k], replace=False)
+        r = true_all[s] - pred_all[s]
+        est += pred_all[idk].sum() + Nh[k] * r.mean()
+        if nh[k] > 1:
+            var += Nh[k] ** 2 * r.var(ddof=1) / nh[k] * (1 - nh[k] / Nh[k])
+    return est, np.sqrt(var)\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/area\_ppi.py}: \texttt{olofsson}}]
+def olofsson(p_all, y_all, v_all, k_all, n_pix, rng):
+    """Olofsson stratified area estimator from a pixel sample (P2)."""
+    flat_p = p_all[v_all]
+    flat_y = y_all[v_all]
+    flat_k = np.broadcast_to(k_all[:, None, None], p_all.shape)[v_all]
+    W = np.array([flat_k[~flat_p].sum(), flat_k[flat_p].sum()])
+    Atot = W.sum()
+    w = W / Atot
+    n_h = np.maximum((w * n_pix).astype(int), 50)
+    est_frac, var = 0.0, 0.0
+    for h, mask in enumerate([~flat_p, flat_p]):
+        idx = np.flatnonzero(mask)
+        s = rng.choice(idx, size=min(n_h[h], len(idx)), replace=False)
+        ph = flat_y[s].mean()
+        est_frac += w[h] * ph
+        var += w[h] ** 2 * ph * (1 - ph) / max(len(s) - 1, 1)
+    return est_frac * Atot, np.sqrt(var) * Atot\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/change\_lt1b.py}: \texttt{logamp}}]
+def logamp(tag):
+    """Log amplitude of a 3x3 mean of a SAR scene (P3)."""
+    s = rasterio.open(PROC / f"sar_{tag}_core10m.tif").read(1).astype(np.float32)
+    v = s > 0
+    m = ndi.uniform_filter(s, 3)
+    n = ndi.uniform_filter(v.astype(np.float32), 3)
+    a = np.where(n > 0.99, m / np.maximum(n, 1e-6), 0)
+    return np.log(np.maximum(a, 1)), v & (n > 0.99)\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/change\_lt1b.py}: \texttt{eer\_threshold}}]
+def eer_threshold(x, water, land):
+    """Equal-error water threshold from water and land samples (P3)."""
+    qs = np.linspace(x[water].min(), x[land].max(), 400)
+    w, l_ = np.sort(x[water]), np.sort(x[land])
+    miss = 1 - np.searchsorted(w, qs) / len(w)
+    fa = np.searchsorted(l_, qs) / len(l_)
+    k = int(np.argmin(np.abs(miss - fa)))
+    return float(qs[k]), float(miss[k])\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/change\_lt1b.py}: \texttt{mmu}}]
+def mmu(m, n=MMU_PX):
+    """Minimum mapping unit filter (P3)."""
+    lab, k = ndi.label(m, structure=np.ones((3, 3)))
+    if k == 0:
+        return m
+    size = np.bincount(lab.ravel())
+    keep = size >= n
+    keep[0] = False
+    return keep[lab]\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/p3\_sampling.py}: \texttt{estimate}}]
+def estimate():
+    """Stratified estimate of new inundation and its interval (P3)."""
+    df = pd.read_csv(SMP / "points.csv")
+    if "substratum" not in df:
+        df["substratum"] = df.stratum
+    names = dict(STRATA) | {41: "S4a background-edge", 42: "S4b background-far"}
+    rows = []
+    tot, var = 0.0, 0.0
+    for h, g in df.groupby("substratum"):
+        okg = g[g.label.isin([0, 1])]
+        Nh = (g.substratum_pixels.iloc[0] if h in (41, 42) else g.stratum_pixels.iloc[0]) * KM2
+        nh = len(okg)
+        p = okg.label.mean()
+        tot += Nh * p
+        var += Nh ** 2 * p * (1 - p) / max(nh - 1, 1)
+        up = 1 - 0.05 ** (1 / nh) if p == 0 else np.nan
+        rows.append(dict(stratum=names[h], stratum_km2=Nh, n_valid=nh, n_undecidable=int((g.label == -1).sum()),
+                         new_fraction=p, estimate_km2=Nh * p, zero_hit_upper_km2=Nh * up if p == 0 else np.nan))
+    t = pd.DataFrame(rows)
+    se = np.sqrt(var)
+    print(t.round(3).to_string(index=False))
+    print(f"New inundation in the sampling frame: {tot:.1f} km², 95% CI [{tot - 1.96 * se:.1f}, {tot + 1.96 * se:.1f}]"
+          f" (zero-hit strata may add at most {np.nansum(t.zero_hit_upper_km2):.1f} km2)")
+    t.to_csv(SMP / "estimate.csv", index=False, encoding="utf-8-sig")\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/q4\_assess.py}: \texttt{grade}}]
+def grade(r, area):
+    """Intensity grade: proportion first, area cap (P4)."""
+    g = np.digitize(r, BREAKS)
+    return np.where(area < 1.0, np.minimum(g, 1), g)\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/q4\_assess.py}: \texttt{scaled}}]
+def scaled(x):
+    """Scale an indicator to [0.1, 1] (P4)."""
+    x = np.asarray(x, float)
+    m = np.nanmax(x)
+    return 0.1 + 0.9 * (x / m if m > 0 else 0 * x)\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/q4\_assess.py}: \texttt{risk}}]
+def risk(r, E, V, w):
+    """Multiplicative composite risk R = H^a E^b V^c (P4)."""
+    return scaled(r) ** w[0] * scaled(E) ** w[1] * scaled(V) ** w[2]\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={\texttt{flood/q5\_rescue.py}: \texttt{solve}}]
+def solve(scen, cap_all, K, y_fixed=None, boat=BOAT):
+    """Two-stage stochastic shelter siting / evacuation MILP (P5)."""
+    nv, ns = len(scen[0][1]), len(cap_all)
+    prob = pulp.LpProblem("shelter", pulp.LpMinimize)
+    if y_fixed is None:
+        y = [prob.add_variable(f"y{j}", cat="Binary") for j in range(ns)]
+        prob += pulp.lpSum(y) == K
+    else:
+        y = list(y_fixed)
+    obj, recs = [], []
+    for k, (p, d, T, av) in enumerate(scen):
+        I = np.flatnonzero(d > 0.5)
+        x, Ji = {}, {}
+        for i in I:
+            cand = np.flatnonzero(np.isfinite(T[i]) & av)
+            Ji[i] = cand[np.argsort(T[i, cand])[:NEAR]]
+            for j in Ji[i]:
+                x[i, j] = prob.add_variable(f"x{k}_{i}_{j}", lowBound=0)
+        b = {i: prob.add_variable(f"b{k}_{i}", lowBound=0) for i in I}
+        u = {i: prob.add_variable(f"u{k}_{i}", lowBound=0) for i in I}
+        for i in I:
+            prob += pulp.lpSum(x[i, j] for j in Ji[i]) + b[i] + u[i] == float(d[i])
+        byj = {}
+        for (i, j), v in x.items():
+            byj.setdefault(j, []).append(v)
+        for j, vs in byj.items():
+            prob += pulp.lpSum(vs) <= cap_all[j] * y[j]
+        prob += pulp.lpSum(b.values()) <= boat
+        obj.append(p * (pulp.lpSum(T[i, j] * v for (i, j), v in x.items()) + W_B * pulp.lpSum(b.values())
+                        + W_U * pulp.lpSum(u.values())))
+        recs.append((x, b, u, I, T))
+    prob += pulp.lpSum(obj)
+    sol = prob.solve(pulp.HiGHS(msg=False, timeLimit=600, gapRel=0.005))
+    yv = np.array([round(v.value() or 0) if y_fixed is None else v for v in y]).astype(bool)
+    res = []
+    for x, b, u, I, T in recs:
+        xs = sum(v.value() or 0 for v in x.values())
+        pm = sum((v.value() or 0) * T[i, j] for (i, j), v in x.items())
+        res.append(dict(by_road=xs,
+                        by_boat=sum(v.value() or 0 for v in b.values()), unsheltered=sum(v.value() or 0 for v in u.values()),
+                        mean_minutes=pm / max(xs, 1)))
+    return yv, res, str(getattr(sol, "status", sol)).split("(")[0].strip()\end{lstlisting}

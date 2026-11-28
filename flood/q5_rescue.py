@@ -222,10 +222,12 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT):
     return yv, res, str(getattr(sol, "status", sol)).split("(")[0].strip()
 
 
-def main(K=20, seed=0):
+def main(K=20, seed=0, cap_scale=1.0, boat=BOAT):
+    """cap_scale：安置点容量统一缩放（敏感性）；boat：舟艇/无人机 24 h 转运能力。非默认值输出到 K{K}_cap{..}_boat{..}/。"""
     global OUT
     rng = np.random.default_rng(seed)
-    OUT = ROOT / "outputs" / "p5" / f"K{K}"
+    tag = f"K{K}" if (cap_scale == 1.0 and boat == BOAT) else f"K{K}_cap{cap_scale:g}_boat{boat}"
+    OUT = ROOT / "outputs" / "p5" / tag
     OUT.mkdir(parents=True, exist_ok=True)
     ref = rasterio.open(PROC / "opt_pre_core10m.tif")
     county = gpd.read_file(RAW / "osm/hengzhou_boundary.geojson")
@@ -238,7 +240,7 @@ def main(K=20, seed=0):
     dv, vnode = tree.query(np.c_[V.geometry.x, V.geometry.y])
     ds, snode = tree.query(np.c_[S.geometry.x, S.geometry.y])
     voff, soff = dv / (5 / 3.6) / 60, ds / (5 / 3.6) / 60          # 离路距离按步行 5 km/h
-    cap = S.cap.values.astype(float)
+    cap = S.cap.values.astype(float) * cap_scale
     nedge = len(net[1])
 
     def make(M, thr, p):
@@ -263,9 +265,9 @@ def main(K=20, seed=0):
     dA = np.where(near_river, popv * 0.3, 0)[act]
     dA *= opt[1][1][act].sum() / max(dA.sum(), 1)                         # 总量与基准情景对齐，只比较空间分配
     TA = travel(net, np.zeros(nedge), np.inf, vnode[act], snode, voff[act], soff)
-    yA, _, stA = solve([(1.0, dA, TA, np.ones(len(S), bool))], cap, K)
-    yB, _, stB = solve([sub(opt[1])], cap, K)                             # 基准图 + 100 m
-    yC, _, stC = solve([sub(o) for o in opt], cap, K)
+    yA, _, stA = solve([(1.0, dA, TA, np.ones(len(S), bool))], cap, K, boat=boat)
+    yB, _, stB = solve([sub(opt[1])], cap, K, boat=boat)                             # 基准图 + 100 m
+    yC, _, stC = solve([sub(o) for o in opt], cap, K, boat=boat)
     print("求解状态", stA, stB, stC)
 
     # 留出评估
@@ -274,7 +276,7 @@ def main(K=20, seed=0):
         d, T, av = make(M, thr, 1.0)
         sc = [(1.0, d[act], T[act], av)]
         for name, y in (("A 无遥感", yA), ("B 确定性遥感", yB), ("C 不确定性遥感", yC)):
-            _, res, _ = solve(sc, cap, K, y_fixed=y)
+            _, res, _ = solve(sc, cap, K, y_fixed=y, boat=boat)
             rows.append(dict(留出情景=h, 道路阈值m=round(thr), 需求=d[act].sum(), 策略=name, **res[0]))
     ev = pd.DataFrame(rows)
     ev.to_csv(OUT / "holdout_eval.csv", index=False, encoding="utf-8-sig")
@@ -294,4 +296,7 @@ def main(K=20, seed=0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--K", type=int, default=20)
-    main(ap.parse_args().K)
+    ap.add_argument("--cap", type=float, default=1.0, help="容量缩放系数")
+    ap.add_argument("--boat", type=int, default=BOAT, help="舟艇 24 h 转运能力（人）")
+    a = ap.parse_args()
+    main(a.K, cap_scale=a.cap, boat=a.boat)
