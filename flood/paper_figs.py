@@ -136,7 +136,7 @@ def q1_errors():
     a = ax[1]
     lab = [s.replace("%", "") for s in ff["真值占比分组"]]
     a.bar(range(len(ff)), ff["IoU均值"], color=C["teal"])
-    a.set_xticks(range(len(ff)), lab, fontsize=8); a.set_xlabel("True flood fraction of tile (%)")
+    a.set_xticks(range(len(ff)), [x.replace("-", "–") for x in lab], fontsize=7.5, rotation=30); a.set_xlabel("True flood fraction of tile (%)")
     a.set_ylabel("Mean tile IoU"); a.set_ylim(0, 1)
     for i, v in enumerate(ff["瓦片数"]):
         a.text(i, ff["IoU均值"][i] + 0.02, f"n={v}", ha="center", fontsize=8)
@@ -216,6 +216,7 @@ def q2_grading():
     lr = np.log10(r[r > 0.001])
     fig, ax = plt.subplots(figsize=(6.4, 2.6))
     ax.hist(lr, bins=50, color=C["gray"], alpha=0.8)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.5)
     cols = [C["green"], C["teal"], C["orange"], C["red"]]
     edges = [lr.min(), *np.log10(BREAKS), lr.max()]
     for i in range(4):
@@ -270,7 +271,7 @@ def q3_map():
     ov[c6 == 4] = (0.18, 0.52, 0.35, 0.9)     # 退水
     ov[(jz > 0) & ~np.isin(c6, [1, 2, 3, 4, 5])] = (0.42, 0.27, 0.76, 0.9)  # JZ1 积水（LT-1B 未覆盖）
     ov[c6 == 3] = (0.77, 0.19, 0.19, 1.0)     # 新增 G
-    fig, ax = plt.subplots(figsize=(7.0, 6.4))
+    fig, ax = plt.subplots(figsize=(7.0, 7.0))
     ax.imshow(rgb, extent=ext)
     nod = np.zeros((*c6.shape, 4)); nod[(c6 == 0) & (jz == 0)] = (1, 1, 1, 0.35)
     ax.imshow(nod, extent=ext); ax.imshow(ov, extent=ext, interpolation="nearest")
@@ -279,7 +280,7 @@ def q3_map():
                        Patch(color=C["purple"], label="Ponding (Jilin-1 SAR, 07-06 ~19:45), outside LT-1B"),
                        Patch(color=C["blue"], label="Persistent water"), Patch(color=C["green"], label="Receded water L"),
                        Patch(color="white", ec="k", lw=0.4, label="Not observed by LT-1B")],
-              loc="lower left", fontsize=8, frameon=True)
+              loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, fontsize=8, frameon=False)
     km = 10_000
     x0, y0 = ext[0] + 0.72 * (ext[1] - ext[0]), ext[2] + 0.04 * (ext[3] - ext[2])
     ax.plot([x0, x0 + km], [y0, y0], "k-", lw=2); ax.text(x0 + km / 2, y0 + 600, "10 km", ha="center", fontsize=8)
@@ -305,7 +306,7 @@ def q3_bars():
     ax[1].plot(range(6), vals, "o-", color=C["blue"])
     ax[1].axvspan(1.5, 2.0, color=C["red"], alpha=0.12); ax[1].text(1.55, 0.3, "breach\n07-06 09:20", fontsize=7.5, color=C["red"])
     for i, x in enumerate(vals):
-        ax[1].text(i, x + 0.12, f"{x:.2f}", ha="center", fontsize=8)
+        ax[1].text(i + 0.1, x + 0.1, f"{x:.2f}", ha="left", va="bottom", fontsize=8)
     ax[1].set_xticks(range(6), tl, fontsize=8); ax[1].set_ylabel("Water surface (km²)"); ax[1].set_ylim(0, 3.8)
     ax[1].set_title("(b) Liulan Reservoir water surface")
     fig.tight_layout()
@@ -331,7 +332,8 @@ def q4_towns():
             dx, dy = OFFS.get(r.town, (0, 0))
             ax[0].text(p.x + dx, p.y + dy, f"{TOWN_EN[r.town]}\n{gm[r['等级']]} · #{int(r['综合排名'])}", fontsize=7,
                        ha="center", va="center", fontweight="bold" if r.town in OFFICIAL else "normal",
-                       path_effects=[pe.withStroke(linewidth=2.2, foreground="white")])
+                       color="white" if r["综合风险R"] > 0.7 else "k",
+                       path_effects=[pe.withStroke(linewidth=2.2, foreground="k" if r["综合风险R"] > 0.7 else "white")])
     ax[0].set_xlim(ext[0], ext[1]); ax[0].set_ylim(ext[2], ext[3]); ax[0].set_xticks([]); ax[0].set_yticks([])
     ax[0].set_xlabel(""); ax[0].set_ylabel(""); frame(ax[0])
     ax[0].set_title("(a) Risk R, grade · rank (bold: reported)")
@@ -371,8 +373,8 @@ def q5_result():
     yb = q[q["安置点"].str.contains("云表镇第二")]
     if len(yb):
         p = yb.geometry.iloc[0]
-        ax[0].annotate("Yunbiao No.2 Middle School\n(flooded ~5 m afterwards)", (p.x, p.y), (p.x + 4000, p.y + 6000),
-                       fontsize=7.5, arrowprops=dict(arrowstyle="->", lw=0.6))
+        ax[0].annotate("Yunbiao No.2 Middle School\n(flooded ~5 m afterwards)", (p.x, p.y), (p.x - 3000, p.y + 7000),
+                       fontsize=7.5, ha="center", bbox=dict(fc="white", ec="0.6", lw=0.4, pad=1.5), arrowprops=dict(arrowstyle="->", lw=0.6))
     ax[0].legend(handles=ax[0].get_legend_handles_labels()[0] + [Patch(color=C["blue"], label="Flood map, 07-06 evening")],
                  fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, frameon=False)
     ax[0].set_title("(a) Shelters opened (K = 30)")

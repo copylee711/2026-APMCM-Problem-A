@@ -18,6 +18,9 @@
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlist{nosep,leftmargin=1.5em}
 \newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
+% 编号统一为阿拉伯数字，去掉模板小节号中的空格
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\centering\normalfont\Large\bfseries}{\arabic{section}.}{.5em}{}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \tihao{A}
