@@ -1,7 +1,7 @@
 """附件1数据加载、缓存与空间划分。
 
 附件1：1000 组 256×256 瓦片，编号 1001–2000
-  before_s2_*.TIF     灾前 Sentinel-2，4 波段 uint8（推测 B,G,R,NIR）
+  before_s2_*.TIF     灾前 Sentinel-2，4 波段 uint8（B,G,R,NIR，已实测核对）
   after_gf3_hh_*.TIF  灾后 GF-3 HH，uint8
   label_*.tif         新增淹没标签 0/1
 两个不重叠区域：鄱阳湖区（1001–1466）、洞庭湖区（1467–2000）。
