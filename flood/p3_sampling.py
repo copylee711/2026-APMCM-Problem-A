@@ -220,9 +220,86 @@ def estimate():
     t.to_csv(SMP / "estimate.csv", index=False, encoding="utf-8-sig")
 
 
+def blank():
+    """导出盲判用空白复核表（不含层别、Claude 初判和备注），每位复核人复制一份改名为 review_<名字>.csv 填写。"""
+    df = pd.read_csv(SMP / "points.csv")
+    out = pd.DataFrame({"编号": df.编号, "切片": [f"sheet_{(i - 1) // 8 + 1:02d}.png 第{(i - 1) % 8 + 1}行" for i in df.编号],
+                        "参照影像": df.参照, "判读": "", "信心": "", "备注": ""})
+    out.to_csv(SMP / "review_blank.csv", index=False, encoding="utf-8-sig")
+    print("已写出", SMP / "review_blank.csv", len(out), "行")
+
+
+def _kappa(a, b):
+    m = a.isin([0, 1]) & b.isin([0, 1])
+    a, b = a[m].astype(int), b[m].astype(int)
+    if len(a) == 0:
+        return np.nan, 0
+    po = (a == b).mean()
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0, len(a)
+
+
+def merge(apply=False):
+    """合并 review_*.csv：一致性统计、分歧清单；--apply 时把最终判读写回 points.csv 并重新估计。
+    最终判读 = review_merged.csv 中人工填写的"最终"列；未填时取复核人一致的结论；仍有分歧则拒绝 apply。"""
+    df = pd.read_csv(SMP / "points.csv")
+    if "Claude初判" not in df:
+        df["Claude初判"] = df.判读
+    files = sorted(f for f in glob.glob(str(SMP / "review_*.csv")) if not f.endswith(("_blank.csv", "_merged.csv")))
+    if not files:
+        raise SystemExit("没有找到 outputs/p3/samples/review_<名字>.csv")
+    m = df[["编号", "层名", "Claude初判"]].copy()
+    names = []
+    for f in files:
+        nm = f.split("review_")[-1][:-4]
+        r = pd.read_csv(f, encoding="utf-8-sig")[["编号", "判读", "信心", "备注"]]
+        r["判读"] = pd.to_numeric(r["判读"], errors="coerce")
+        bad = r[~r.判读.isin([0, 1, -1])]
+        if len(bad):
+            print(f"[{nm}] 有 {len(bad)} 行未填或不是 1/0/-1：编号 {bad.编号.tolist()[:20]}")
+        m = m.merge(r.rename(columns={"判读": nm, "信心": f"{nm}_信心", "备注": f"{nm}_备注"}), on="编号", how="left")
+        names.append(nm)
+    L = m[names]
+    m["一致"] = L.nunique(axis=1, dropna=True).eq(1) & L.notna().all(axis=1)
+    old = SMP / "review_merged.csv"
+    if old.exists():
+        o = pd.read_csv(old, encoding="utf-8-sig")
+        if "最终" in o:
+            m = m.merge(o[["编号", "最终"]], on="编号", how="left")
+    if "最终" not in m:
+        m["最终"] = np.nan
+    m["最终"] = pd.to_numeric(m["最终"], errors="coerce")
+    m["采用"] = m["最终"].where(m["最终"].isin([0, 1, -1]), L.iloc[:, 0].where(m["一致"]))
+    m.to_csv(old, index=False, encoding="utf-8-sig")
+
+    print(f"复核人：{names}；全部一致 {int(m.一致.sum())}/{len(m)} 点")
+    for i, a in enumerate(names):
+        k, n = _kappa(m[a], m["Claude初判"])
+        print(f"  {a} vs Claude 初判：Cohen κ = {k:.2f}（n={n}），改判 {int((m[a] != m['Claude初判']).sum())} 点")
+        for b in names[i + 1:]:
+            k, n = _kappa(m[a], m[b])
+            print(f"  {a} vs {b}：Cohen κ = {k:.2f}（n={n}）")
+    for lay, g in m.groupby("层名"):
+        print(f"  {lay}：一致率 {g.一致.mean():.2f}")
+    todo = m[m["采用"].isna()]
+    if len(todo):
+        print(f"\n待讨论 {len(todo)} 点（在 review_merged.csv 的'最终'列填 1/0/-1 后重跑）：")
+        print(todo[["编号"] + names].to_string(index=False))
+    if apply:
+        if len(todo):
+            raise SystemExit("仍有未定的点，未写回。")
+        df["判读"] = df.编号.map(m.set_index("编号")["采用"])
+        df["判读人"] = f"团队复核（{len(names)} 人，分歧讨论定稿）"
+        df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
+        print("\n已写回 points.csv（原初判保留在 'Claude初判' 列）。重新估计：")
+        estimate()
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["sample", "extra", "estimate"])
+    ap.add_argument("step", choices=["sample", "extra", "estimate", "blank", "merge"])
     ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
-    {"sample": lambda: sample(a.n), "extra": extra, "estimate": estimate}[a.step]()
+    {"sample": lambda: sample(a.n), "extra": extra, "estimate": estimate, "blank": blank,
+     "merge": lambda: merge(a.apply)}[a.step]()
