@@ -9,9 +9,11 @@
 需求：村（居）委会点为需求点，WorldPop（七普校准）格点就近归村，需求 = 格内淹没比例 × 人口（全部转移）。
 候选安置点：应急避难场所、中学/职校、小学、综合体育馆/运动场所、乡镇政府（容量为代表值，敏感性 ±50%）；
   情景中距淹没 50 m 内的安置点不可用。
-模型：一阶段开放 K 个安置点（y），二阶段各情景分配 x_ijs（只允许 90 分钟内可达的村—点对）、舟艇转运 b_is、未安置 u_is：
-  min Σ_s p_s [ Σ t_ijs x_ijs + W_B Σ b_is + W_U Σ u_is ]
-  s.t. Σ_j x_ijs + b_is + u_is = d_is；Σ_i x_ijs ≤ C_j y_j（情景中被淹则 0）；Σ_j y_j = K；Σ_i b_is ≤ BOAT
+模型：一阶段开放 K 个安置点（y），二阶段各情景分配 x_ijs（只允许 90 分钟内可达的村—点对）、
+  舟艇接力转运 b_ijs（送往直线 B_DIST 内的已开放安置点，占用该点容量）、未安置 u_is：
+  min Σ_s p_s [ Σ t_ijs x_ijs + W_B Σ b_ijs + W_U Σ u_is ]
+  s.t. Σ_j x_ijs + Σ_j b_ijs + u_is = d_is；Σ_i (x_ijs + b_ijs) ≤ C_j y_j（情景中被淹则 0）；Σ_j y_j = K；Σ b_ijs ≤ BOAT
+  舟艇只解决"路不通"，不额外增加床位（旧版 b_is 不占容量，等于免费扩容，已改）。
 信息策略（同一 K、容量、舟艇能力）：A 无遥感（需求按沿河 500 m 村庄人口的经验先验，路网完好）；
   B 确定性遥感（基准图 + 100 m 阈值单情景）；C 不确定性遥感（9 情景）。在留出情景上固定 y、重解二阶段比较。
 运行：uv run python -m flood.q5_rescue [--K 20]   输出 outputs/p5/
@@ -44,6 +46,7 @@ T_CUT = 90.0
 W_U, W_B = 10_000.0, 240.0       # 未安置 1 人 = 1 万人·分钟；舟艇转运 1 人 = 240 人·分钟（等效 4 小时）
 NEAR = 25                        # 每个村候选的最近可达安置点数
 BOAT = 3000                      # 24 小时内舟艇/无人机可转运人数（假设，作敏感性）
+B_DIST, B_NEAR = 15_000.0, 15     # 舟艇接力：送往直线 15 km 内最近的 15 个候选安置点
 CAP = {"应急避难场所": 2000, "中学": 1000, "职业技术学校": 1000, "综合体育馆": 1500, "运动场所": 500,
        "篮球场馆": 500, "小学": 400, "乡镇政府": 300}
 
@@ -178,8 +181,8 @@ def travel(net, wet, thr, vnode, snode, voff, soff):
 
 
 # ---------------- 优化 ----------------
-def solve(scen, cap_all, K, y_fixed=None, boat=BOAT):
-    """scen: list of (p, d[i], T[i,j], avail[j])。返回 y、各情景结果。"""
+def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
+    """scen: list of (p, d[i], T[i,j], avail[j])；bj[i]：村 i 可经舟艇接力送达的候选安置点。返回 y、各情景结果。"""
     nv, ns = len(scen[0][1]), len(cap_all)
     prob = pulp.LpProblem("shelter", pulp.LpMinimize)
     if y_fixed is None:
@@ -196,12 +199,15 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT):
             Ji[i] = cand[np.argsort(T[i, cand])[:NEAR]]          # 每村只考虑最近的 NEAR 个可达安置点
             for j in Ji[i]:
                 x[i, j] = prob.add_variable(f"x{k}_{i}_{j}", lowBound=0)
-        b = {i: prob.add_variable(f"b{k}_{i}", lowBound=0) for i in I}
+        b = {(i, j): prob.add_variable(f"b{k}_{i}_{j}", lowBound=0) for i in I for j in bj[i] if av[j]}
         u = {i: prob.add_variable(f"u{k}_{i}", lowBound=0) for i in I}
+        bi = {}
+        for (i, j), v in b.items():
+            bi.setdefault(i, []).append(v)
         for i in I:
-            prob += pulp.lpSum(x[i, j] for j in Ji[i]) + b[i] + u[i] == float(d[i])
+            prob += pulp.lpSum(x[i, j] for j in Ji[i]) + pulp.lpSum(bi.get(i, [])) + u[i] == float(d[i])
         byj = {}
-        for (i, j), v in x.items():
+        for (i, j), v in list(x.items()) + list(b.items()):
             byj.setdefault(j, []).append(v)
         for j, vs in byj.items():
             prob += pulp.lpSum(vs) <= cap_all[j] * y[j]
@@ -265,9 +271,12 @@ def main(K=20, seed=0, cap_scale=1.0, boat=BOAT):
     dA = np.where(near_river, popv * 0.3, 0)[act]
     dA *= opt[1][1][act].sum() / max(dA.sum(), 1)                         # 总量与基准情景对齐，只比较空间分配
     TA = travel(net, np.zeros(nedge), np.inf, vnode[act], snode, voff[act], soff)
-    yA, _, stA = solve([(1.0, dA, TA, np.ones(len(S), bool))], cap, K, boat=boat)
-    yB, _, stB = solve([sub(opt[1])], cap, K, boat=boat)                             # 基准图 + 100 m
-    yC, _, stC = solve([sub(o) for o in opt], cap, K, boat=boat)
+    vxy = np.c_[V.geometry.x, V.geometry.y][act]
+    dd, jj = cKDTree(np.c_[S.geometry.x, S.geometry.y]).query(vxy, k=B_NEAR)
+    bj = [jj[i][dd[i] <= B_DIST] for i in range(len(act))]
+    yA, _, stA = solve([(1.0, dA, TA, np.ones(len(S), bool))], cap, K, boat=boat, bj=bj)
+    yB, _, stB = solve([sub(opt[1])], cap, K, boat=boat, bj=bj)                             # 基准图 + 100 m
+    yC, _, stC = solve([sub(o) for o in opt], cap, K, boat=boat, bj=bj)
     print("求解状态", stA, stB, stC)
 
     # 留出评估
@@ -276,7 +285,7 @@ def main(K=20, seed=0, cap_scale=1.0, boat=BOAT):
         d, T, av = make(M, thr, 1.0)
         sc = [(1.0, d[act], T[act], av)]
         for name, y in (("A 无遥感", yA), ("B 确定性遥感", yB), ("C 不确定性遥感", yC)):
-            _, res, _ = solve(sc, cap, K, y_fixed=y, boat=boat)
+            _, res, _ = solve(sc, cap, K, y_fixed=y, boat=boat, bj=bj)
             rows.append(dict(留出情景=h, 道路阈值m=round(thr), 需求=d[act].sum(), 策略=name, **res[0]))
     ev = pd.DataFrame(rows)
     ev.to_csv(OUT / "holdout_eval.csv", index=False, encoding="utf-8-sig")

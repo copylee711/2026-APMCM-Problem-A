@@ -20,3 +20,13 @@ paper/*.fdb_latexmk
 paper/*.xdv
 paper/*.synctex.gz
 paper/build.log
+
+# 中文阅读版中间文件
+paper_zh/*.aux
+paper_zh/*.log
+paper_zh/*.toc
+paper_zh/*.out
+paper_zh/*.fls
+paper_zh/*.fdb_latexmk
+paper_zh/*.xdv
+paper_zh/build.log

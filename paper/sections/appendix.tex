@@ -27,8 +27,9 @@ File & Purpose \\
 \end{tabular}
 \end{table}
 
-\subsection*{C. Source code of the key functions}
-The key functions are listed below. For this listing, comments of the original code were removed or translated and output field names were translated into English; the complete, runnable code (including data download, preprocessing and figure scripts) is provided in the support material.
+\subsection*{C. Complete source code}
+All source code of the project is listed below, grouped by problem. For this English paper, comments, messages and Chinese field names in the code were translated into English; the program logic is unchanged (checked by comparing the syntax trees with the original files). The original, runnable code is identical apart from these strings and is provided in the support material. Credentials are read from a local \texttt{.env} file and are not part of the code.
 
-\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,showstringspaces=false}
-\input{sections/appendix_code}
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,showstringspaces=false,
+  literate={²}{{$^2$}}1 {–}{{--}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {±}{{$\pm$}}1}
+\input{sections/appendix_code_full}

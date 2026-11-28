@@ -1,0 +1,56 @@
+\subsubsection*{Problem 1: data, baselines and U-Net}
+\lstinputlisting[language=Python,title={\texttt{flood/data.py}}]{code_en/flood/data.py}
+\lstinputlisting[language=Python,title={\texttt{flood/metrics.py}}]{code_en/flood/metrics.py}
+\lstinputlisting[language=Python,title={\texttt{flood/baseline.py}}]{code_en/flood/baseline.py}
+\lstinputlisting[language=Python,title={\texttt{flood/lgbm.py}}]{code_en/flood/lgbm.py}
+\lstinputlisting[language=Python,title={\texttt{flood/train\_unet.py}}]{code_en/flood/train_unet.py}
+\lstinputlisting[language=Python,title={\texttt{flood/error\_analysis.py}}]{code_en/flood/error_analysis.py}
+\lstinputlisting[language=Python,title={\texttt{flood/crossfit\_threshold.py}}]{code_en/flood/crossfit_threshold.py}
+\lstinputlisting[language=Python,title={\texttt{flood/calibrate.py}}]{code_en/flood/calibrate.py}
+\subsubsection*{Problem 2: external events, terrain, area correction and grading}
+\lstinputlisting[language=Python,title={\texttt{flood/s2gf3.py}}]{code_en/flood/s2gf3.py}
+\lstinputlisting[language=Python,title={\texttt{flood/dem.py}}]{code_en/flood/dem.py}
+\lstinputlisting[language=Python,title={\texttt{flood/summarize\_p2.py}}]{code_en/flood/summarize_p2.py}
+\lstinputlisting[language=Python,title={\texttt{flood/area\_ppi.py}}]{code_en/flood/area_ppi.py}
+\lstinputlisting[language=Python,title={\texttt{flood/local\_threshold.py}}]{code_en/flood/local_threshold.py}
+\lstinputlisting[language=Python,title={\texttt{flood/grading.py}}]{code_en/flood/grading.py}
+\subsubsection*{Problem 3: Hengzhou preprocessing, change detection and sampling}
+\lstinputlisting[language=Python,title={\texttt{flood/hengzhou.py}}]{code_en/flood/hengzhou.py}
+\lstinputlisting[language=Python,title={\texttt{flood/change\_lt1b.py}}]{code_en/flood/change_lt1b.py}
+\lstinputlisting[language=Python,title={\texttt{flood/change\_sar.py}}]{code_en/flood/change_sar.py}
+\lstinputlisting[language=Python,title={\texttt{flood/jz1\_flood.py}}]{code_en/flood/jz1_flood.py}
+\lstinputlisting[language=Python,title={\texttt{flood/p3\_sampling.py}}]{code_en/flood/p3_sampling.py}
+\lstinputlisting[language=Python,title={\texttt{flood/township\_stats.py}}]{code_en/flood/township_stats.py}
+\lstinputlisting[language=Python,title={\texttt{flood/reservoir.py}}]{code_en/flood/reservoir.py}
+\subsubsection*{Problem 4: exposure, accessibility and assessment}
+\lstinputlisting[language=Python,title={\texttt{flood/q4\_impact.py}}]{code_en/flood/q4_impact.py}
+\lstinputlisting[language=Python,title={\texttt{flood/q4\_assess.py}}]{code_en/flood/q4_assess.py}
+\subsubsection*{Problem 5: two-stage stochastic shelter model}
+\lstinputlisting[language=Python,title={\texttt{flood/q5\_rescue.py}}]{code_en/flood/q5_rescue.py}
+\subsubsection*{Figures}
+\lstinputlisting[language=Python,title={\texttt{flood/paper\_figs.py}}]{code_en/flood/paper_figs.py}
+\subsubsection*{Data acquisition and exploration}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/amap\_poi.py}}]{code_en/scripts/data/amap_poi.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/amap\_regeo\_town.py}}]{code_en/scripts/data/amap_regeo_town.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/chirps\_clip.py}}]{code_en/scripts/data/chirps_clip.py}
+\lstinputlisting[language=bash,title={\texttt{scripts/data/collect\_downloads.sh}}]{code_en/scripts/data/collect_downloads.sh}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/download\_hengzhou.py}}]{code_en/scripts/data/download_hengzhou.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/extract\_jz1.py}}]{code_en/scripts/data/extract_jz1.py}
+\lstinputlisting[language=bash,title={\texttt{scripts/data/extract\_noda.sh}}]{code_en/scripts/data/extract_noda.sh}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/gxhx\_township.py}}]{code_en/scripts/data/gxhx_township.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/noda\_coverage.py}}]{code_en/scripts/data/noda_coverage.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/noda\_ftp.py}}]{code_en/scripts/data/noda_ftp.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/pc\_probe.py}}]{code_en/scripts/data/pc_probe.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/data/township\_voronoi.py}}]{code_en/scripts/data/township_voronoi.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/eda/tile\_geo.py}}]{code_en/scripts/eda/tile_geo.py}
+\lstinputlisting[language=Python,title={\texttt{scripts/eda/tile\_stats.py}}]{code_en/scripts/eda/tile_stats.py}
+\subsubsection*{Experiment batch scripts}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p1\_boundary.sh}}]{code_en/scripts/run_p1_boundary.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p1\_lee.sh}}]{code_en/scripts/run_p1_lee.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p1\_modality.sh}}]{code_en/scripts/run_p1_modality.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p1\_noimagenet.sh}}]{code_en/scripts/run_p1_noimagenet.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p2\_ablation.sh}}]{code_en/scripts/run_p2_ablation.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p2\_fix\_seeds.sh}}]{code_en/scripts/run_p2_fix_seeds.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p2\_multisource.sh}}]{code_en/scripts/run_p2_multisource.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p3\_deploy.sh}}]{code_en/scripts/run_p3_deploy.sh}
+\lstinputlisting[language=bash,title={\texttt{scripts/run\_p5\_sens.sh}}]{code_en/scripts/run_p5_sens.sh}
