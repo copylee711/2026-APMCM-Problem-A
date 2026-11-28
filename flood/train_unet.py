@@ -175,7 +175,7 @@ def train_one(x, d, tr_idx, va_idx, args, dev, tag):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--train", default="0", help="0/1 = 用该区域训练、另一区域测试；cv = 空间5折")
+    ap.add_argument("--train", default="0", help="0/1 = 用该区域训练、另一区域测试；cv = 空间5折；ext/ext0/ext1/extall 见下")
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3)
@@ -244,9 +244,12 @@ def main():
             else:                     # 仍用合肥事件验证，湖区全部进训练
                 tr_idx = np.concatenate([tr_idx, in_tr])
             test_r = [1 - tr_r]
+        elif args.train == "extall":     # 第3问部署：外部事件 + 两个湖区全部训练，合肥事件验证，不留测试集
+            tr_idx = np.concatenate([tr_idx, np.where(d.region < 100)[0]])
+            test_r = []
         print(f"train {len(tr_idx)}  val {len(va_idx)}  外部事件 {len(ev)}（验证事件 {va_ev}）", flush=True)
         model = train_one(x, d, tr_idx, va_idx, args, dev, name)
-        splits = [("test", np.where(np.isin(d.region, test_r))[0])]
+        splits = [("test", np.where(np.isin(d.region, test_r))[0])] if test_r else []
     elif args.train in ("0", "1"):
         tr_r = int(args.train)
         folds = data.kfold_blocks(d, k=5, seed=args.seed)
