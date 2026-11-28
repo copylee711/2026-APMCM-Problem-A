@@ -1,24 +1,24 @@
 \section{Introduction}
 
 \subsection{Background}
-On the morning of 6 July 2026, after 24-hour rainfall of 413--565\,mm in the downstream towns (637.5\,mm cumulative at the storm centre, a record for the Zhenlong River basin \cite{chinanews0715}), the dam of the Liulan Reservoir in Hengzhou City, Guangxi, breached between 09:20 and 10:20 (Beijing time). The dam-break wave, local pluvial flooding and a high stage of the Yu River (about 1.8\,m above the warning level) overlapped in a hilly landscape. Official reports listed five affected towns (Xiaoyi, Yunbiao, Maling, Taoxu and Shitang), 84,700 affected people and 54,468 people to be relocated \cite{official,xinhua0706}.
+Between 09:20 and 10:20 (Beijing time) on 6 July 2026, the Liulan Reservoir dam in Hengzhou City, Guangxi breached after 24-hour downstream rainfall of 413--565\,mm (637.5\,mm cumulative at the storm centre, a record for the Zhenlong River basin \cite{chinanews0715}). The dam-break wave, local pluvial flooding and a high Yu River stage (about 1.8\,m above the warning level) overlapped across hilly terrain. Official reports listed five affected towns (Xiaoyi, Yunbiao, Maling, Taoxu and Shitang), 84,700 affected people and 54,468 people requiring relocation \cite{official,xinhua0706}.
 
-Clouds made optical imagery useless during the event, and Sentinel-1 missed the flood peak (its acquisitions were on 4 and 16 July). Commercial and Chinese government SAR satellites did image the area on the evening of 6 July. The first night of the disaster is therefore the setting of this paper: what can be known from the images available at that time, how wrong it may be, and how the remaining uncertainty should change rescue decisions.
+On the evening of 6 July, only commercial and Chinese government SAR satellites observed the flood: clouds blocked optical imagery, and Sentinel-1 missed the peak (acquisitions on 4 and 16 July). That first night defines our setting: what can be inferred from imagery available then, how inaccurate those estimates may be, and how remaining uncertainty should guide rescue decisions.
 
 \subsection{Problem restatement}
 \begin{itemize}
-\item \textbf{P1}: build an inundation identification model from Attachment 1 (pre-flood optical, post-flood SAR, labels), evaluate it on independent samples with emphasis on area error and overlap, and analyze how false positives and negatives under different land covers affect the area estimate.
-\item \textbf{P2}: improve the model through multi-source fusion with the goal of reducing area error, define four intensity grades (general, relatively strong, strong, extremely strong) from newly inundated area and proportion, and quantify the effect of area errors on the grades.
-\item \textbf{P3}: apply the model to Hengzhou, identify pre-existing water and newly inundated areas, and report the new area, net increase, proportion and spatial distribution.
-\item \textbf{P4}: build a regional assessment model with new area, proportion and intensity as core indicators, also accounting for exposure of population and critical facilities.
-\item \textbf{P5}: optimize one rescue task driven by the identification and assessment results, and write a recommendation letter to the local emergency management authority.
+\item \textbf{P1}: build an inundation identification model from Attachment 1 (pre-flood optical, post-flood SAR and labels), evaluate it on independent samples focusing on area error and overlap, and analyze how land-cover-specific false positives and negatives affect the area estimate.
+\item \textbf{P2}: improve the model via multi-source fusion to reduce area error, define four intensity grades (general, relatively strong, strong, extremely strong) from newly inundated area and proportion, and quantify how area errors affect grading.
+\item \textbf{P3}: apply the model to Hengzhou, separate pre-existing water from newly inundated areas, and report newly inundated area, net increase, proportion and spatial distribution.
+\item \textbf{P4}: build a regional assessment model centred on newly inundated area, proportion and intensity, while incorporating population and critical-facility exposure.
+\item \textbf{P5}: optimize one rescue task driven by the mapping and assessment outputs, and write a recommendation letter to the local emergency management authority.
 \end{itemize}
 
 \subsection{Our approach}
-Figure~\ref{fig:workflow} shows the chain. Two principles run through all five problems. First, \emph{area and map are different products}: a map may be tuned for overlap, but a regional total must be corrected with a small probability sample and reported with an interval. Second, \emph{uncertainty is passed downstream}: the area interval becomes grade probabilities, grade probabilities and road-network scenarios become rank intervals, and flood-map scenarios enter the rescue model, whose value is tested on scenarios it has never seen.
+Two principles unify our modelling chain across all five problems (Figure~\ref{fig:workflow}). First, \emph{maps and area totals are distinct products}: a map may be tuned for overlap, whereas a regional total must be corrected with a small probability sample and reported with an interval. Second, \emph{uncertainty propagates downstream}: area intervals yield grade probabilities, grade probabilities and road-network scenarios yield rank intervals, and flood-map scenarios drive the rescue model, which is evaluated on unseen scenarios.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{workflow_gpt}
-\caption{Modelling chain of this paper and the way uncertainty is propagated.}\label{fig:workflow}
+\caption{Modelling chain of this paper and downstream uncertainty propagation.}\label{fig:workflow}
 \end{figure}

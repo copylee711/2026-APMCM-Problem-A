@@ -1,34 +1,17 @@
 \section{Problem 1: Identification of Newly Inundated Areas}\label{sec:p1}
 
 \subsection{Preprocessing}
-\textbf{Validity and indices.} Pixels with black optical borders or zero SAR are masked out of training and evaluation. From the optical bands we add $\mathrm{NDWI}=(G-NIR)/(G+NIR)$ and $\mathrm{NDVI}=(NIR-R)/(NIR+R)$, giving 7 input channels (B, G, R, NIR, SAR, NDWI, NDVI).
+\textbf{Validity and indices.} Pixels with black optical borders or zero SAR are excluded from training and evaluation. Adding $\mathrm{NDWI}=(G-NIR)/(G+NIR)$ and $\mathrm{NDVI}=(NIR-R)/(NIR+R)$ gives 7 input channels (B, G, R, NIR, SAR, NDWI, NDVI).
 
-\textbf{Scene-level SAR normalization.} The two regions differ strongly in SAR brightness: water lies around 30 in both, but the median land value is 180 in Poyang and 77 in Dongting. A fixed threshold calibrated in one region therefore doubles the area in the other. We divide each SAR value by the 75th percentile $q_{75}$ of all valid pixels of its scene (all tiles of the same region) and clip at 3:
+\textbf{Scene-level SAR normalization.} Because land SAR brightness differs sharply between regions---water stays near 30 in both, whereas median land brightness is 180 in Poyang versus 77 in Dongting---a fixed threshold calibrated on one region doubles the estimated area in the other. We therefore divide each SAR value by the 75th percentile $q_{75}$ of all valid pixels in its scene (all tiles of the same region) and clip at 3:
 \begin{equation}
 \tilde s=\min\left(s/q_{75}^{\text{scene}},\,3\right).
 \end{equation}
-Tile-level normalization is a tempting alternative but fails: in heavily flooded tiles $q_{75}$ itself falls on water, so water is brightened (cross-region F1 0.72$\rightarrow$0.15/0.42, Table~\ref{tab:p1}). We also tested a $5\times5$ Lee speckle filter; it brings no gain because the SAR is already smoothed (local coefficient of variation 0.13, versus about 1 for single-look intensity).
+Tile-level normalization fails because $q_{75}$ falls on water in heavily flooded tiles, artificially brightening water (cross-region F1: 0.72$\rightarrow$0.15/0.42; Table~\ref{tab:p1}). A $5\times5$ Lee speckle filter brings no gain because the SAR imagery is already smoothed (local coefficient of variation 0.13, versus about 1 for single-look intensity).
 
-\subsection{Models}
-Figure~\ref{fig:s1} outlines the main model and the two validation designs.
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.92\textwidth]{schem_p1}
-\caption{Main identification model: seven co-registered input channels, a U-Net encoder--decoder with skip connections, and the two validation designs.}\label{fig:s1}
-\end{figure}
-\begin{itemize}
-\item \textbf{Thresholds}: Otsu on raw SAR, and a SAR threshold calibrated on the training region after scene normalization.
-\item \textbf{LightGBM}: per-pixel gradient boosting on $3\times3$ and $9\times9$ neighbourhood means and standard deviations of SAR and optical indices, with monotone constraints (darker SAR $\Rightarrow$ more likely water).
-\item \textbf{U-Net} \cite{unet} (main): ResNet34 encoder, 7 input channels, \emph{randomly initialized} so that only Attachment 1 is used. Loss $\mathcal L=\mathrm{BCE}+\mathrm{Dice}$ over valid pixels; AdamW, one-cycle learning rate $10^{-3}$, 40 epochs, batch 16; flips, rotations and a mild SAR gain/gamma augmentation. An ImageNet-initialized variant is reported only for reference.
-\end{itemize}
-
-\subsection{Validation design and metrics}
-Random tile splits leak spatial information between neighbouring tiles, so we use two independent designs: (i) \textbf{spatial block 5-fold CV}, folds formed from $0.25^\circ$ blocks mixing both regions (new places, seen regions), and (ii) \textbf{cross-region} training on one lake and testing on the other (a new event). Besides pixel precision, recall, F1, IoU and Kappa we report the aggregate relative area error $\delta=(\hat A-A)/A$ with $A=\sum a\,y$ and $\hat A=\sum a\,\hat y$ over all test tiles, the median per-tile relative area error, the per-tile IoU, and a boundary F1 (2-pixel tolerance).
-
-\subsection{Results}
 \begin{table}[!ht]
 \centering\small
-\caption{Model ladder. CV = spatial block 5-fold; cross-region columns give F1 / relative area error.}\label{tab:p1}
+\caption{Model comparison across spatial block 5-fold CV and cross-region transfer (F1 / relative area error).}\label{tab:p1}
 \begin{tabular}{lccc}
 \toprule
 Model & CV F1 / IoU / $\delta$ & Poyang$\to$Dongting & Dongting$\to$Poyang \\
@@ -46,36 +29,53 @@ U-Net, ImageNet init (reference) & 0.902 / 0.822 / $-3.1\%$ & 0.71 / $-37\%$ & 0
 \end{tabular}
 \end{table}
 
-The main U-Net reaches overall accuracy (OA) 0.957, precision 0.924, recall 0.853, Kappa 0.861 and boundary F1 0.654 in CV (Fig.~\ref{fig:p1ex}). Over all test tiles the true new area is $A=933.3\km$ and the mapped $\hat A=862.0\km$; the median per-tile relative area error is 16.8\% (tiles with at least 0.01\km of flood) and the mean per-tile IoU 0.53, lower than the pooled IoU because nearly dry tiles count equally. Over three random seeds the CV F1 is $0.875\pm0.010$ and the area error $-8.8\pm1.3\%$; the table and the error analysis use seed 0. An auxiliary boundary head (morphological-gradient label, loss weight 0.5) gave $0.881\pm0.017$ and $-8.2\pm5.6\%$, which is not a significant gain, and it worsened Dongting$\to$Poyang transfer (F1 0.66), so it is not used. Fusion is essential: SAR alone over-estimates by 26\% (pre-existing water and shadows look like new water), while optical alone already reaches F1 0.78, showing that \emph{where} floods arrive is largely predictable from the pre-flood surface (low paddies, river banks). Under cross-region transfer the 7-channel models fall to F1 0.74--0.76 with area errors of opposite sign ($-25\%$ / $+56\%$), the systematic bias that Problem 2 addresses.
+\subsection{Models}
+We evaluate three model families under two validation designs (Figure~\ref{fig:s1}):
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.92\textwidth]{schem_p1}
+\caption{Main identification model: seven co-registered input channels, a U-Net encoder--decoder with skip connections, and two validation designs.}\label{fig:s1}
+\end{figure}
+\begin{itemize}
+\item \textbf{Thresholds}: Otsu thresholding on raw SAR, and a calibrated threshold on scene-normalized SAR fitted on the training region.
+\item \textbf{LightGBM}: per-pixel gradient boosting on $3\times3$ and $9\times9$ neighbourhood means and standard deviations of SAR and optical indices, with monotone constraints (darker SAR $\Rightarrow$ higher water probability).
+\item \textbf{U-Net} \cite{unet} (main): a ResNet34 encoder with 7 input channels, \emph{randomly initialized} so only Attachment 1 is used. Training uses $\mathcal L=\mathrm{BCE}+\mathrm{Dice}$ over valid pixels, AdamW, one-cycle learning rate $10^{-3}$, 40 epochs, batch size 16, and flips, rotations and mild SAR gain/gamma augmentation. An ImageNet-initialized variant is reported only for reference.
+\end{itemize}
 
+\subsection{Validation design and metrics}
+To prevent spatial leakage between neighbouring tiles, we use two independent designs: (i) \textbf{spatial block 5-fold CV}, forming folds from $0.25^\circ$ blocks across both regions (unseen places, seen regions), and (ii) \textbf{cross-region} transfer, training on one lake and testing on the other (unseen event). Alongside pixel precision, recall, F1, IoU and Kappa, we report aggregate relative area error $\delta=(\hat A-A)/A$ with $A=\sum a\,y$ and $\hat A=\sum a\,\hat y$ over all test tiles, median per-tile relative area error, per-tile IoU and boundary F1 (2-pixel tolerance).
+
+\subsection{Results}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.82\textwidth]{q1_examples}
-\caption{Four test tiles with decreasing flood fraction: pre-flood optical, post-flood SAR, label, and errors of the main U-Net in spatial CV.}\label{fig:p1ex}
+\caption{Four test tiles ordered by decreasing flood fraction: pre-flood optical, post-flood SAR, ground-truth label and main U-Net errors in spatial CV.}\label{fig:p1ex}
 \end{figure}
 
-\textbf{Area post-processing.} The 0.5 threshold is conservative because positives are only about 19\% of pixels. For each fold we scan thresholds on the other four folds, keep those whose IoU is within 0.005 of the best, choose the one with the smallest area error, and apply it to the held-out fold (cross-fitting, so no fold sees its own labels). The aggregate error falls from $-7.6\%$ to $-1.3\%$ at almost unchanged IoU (0.788). Cross-fitted isotonic calibration lowers the expected calibration error (ECE) from 0.021 to 0.006, and the calibrated soft area $\sum a\,\hat p$ has an error of $-0.7\%$. The two regions still err in opposite directions ($+6.2\%$ Poyang, $-6.3\%$ Dongting), so aggregate accuracy partly relies on cancellation.
+The main U-Net reaches overall accuracy (OA) 0.957, precision 0.924, recall 0.853, Kappa 0.861 and boundary F1 0.654 in CV (Fig.~\ref{fig:p1ex}). Over all test tiles the true new area is $A=933.3\km$ and the mapped $\hat A=862.0\km$; the median per-tile relative area error is 16.8\% (tiles with at least 0.01\km of flood) and the mean per-tile IoU 0.53, lower than the pooled IoU because nearly dry tiles count equally. Over three random seeds the CV F1 is $0.875\pm0.010$ and the area error $-8.8\pm1.3\%$; the table and the error analysis use seed 0. An auxiliary boundary head (morphological-gradient label, loss weight 0.5) gave $0.881\pm0.017$ and $-8.2\pm5.6\%$, which is not a significant gain, and it worsened Dongting$\to$Poyang transfer (F1 0.66), so it is not used. Fusion is essential: SAR alone over-estimates by 26\% (pre-existing water and shadows look like new water), while optical alone already reaches F1 0.78, showing that \emph{where} floods arrive is largely predictable from the pre-flood surface (low paddies, river banks). Under cross-region transfer the 7-channel models fall to F1 0.74--0.76 with area errors of opposite sign ($-25\%$ / $+56\%$), the systematic bias that Problem 2 addresses.
+
+\textbf{Area post-processing.} Cross-fitted threshold tuning cuts aggregate area error from $-7.6\%$ to $-1.3\%$ at nearly unchanged IoU (0.788), correcting the conservative 0.5 threshold when positives comprise only about 19\% of pixels. For each fold, we scan thresholds on the other four folds, retain those within 0.005 of peak IoU, choose the one minimizing area error, and apply it to the held-out fold without label leakage. Cross-fitted isotonic calibration reduces expected calibration error (ECE) from 0.021 to 0.006, giving a calibrated soft-area $\sum a\,\hat p$ error of $-0.7\%$. Regional errors still oppose each other ($+6.2\%$ Poyang, $-6.3\%$ Dongting), so aggregate accuracy partly relies on cancellation.
 
 \subsection{How false positives and negatives under different land covers affect the area}
-The area error decomposes exactly into land-cover classes $k$:
+Aggregate area error decomposes exactly across land-cover classes $k$ (Fig.~\ref{fig:p1err}):
 \begin{equation}
 \Delta A=\hat A-A=\sum_k a\,(FP_k-FN_k),\qquad c_k=\frac{a\,(FP_k-FN_k)}{A},
 \end{equation}
-where classes are obtained by K-means clustering of the pre-flood optical bands and indices and named by their spectra (an interpretive naming, not a land-cover product). Figure~\ref{fig:p1err} gives the result.
+where classes derive from K-means clustering of pre-flood optical bands and indices, named interpretively from their spectra rather than from an external land-cover product.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{q1_errors}
-\caption{Error analysis of the main U-Net in spatial CV.}\label{fig:p1err}
+\caption{Spatial-CV error decomposition of the main U-Net.}\label{fig:p1err}
 \end{figure}
 
 \begin{itemize}
-\item In total 65.8\km of false positives and 137.1\km of false negatives give a net $-71.3\km$ ($-7.6\%$). Reporting only IoU or only area would hide that each error type alone is 7--15\% of the true area.
-\item \textbf{Bright surfaces} (bare fields, built-up) have the largest miss area (49.5\km) and the largest net under-estimate ($-25.8\km$, $c_k=-2.8\%$): flooded buildings and rough fields can stay bright in SAR through double bounce.
-\item \textbf{Wet paddies and wetlands} have the lowest recall (0.535) and precision (0.724): they are already wet and dark before the flood, so the change signal is weak.
-\item \textbf{Pre-flood water} produces almost no false positives (0.6\km), confirming that the model learned to subtract pre-existing water; dense vegetation contributes little error.
-\item 52\% of misses lie within $\pm3$ pixels of label boundaries, and tiles whose true flood fraction is below 1\% have a mean IoU of only 0.23 versus 0.87 above 50\%.
+\item Total false positives (65.8\km) and false negatives (137.1\km) yield a net $-71.3\km$ ($-7.6\%$); reporting only IoU or net area hides that each error type individually represents 7--15\% of true flooded area.
+\item \textbf{Bright surfaces} (bare fields and built-up areas) produce the largest miss area (49.5\km) and largest net under-estimate ($-25.8\km$, $c_k=-2.8\%$), as double-bounce scattering keeps flooded buildings and rough fields bright in SAR.
+\item \textbf{Wet paddies and wetlands} show the lowest recall (0.535) and precision (0.724) because pre-flood wet, dark surfaces produce weak change signals.
+\item \textbf{Pre-flood water} causes negligible false positives (0.6\km), confirming that the model learned to subtract pre-existing water; dense vegetation likewise contributes little error.
+\item Of all misses, 52\% lie within $\pm3$ pixels of label boundaries, and tiles with true flood fraction below 1\% average only 0.23 IoU versus 0.87 above 50\%.
 \end{itemize}
 
 \subsection{Key factors}
-Ranked by evidence: (1) \emph{radiometric differences between SAR scenes}, the dominant factor for transfer (scene normalization lifts threshold F1 from 0.46 to 0.72; SHAP (Shapley additive explanation) values of the LightGBM model ranks SAR neighbourhood means first); (2) \emph{flood boundaries and small patches} (absolute tile area error correlates with boundary-pixel ratio, Spearman 0.49); (3) \emph{pre-flood land cover}, which controls both the prior of flooding and the SAR contrast; (4) label noise inherited from threshold-based labelling. Model complexity matters less: LightGBM and U-Net tie in flat Poyang (0.90), and U-Net wins only in hilly Dongting (0.878 versus 0.858).
+Ranked by evidence, four factors control accuracy: (1) \emph{inter-scene SAR radiometric differences}, the primary transfer bottleneck (scene normalization lifts threshold F1 from 0.46 to 0.72, and LightGBM SHAP---Shapley additive explanation---values rank SAR neighbourhood means first); (2) \emph{flood boundaries and small patches} (absolute tile area error correlates with boundary-pixel ratio at Spearman 0.49); (3) \emph{pre-flood land cover}, governing flooding priors and SAR contrast; and (4) label noise inherited from threshold-based labelling. Model complexity matters less: LightGBM and U-Net tie in flat Poyang (0.90), and U-Net wins only in hilly Dongting (0.878 versus 0.858).

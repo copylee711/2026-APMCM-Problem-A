@@ -1,0 +1,669 @@
+% !Mode:: "TeX:UTF-8"
+% 编译：cd paper && latexmk -xelatex main.tex
+% 正文必须全英文；正文 ≤ 25 页（摘要页、目录页不计）。队号在下方 \baominghao 填写。
+\documentclass{apmcmthesis}
+
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{threeparttable}
+\usepackage{xspace}
+\usepackage{float}
+\graphicspath{{figs/}}
+% 版式沿用官方模板 apmcmthesis（页边距、行距、标题与图表标题样式不覆盖）；唯一例外：\emph 用斜体而非模板 ulem 的下划线
+\normalem
+% 左右边距由模板的 31.8 mm 收窄到 25 mm（规范不限页边距），其余页边距与行距同模板
+\geometry{left=25mm,right=25mm}
+\setlength{\headwidth}{\textwidth}   % 页眉宽度随版心更新（fancyhdr 在模板里按旧版心定宽）
+\newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\tihao{A}
+\baominghao{apmcm26301936}
+
+\begin{document}
+\pagestyle{frontmatterstyle}
+%%%% BEGIN FILE sections/00_abstract.tex
+\begin{abstract}
+In the first night of a flood, emergency managers need to know where water has newly arrived, how large the area is and how uncertain that is. We build a model chain that carries this uncertainty from image recognition through grading and regional assessment to rescue optimization, and apply it to the Liulan Reservoir dam-break flood in Hengzhou, Guangxi (6 July 2026).
+
+\textbf{Problem 1.} Using only Attachment 1, we show that the labels mark \emph{newly} inundated pixels, so the task is optical--SAR change detection. Scene-level SAR normalization is the key preprocessing step (cross-region threshold F1 0.46$\rightarrow$0.72). A 7-channel U-Net reaches F1 0.887 and IoU 0.797 under spatial block cross-validation; cross-fitted thresholds cut the area error from $-7.6\%$ to $-1.3\%$. False negatives (137\km) outweigh false positives (66\km): bright bare/built-up surfaces cause the largest net under-estimate, wet paddies have the lowest recall (0.54), and 52\% of misses lie within three pixels of flood boundaries. Cross-region F1 drops to 0.74--0.76.
+
+\textbf{Problem 2.} Training on five external flood events plus the other lake raises the cross-region F1 from 0.755 to 0.804 (three seeds), whereas terrain channels, strong augmentation and an area loss all hurt. Prediction-powered inference with 30 labelled tiles removes the systematic area bias ($-28\%$/$+18\%$ $\rightarrow$ within $\pm0.3\%$ on average). Four intensity grades are defined by Jenks breaks of the inundated fraction $r$ (1.19\%, 5.66\%, 29.4\%), and logit-residual Monte Carlo gives every unit a misclassification probability (ECE 0.068).
+
+\textbf{Problem 3.} With LT-1B SAR acquired 8 h after the breach and a same-orbit pre-event scene, change detection finds, in the 2264\km common valid area, 91.7\km of new inundation (4.0\%), 43.9\km of receded water and a net increase of 47.7\km (2.1\%). A blind stratified sample of 310 points, labelled independently by two team members, corrects the area to 50.7\km [38.7, 62.6] within the 928\km sampling frame (change detection: user's/producer's accuracy 81\%/78\%). With Jilin-1 SAR filling the unobserved Yunbiao and Maling towns, the whole study area has about 135\km of corrected new inundation.
+
+\textbf{Problem 4.} A multiplicative town-level index of inundated fraction, exposure (about 32,000 residents of flooded cells plus critical facilities) and lost hospital access grades six towns as strong (III) and ranks Yunbiao first in at least 95\% of 6000 Monte Carlo draws (first or second); the top six contain all five officially reported towns.
+
+\textbf{Problem 5.} A two-stage stochastic shelter-siting and evacuation model, solved at the real decision time (evening of 6 July), leaves 4,056 people unsheltered on average over 20 hold-out scenarios with 30 shelters, 32\% fewer than planning on a single flood map and 55\% fewer than without remote sensing; with halved capacity the gain is only 3\%, so capacity becomes the priority. A letter turns these findings into triggers, duties and checklists for the Hengzhou emergency management bureau.
+
+\keywords{Optical--SAR change detection; U-Net; Prediction-powered inference; Flood intensity grading; Two-stage stochastic programming}
+\end{abstract}
+%%%% END FILE sections/00_abstract.tex
+
+\newpage
+{\linespread{1.0}\selectfont\tableofcontents}
+\newpage
+\pagestyle{mainmatterstyle}
+\setcounter{page}{1}
+
+%%%% BEGIN FILE sections/01_intro.tex
+\section{Introduction}
+
+\subsection{Background}
+On the morning of 6 July 2026, after 24-hour rainfall of 413--565\,mm in the downstream towns (637.5\,mm cumulative at the storm centre, a record for the Zhenlong River basin \cite{chinanews0715}), the dam of the Liulan Reservoir in Hengzhou City, Guangxi, breached between 09:20 and 10:20 (Beijing time). The dam-break wave, local pluvial flooding and a high stage of the Yu River (about 1.8\,m above the warning level) overlapped in a hilly landscape. Official reports listed five affected towns (Xiaoyi, Yunbiao, Maling, Taoxu and Shitang), 84,700 affected people and 54,468 people to be relocated \cite{official,xinhua0706}.
+
+Clouds made optical imagery useless during the event, and Sentinel-1 missed the flood peak (its acquisitions were on 4 and 16 July). Commercial and Chinese government SAR satellites did image the area on the evening of 6 July. The first night of the disaster is therefore the setting of this paper: what can be known from the images available at that time, how wrong it may be, and how the remaining uncertainty should change rescue decisions.
+
+\subsection{Problem restatement}
+\begin{itemize}
+\item \textbf{P1}: build an inundation identification model from Attachment 1 (pre-flood optical, post-flood SAR, labels), evaluate it on independent samples with emphasis on area error and overlap, and analyze how false positives and negatives under different land covers affect the area estimate.
+\item \textbf{P2}: improve the model through multi-source fusion with the goal of reducing area error, define four intensity grades (general, relatively strong, strong, extremely strong) from newly inundated area and proportion, and quantify the effect of area errors on the grades.
+\item \textbf{P3}: apply the model to Hengzhou, identify pre-existing water and newly inundated areas, and report the new area, net increase, proportion and spatial distribution.
+\item \textbf{P4}: build a regional assessment model with new area, proportion and intensity as core indicators, also accounting for exposure of population and critical facilities.
+\item \textbf{P5}: optimize one rescue task driven by the identification and assessment results, and write a recommendation letter to the local emergency management authority.
+\end{itemize}
+
+\subsection{Our approach}
+Figure~\ref{fig:workflow} shows the chain. Two principles run through all five problems. First, \emph{area and map are different products}: a map may be tuned for overlap, but a regional total must be corrected with a small probability sample and reported with an interval. Second, \emph{uncertainty is passed downstream}: the area interval becomes grade probabilities, grade probabilities and road-network scenarios become rank intervals, and flood-map scenarios enter the rescue model, whose value is tested on scenarios it has never seen.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{workflow_gpt}
+\caption{Modelling chain of this paper and the way uncertainty is propagated.}\label{fig:workflow}
+\end{figure}
+%%%% END FILE sections/01_intro.tex
+%%%% BEGIN FILE sections/02_assumptions.tex
+\section{Assumptions and Notations}
+
+\subsection{Assumptions}
+The problem asks that assumed parameters be distinguished from observations. Table~\ref{tab:assume} lists our assumptions, their type and where their influence is tested.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Assumptions. ``Parameter'' marks values that are assumed rather than observed.}\label{tab:assume}
+\begin{tabular}{p{0.5cm}p{7.4cm}p{2.0cm}p{4.2cm}}
+\toprule
+No. & Assumption & Type & Influence tested in \\
+\midrule
+A1 & Attachment 1 labels are the ground truth of \emph{newly} inundated pixels. & Data & Verified, Sec.~\ref{sec:data} \\
+A2 & After linear rescaling to the training scene quantile, Hengzhou SAR follows the training distribution. & Preprocessing & Quantile check; pre-flood false alarms (Sec.~\ref{sec:p3}) \\
+A3 & The far background stratum of the Hengzhou sample (no hits in 70 points) contains few missed floods. & Statistical & Exact binomial upper bound reported \\
+A4 & Map accuracy measured inside the reference-image footprint holds elsewhere. & Extrapolation & Town-level error in Monte Carlo \\
+A5 & Population is uniform within a 100\,m WorldPop cell. & Simplification & -- \\
+A6 & A road segment with $\ge$100\,m of flooded length is impassable. & Parameter & 50/100/200\,m scenarios (P4, P5) \\
+A7 & Town boundaries are the union of third-party village polygons (not an official release). & Data substitute & Total area within 0.5\% of the official 3464\km \\
+A8 & Shelter capacity is set by facility type (2000/1000/1500/500/400/300). & Parameter & Sec.~\ref{sec:p5} \\
+A9 & Boats and drones can move 3000 people in 24\,h. & Parameter & Sec.~\ref{sec:p5} \\
+A10 & All residents of inundated cells must be relocated. & Simplification & Lower bound for official 54,468 (Sec.~\ref{sec:p4}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Notations}
+The main symbols are listed in Table~\ref{tab:notation}.
+\begin{table}[!htb]
+\centering\small
+\caption{Main symbols.}\label{tab:notation}
+\begin{tabular}{ll|ll}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$A,\ \hat A$ & true / mapped new inundated area & $r$ & inundated fraction of a unit \\
+$B,\ T$ & water area before / during the flood & $G,\ L$ & new inundation / receded water \\
+$\delta$ & relative area error $(\hat A-A)/A$ & $a$ & pixel area \\
+$FP_k,\ FN_k$ & false positive / negative pixels in class $k$ & $c_k$ & area-error contribution of class $k$ \\
+$H,E,V$ & hazard, exposure, vulnerability & $R$ & composite risk \\
+$y_j$ & 1 if shelter $j$ is opened & $K$ & number of shelters \\
+$x_{ijs}$ & people from village $i$ to shelter $j$ in scenario $s$ & $C_j$ & capacity of shelter $j$ \\
+$b_{ijs},\ u_{is}$ & people moved by boat to shelter $j$ / left unsheltered & $p_s$ & scenario probability \\
+$B_{\text{boat}}$ & boat transfer capacity per day & $f$ & area correction factor UA/PA \\
+\bottomrule
+\end{tabular}
+\end{table}
+%%%% END FILE sections/02_assumptions.tex
+%%%% BEGIN FILE sections/03_data.tex
+\section{Data}\label{sec:data}
+
+\subsection{Attachment 1}
+Attachment 1 contains 1000 co-registered tiles of $256\times256$ pixels: pre-flood optical (4 bands, 8-bit), post-flood GF-3 SAR (HH, 8-bit) and binary labels. The pixel spacing is $8.333\times10^{-5}$\textdegree; computed on the WGS84 ellipsoid, a pixel covers 74.8--75.4\,m\textsuperscript{2} and a tile 4.90--4.94\km. Tiles 1001--1466 lie in the Poyang Lake region and 1467--2000 in the Dongting Lake region; the two regions do not overlap, which naturally supports cross-region validation. Four facts shape every later model:
+\begin{itemize}
+\item \textbf{Labels mark newly inundated pixels.} Only 4.5\% of labelled pixels were water before the flood, and only 7.9\% of pre-flood water is labelled 1. Identification is therefore heterogeneous (optical-before, SAR-after) change detection.
+\item \textbf{Attachment 1 is a subset of the public Sen2GF3Floods dataset} \cite{sen2gf3}; tile identifiers and pixels match exactly. Its labels were produced by erasing Otsu water masks of NDWI and HH+HV and then corrected manually, so threshold methods share the label's generating process. This also means that external training (P2) must exclude the Poyang and Dongting events entirely.
+\item \textbf{Optical bands are stretched 8-bit values in B, G, R, NIR order} (98\% of tiles have NIR $>$ R; mean blue $<$ green $<$ red), not physical reflectance. SAR values are amplitude digital numbers clipped at 255.
+\item \textbf{Data quality.} Tiles 1302 and 1893 are corrupted (optical almost entirely black, 99.9\% of SAR pixels saturated); our validity mask (optical $>0$ and SAR $>0$) keeps only 0.1\% of their pixels, so they hardly affect any metric. Nine label files carry a wrong pixel width in their header, but the arrays themselves are aligned (re-gridding them lowers F1), so arrays are overlaid by index. Tiles overlapping in their bounding boxes only share edges, so spatial folds have no pixel leakage.
+\end{itemize}
+
+\subsection{Supplementary data (Problems 2--5)}
+Table~\ref{tab:datasrc} lists the external data. Acquisition times are Beijing time.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Supplementary data, sources and use.}\label{tab:datasrc}
+\begin{tabular}{p{4.4cm}p{3.5cm}p{3.4cm}p{2.9cm}}
+\toprule
+Data & Time / resolution & Source & Use \\
+\midrule
+Sen2GF3Floods, 6 non-Attachment events & 2020--2024, 10\,m & Chen et al. \cite{sen2gf3} & P2 training \\
+LT-1B SAR (same orbit), HH & 11 May; 6 Jul 18:41; 3\,m & NODA \cite{noda} & P3 change detection \\
+GF-3B / GF-3C SAR, HH & 3 Jun, 7 Jul; 8 Jul; 5\,m & NODA & P3 time series \\
+Jilin-1 SAR, HH & 6 Jul $\approx$19:45; 6.55\,m & NODA & P3 Yunbiao, Maling \\
+BC5 (VV), HTSC SAR & 6 Jul 22:38; 7 Jul 11:38; 1.5--3\,m & NODA & P3 reference sample \\
+Sentinel-2 L2A & Mar--Apr; 12--13 Jul; 10\,m & ESA / Planetary Computer & pre-flood optical, flood traces \\
+JRC Global Surface Water & 1984--2021 & Pekel et al. \cite{jrc} & permanent water \\
+Copernicus DEM GLO-30 & 30\,m & ESA & slope \\
+WorldPop 2025 & 100\,m & WorldPop \cite{worldpop} & population, scaled to census 896,099 \\
+OpenStreetMap roads & Nov 2026 & OSM \cite{osm} & road network \\
+Village boundaries (333 polygons) & pre-2023 codes & Guangxi natural-resources service \cite{villages} & 17 town boundaries \\
+POIs (schools, hospitals, shelters) & 2026 & AMap & facilities, shelter candidates \\
+Official reports and news & Jul 2026 & \cite{official,peoplecn0709,chinanews0715} & validation \\
+\bottomrule
+\end{tabular}
+\end{table}
+%%%% END FILE sections/03_data.tex
+%%%% BEGIN FILE sections/04_p1.tex
+\section{Problem 1: Identification of Newly Inundated Areas}\label{sec:p1}
+
+\subsection{Preprocessing}
+\textbf{Validity and indices.} Pixels with black optical borders or zero SAR are masked out of training and evaluation. From the optical bands we add $\mathrm{NDWI}=(G-NIR)/(G+NIR)$ and $\mathrm{NDVI}=(NIR-R)/(NIR+R)$, giving 7 input channels (B, G, R, NIR, SAR, NDWI, NDVI).
+
+\textbf{Scene-level SAR normalization.} The two regions differ strongly in SAR brightness: water lies around 30 in both, but the median land value is 180 in Poyang and 77 in Dongting. A fixed threshold calibrated in one region therefore doubles the area in the other. We divide each SAR value by the 75th percentile $q_{75}$ of all valid pixels of its scene (all tiles of the same region) and clip at 3:
+\begin{equation}
+\tilde s=\min\left(s/q_{75}^{\text{scene}},\,3\right).
+\end{equation}
+Tile-level normalization is a tempting alternative but fails: in heavily flooded tiles $q_{75}$ itself falls on water, so water is brightened (cross-region F1 0.72$\rightarrow$0.15/0.42, Table~\ref{tab:p1}). We also tested a $5\times5$ Lee speckle filter; it brings no gain because the SAR is already smoothed (local coefficient of variation 0.13, versus about 1 for single-look intensity).
+
+\subsection{Models}
+Figure~\ref{fig:s1} outlines the main model and the two validation designs.
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.92\textwidth]{schem_p1}
+\caption{Main identification model: seven co-registered input channels, a U-Net encoder--decoder with skip connections, and the two validation designs.}\label{fig:s1}
+\end{figure}
+\begin{itemize}
+\item \textbf{Thresholds}: Otsu on raw SAR, and a SAR threshold calibrated on the training region after scene normalization.
+\item \textbf{LightGBM}: per-pixel gradient boosting on $3\times3$ and $9\times9$ neighbourhood means and standard deviations of SAR and optical indices, with monotone constraints (darker SAR $\Rightarrow$ more likely water).
+\item \textbf{U-Net} \cite{unet} (main): ResNet34 encoder, 7 input channels, \emph{randomly initialized} so that only Attachment 1 is used. Loss $\mathcal L=\mathrm{BCE}+\mathrm{Dice}$ over valid pixels; AdamW, one-cycle learning rate $10^{-3}$, 40 epochs, batch 16; flips, rotations and a mild SAR gain/gamma augmentation. An ImageNet-initialized variant is reported only for reference.
+\end{itemize}
+
+\subsection{Validation design and metrics}
+Random tile splits leak spatial information between neighbouring tiles, so we use two independent designs: (i) \textbf{spatial block 5-fold CV}, folds formed from $0.25^\circ$ blocks mixing both regions (new places, seen regions), and (ii) \textbf{cross-region} training on one lake and testing on the other (a new event). Besides pixel precision, recall, F1, IoU and Kappa we report the aggregate relative area error $\delta=(\hat A-A)/A$ with $A=\sum a\,y$ and $\hat A=\sum a\,\hat y$ over all test tiles, the median per-tile relative area error, the per-tile IoU, and a boundary F1 (2-pixel tolerance).
+
+\subsection{Results}
+\begin{table}[!ht]
+\centering\small
+\caption{Model ladder. CV = spatial block 5-fold; cross-region columns give F1 / relative area error.}\label{tab:p1}
+\begin{tabular}{lccc}
+\toprule
+Model & CV F1 / IoU / $\delta$ & Poyang$\to$Dongting & Dongting$\to$Poyang \\
+\midrule
+Otsu (raw SAR) & -- & 0.39 / $+190\%$ & 0.61 / $+104\%$ \\
+Threshold, raw SAR & -- & 0.46 / $+192\%$ & 0.80 / $-32\%$ \\
+Threshold, tile-normalized & -- & 0.15 / $-51\%$ & 0.42 / $+62\%$ \\
+Threshold, scene-normalized & -- & 0.72 / $-28\%$ & 0.85 / $+19\%$ \\
+LightGBM & 0.876 / 0.779 / $-11.3\%$ & 0.76 / $-24\%$ & 0.74 / $+48\%$ \\
+U-Net, SAR only & 0.753 / 0.604 / $+26.4\%$ & 0.67 / $-18\%$ & 0.65 / $+27\%$ \\
+U-Net, optical only & 0.775 / 0.633 / $-3.2\%$ & 0.83 / $+4\%$ & 0.39 / $+135\%$ \\
+\textbf{U-Net, 7 channels (main)} & \textbf{0.887 / 0.797 / $-7.6\%$} & \textbf{0.755 / $-25\%$} & \textbf{0.740 / $+56\%$} \\
+U-Net, ImageNet init (reference) & 0.902 / 0.822 / $-3.1\%$ & 0.71 / $-37\%$ & 0.74 / $+60\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main U-Net reaches overall accuracy (OA) 0.957, precision 0.924, recall 0.853, Kappa 0.861 and boundary F1 0.654 in CV (Fig.~\ref{fig:p1ex}). Over all test tiles the true new area is $A=933.3\km$ and the mapped $\hat A=862.0\km$; the median per-tile relative area error is 16.8\% (tiles with at least 0.01\km of flood) and the mean per-tile IoU 0.53, lower than the pooled IoU because nearly dry tiles count equally. Over three random seeds the CV F1 is $0.875\pm0.010$ and the area error $-8.8\pm1.3\%$; the table and the error analysis use seed 0. An auxiliary boundary head (morphological-gradient label, loss weight 0.5) gave $0.881\pm0.017$ and $-8.2\pm5.6\%$, which is not a significant gain, and it worsened Dongting$\to$Poyang transfer (F1 0.66), so it is not used. Fusion is essential: SAR alone over-estimates by 26\% (pre-existing water and shadows look like new water), while optical alone already reaches F1 0.78, showing that \emph{where} floods arrive is largely predictable from the pre-flood surface (low paddies, river banks). Under cross-region transfer the 7-channel models fall to F1 0.74--0.76 with area errors of opposite sign ($-25\%$ / $+56\%$), the systematic bias that Problem 2 addresses.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.82\textwidth]{q1_examples}
+\caption{Four test tiles with decreasing flood fraction: pre-flood optical, post-flood SAR, label, and errors of the main U-Net in spatial CV.}\label{fig:p1ex}
+\end{figure}
+
+\textbf{Area post-processing.} The 0.5 threshold is conservative because positives are only about 19\% of pixels. For each fold we scan thresholds on the other four folds, keep those whose IoU is within 0.005 of the best, choose the one with the smallest area error, and apply it to the held-out fold (cross-fitting, so no fold sees its own labels). The aggregate error falls from $-7.6\%$ to $-1.3\%$ at almost unchanged IoU (0.788). Cross-fitted isotonic calibration lowers the expected calibration error (ECE) from 0.021 to 0.006, and the calibrated soft area $\sum a\,\hat p$ has an error of $-0.7\%$. The two regions still err in opposite directions ($+6.2\%$ Poyang, $-6.3\%$ Dongting), so aggregate accuracy partly relies on cancellation.
+
+\subsection{How false positives and negatives under different land covers affect the area}
+The area error decomposes exactly into land-cover classes $k$:
+\begin{equation}
+\Delta A=\hat A-A=\sum_k a\,(FP_k-FN_k),\qquad c_k=\frac{a\,(FP_k-FN_k)}{A},
+\end{equation}
+where classes are obtained by K-means clustering of the pre-flood optical bands and indices and named by their spectra (an interpretive naming, not a land-cover product). Figure~\ref{fig:p1err} gives the result.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{q1_errors}
+\caption{Error analysis of the main U-Net in spatial CV.}\label{fig:p1err}
+\end{figure}
+
+\begin{itemize}
+\item In total 65.8\km of false positives and 137.1\km of false negatives give a net $-71.3\km$ ($-7.6\%$). Reporting only IoU or only area would hide that each error type alone is 7--15\% of the true area.
+\item \textbf{Bright surfaces} (bare fields, built-up) have the largest miss area (49.5\km) and the largest net under-estimate ($-25.8\km$, $c_k=-2.8\%$): flooded buildings and rough fields can stay bright in SAR through double bounce.
+\item \textbf{Wet paddies and wetlands} have the lowest recall (0.535) and precision (0.724): they are already wet and dark before the flood, so the change signal is weak.
+\item \textbf{Pre-flood water} produces almost no false positives (0.6\km), confirming that the model learned to subtract pre-existing water; dense vegetation contributes little error.
+\item 52\% of misses lie within $\pm3$ pixels of label boundaries, and tiles whose true flood fraction is below 1\% have a mean IoU of only 0.23 versus 0.87 above 50\%.
+\end{itemize}
+
+\subsection{Key factors}
+Ranked by evidence: (1) \emph{radiometric differences between SAR scenes}, the dominant factor for transfer (scene normalization lifts threshold F1 from 0.46 to 0.72; SHAP (Shapley additive explanation) values of the LightGBM model ranks SAR neighbourhood means first); (2) \emph{flood boundaries and small patches} (absolute tile area error correlates with boundary-pixel ratio, Spearman 0.49); (3) \emph{pre-flood land cover}, which controls both the prior of flooding and the SAR contrast; (4) label noise inherited from threshold-based labelling. Model complexity matters less: LightGBM and U-Net tie in flat Poyang (0.90), and U-Net wins only in hilly Dongting (0.878 versus 0.858).
+%%%% END FILE sections/04_p1.tex
+%%%% BEGIN FILE sections/05_p2.tex
+\section{Problem 2: Multi-Source Fusion, Area Correction and Intensity Grading}\label{sec:p2}
+
+\subsection{Where Problem 1 fails}
+Problem 1 is reliable inside a seen region but not across regions: Dongting is under-estimated by about 30\% (recall 0.63--0.67 in hilly, vegetated terrain) and Poyang over-estimated by 50\% or more. These are the cases with the largest uncertainty, and the ones that matter for a new event such as Hengzhou. We therefore judge every improvement by \emph{cross-region} F1 and area error, and select models on an independent event.
+
+\subsection{Fusion and model improvement}
+We tested three kinds of additional information on top of the 7-channel early-fusion U-Net:
+\begin{enumerate}
+\item \textbf{Physical priors}: relative elevation (1 and 3\,km windows) and slope from Copernicus DEM as extra channels.
+\item \textbf{SAR texture}: $5\times5$ mean and standard deviation and $9\times9$ minimum of the normalized SAR.
+\item \textbf{Multi-event data}: five Sen2GF3Floods events outside Attachment 1 (Zhengzhou--Hebi, Beijing--Baoding, Harbin, Wuzhou, Guilin; at most 600 tiles each), plus the source lake; the Hefei event is held out for model selection. Wuzhou and Guilin lie in Guangxi, like Hengzhou.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.95\textwidth]{q2_ablation}
+\caption{Cross-region ablation. C1 and C45 show mean $\pm$ s.d. over three seeds; other rows are single runs (seed spread about $\pm0.05$).}\label{fig:p2abl}
+\end{figure}
+
+Figure~\ref{fig:p2abl} shows a clear pattern. With a single source region, ``reasonable'' additions make transfer \emph{worse}: terrain channels (B1, mean F1 0.668), strong radiometric augmentation (B4, 0.663) and an area-consistency loss (B5, 0.655) all let the network fit the source region more closely (flat Poyang and hilly Dongting relate terrain to flooding differently). Only SAR texture helps slightly (0.770). Adding \emph{diversity of events} is what works: external events alone (C1) reach 0.786 although neither lake was seen, and external events plus the source lake with Hefei validation (\textbf{C45}) reach \textbf{0.804} (three-seed means: Dongting $0.765\pm0.016$, area $-29.8\%$; Poyang $0.844\pm0.006$, area $+16.4\%$). The split also matters: using a held-out fold of the source lake for early stopping (C23) selects models that fit the source lake and gives Dongting only 0.698. We therefore use the C45 configuration (which includes the SAR texture channels) for Hengzhou, and keep terrain out of the network.
+
+\subsection{Correcting the area with a small probability sample}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{schem_p2}
+\caption{Idea of prediction-powered area estimation: the model map covers every tile, a small random sample of labelled tiles estimates and removes the map's bias.}\label{fig:s2}
+\end{figure}
+Figure~\ref{fig:s2} shows the idea. Even C45 leaves a regional bias of $-28\%$ / $+18\%$ (seed 0, the model used in all correction experiments below). In practice an analyst can label a few dozen tiles of the target region. Prediction-powered inference (PPI) \cite{ppi,ppipp} combines the full map with these labels. With $N$ tiles, map areas $\hat A_t$ and $n$ randomly labelled tiles with true areas $A_t$,
+\begin{equation}
+\hat A_{\mathrm{PPI}}=\sum_{t=1}^{N}\hat A_t+\frac{N}{n}\sum_{t\in\mathcal S}\left(A_t-\hat A_t\right),\qquad
+\widehat{\mathrm{Var}}=N^2\Big(1-\frac nN\Big)\frac{s^2_{A-\hat A}}{n}.
+\end{equation}
+The map does the heavy lifting and the labels remove its bias; the variance depends only on the residual spread. \textbf{Stratified PPI} applies this within three strata of predicted flood fraction with proportional allocation (Neyman allocation failed because the ``predicted dry'' stratum has large hidden errors). For pixel samples we use the \textbf{Olofsson} stratified estimator \cite{olofsson,lu2025}. Each design was repeated 500 times on each test lake.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Area correction for C45, seed 0 (30 tiles, or 1000 pixels for Olofsson; 500 repetitions).}\label{tab:ppi}
+\begin{tabular}{lccc}
+\toprule
+Test lake (direct error) & Method & Mean bias / RMSE & 95\% coverage \\
+\midrule
+Dongting ($-27.7\%$) & Stratified PPI & $+0.3\%$ / 14.3\% & 0.84 \\
+ & Olofsson & $+0.4\%$ / 3.9\% & 0.97 \\
+Poyang ($+17.7\%$) & Stratified PPI & $-0.2\%$ / 5.5\% & 0.93 \\
+ & Olofsson & $+0.2\%$ / 4.0\% & 0.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{q2_ppi}
+\caption{Relative RMSE of the corrected area against the number of labelled tiles.}\label{fig:p2ppi}
+\end{figure}
+
+Table~\ref{tab:ppi} and Fig.~\ref{fig:p2ppi} show that the corrected estimators are essentially unbiased (mean signed error within $\pm0.4\%$ over 500 surveys); the error of a single survey is given by the RMSE (4--14\%). PPI halves the error of the sample-only estimator, stratification helps most where the map is worst (Dongting), and 1000 interpreted pixels (one to two hours of work) beat 30 full tiles. Tile-level intervals under-cover at $n\le30$ because residuals are heavy-tailed, so for Hengzhou we use point sampling.
+
+\textbf{Map versus total.} We also tested choosing a local threshold from the same 30 tiles. In Poyang the bias is a threshold shift: the local threshold (0.84) raises IoU from 0.724 to 0.742. In Dongting it is poor separability: lowering the threshold only trades misses for false alarms (IoU unchanged, threshold unstable across samples). Hence a local threshold may be used for the \emph{map} when it raises IoU, but the regional \emph{total} is always the fixed map plus PPI/Olofsson correction, with separate samples for the two purposes.
+
+\subsection{Intensity grading}
+\textbf{Indicators and thresholds.} The core indicators are the new area $A$ and its proportion $r=A/A_{\text{unit}}$. For Attachment 1 tiles $A_{\text{unit}}$ is nearly constant (4.92\km), so $A$ and $r$ are collinear and only one set of breaks is identifiable. We apply Jenks natural breaks to $\log_{10} r$ of all labelled tiles with $r>0.1\%$ (Fig.~\ref{fig:p2grade}):
+\begin{equation}
+\text{Grade}=\begin{cases}
+\text{I General}, & r<1.19\%\\
+\text{II Relatively strong}, & 1.19\%\le r<5.66\%\\
+\text{III Strong}, & 5.66\%\le r<29.4\%\\
+\text{IV Extremely strong}, & r\ge 29.4\%
+\end{cases}
+\end{equation}
+Bootstrap 95\% intervals of the breaks are 0.94--1.38\%, 4.55--7.07\% and 25.1--35.6\%. For units of other sizes (towns of 80--350\km in Problem 4) $r$ is the primary, scale-free indicator and area is a constraint: a unit with corrected area below 1\km is capped at grade II, so that small units are not promoted by proportion alone. Copying the equivalent tile area breaks ($4.92\km\times r$: 0.06/0.28/1.45\km) to towns would call a 1.5\km flood in a 300\km town ``extremely strong''.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.8\textwidth]{q2_grading}
+\caption{Jenks breaks on $\log_{10} r$ define the four grades.}\label{fig:p2grade}
+\end{figure}
+
+\textbf{Effect of area errors on grades.} On a calibration half (alternating spatial blocks) we collect residuals $\varepsilon=\mathrm{logit}(r)-\mathrm{logit}(\hat r)$ in five bins of $\hat r$, keeping the systematic bias. For every unit of the application half we draw 2000 values $\mathrm{logit}(\hat r)+\varepsilon$ from its bin, obtain the probability of each grade, and define the misclassification probability as $1-\max_k P(k)$. Breaks are fitted on the calibration half only. We use C1 here because it has seen neither lake, so one model can be calibrated and tested on both. For C1, Monte Carlo raises grade accuracy from 0.563 (point estimate, which tends to over-grade by one level because scattered false alarms push general units past 1.19\%) to 0.693, and the expected calibration error (ECE) of the misclassification probability is 0.068 (0.099 with additive residuals under the same conditions). The improvement comes from Dongting (0.156$\rightarrow$0.097); in Poyang the logit version is slightly worse (0.138$\rightarrow$0.155), and within a single lake the probabilities are optimistic by 0.07--0.15 because only about 100 calibration tiles are available. Grade boundaries are therefore reported as probabilities, not as hard labels.
+%%%% END FILE sections/05_p2.tex
+%%%% BEGIN FILE sections/06_p3.tex
+\section{Problem 3: Newly Inundated Areas in Hengzhou}\label{sec:p3}
+
+\subsection{Study area and imagery}
+The study area is the rectangle 108.95--109.55\textdegree E, 22.55--23.10\textdegree N (about 3840\km, a 10\,m grid in UTM 49N). It contains the Liulan and Yunbiao reservoirs, the downstream valleys of Yunbiao, Xiaoyi and Shitang, Hengzhou town and the Yu River, and parts of 16 of Hengzhou's 17 towns (Luancheng only marginally). We choose images by \emph{time relative to the breach} rather than by convenience:
+\begin{itemize}
+\item \textbf{Flood}: LT-1B (L-band, HH) on 6 July 18:41, about 8\,h after the breach, the earliest usable scene; Jilin-1 SAR about one hour later covers the towns outside the LT-1B swath; GF-3B (7 July) and GF-3C (8 July, full coverage) describe the recession.
+\item \textbf{Pre-flood}: LT-1B on 11 May from the \emph{same orbit} as the 6 July scene, which allows true change detection; Sentinel-2 mosaics of March--April for land cover and pre-existing water.
+\item \textbf{Reference}: BC5 (VV, 3\,m, 6 July 22:38) and HTSC (1.5\,m, 7 July 11:38) for accuracy assessment only; Sentinel-2 of 12--13 July for flood traces (silt, flattened crops).
+\end{itemize}
+Sentinel-1 (4 and 16 July) misses the peak and is used only as context.
+
+\subsection{Applying the Problem 2 model}
+\textbf{Alignment.} The 8-bit GF-3 values of the training set are amplitude DN clipped at 255, and the model normalizes SAR by the scene $q_{75}$. A linear rescaling of each Hengzhou scene to $q_{75}=103$ followed by clipping therefore reproduces the training distribution: GF-3C quantiles (5/25/50/75/95\%) become 22/54/77/103/163, against 21/53/76/103/155 for the Wuzhou training event. Optical bands are quantile-matched to the Guangxi training events. The deployed model is the C45 configuration trained on all external events and both lakes (three seeds, flip test-time augmentation, sliding window).
+
+\textbf{Pre-flood false alarms.} Applied to single scenes, the model flags 149.5\km on 8 July, but also 73.9\km on the pre-flood LT-1B scene of 11 May. On the 6 July LT-1B scene it flags 111.3\km in the 2264\km common valid area of Table~\ref{tab:transfer}. The pre-flood detections are seasonal dark areas (irrigated paddies and river stages differ between the March--April optical and the May--July SAR) and are not caused by the flood. A single-scene ``new inundation'' area is therefore biased high and must be differenced against a pre-flood SAR of the same season, which motivates the fusion below.
+
+\subsection{Same-orbit change detection and decision fusion}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.92\textwidth]{schem_p3}
+\caption{Problem 3 pipeline: same-orbit LT-1B change detection, decision fusion with the Problem 2 model map, and stratified sampling for the corrected area.}\label{fig:s3}
+\end{figure}
+The pipeline is summarized in Fig.~\ref{fig:s3}. For each LT-1B scene we compute the log amplitude of a $3\times3$ mean. Water thresholds are set at the equal-error point between samples of permanent water (JRC occurrence $\ge90$, eroded) and vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse; patches below 0.5\,ha are removed. Flips without the 3\,dB change or below the size limit are kept as an \emph{uncertain} class that keeps its pre-flood state, so flood-time water is $T=B-L+G$ and the table balances exactly, $T-B=G-L$ (Table~\ref{tab:transfer}).
+
+\begin{table}[!ht]
+\centering\small
+\caption{Water transfer from 11 May to 6 July 18:41 in the LT-1B common valid area (2264\km). $B=$ persistent $+L+$ uncertain wet$\to$dry; $T=B-L+G$. Values are rounded from pixel counts.}\label{tab:transfer}
+\begin{tabular}{lr|lr}
+\toprule
+Item & km\textsuperscript{2} & Item & km\textsuperscript{2} \\
+\midrule
+Pre-flood water $B$ & 374.0 & New inundation $G$ & 91.7 \\
+Flood-time water $T=B-L+G$ & 421.8 & Receded water $L$ & 43.9 \\
+Persistent water (both dates) & 211.6 & Net increase $T-B=G-L$ & 47.7 \\
+Uncertain wet$\to$dry (kept as water) & 118.5 & New proportion $G/2264$ & 4.0\% \\
+Uncertain dry$\to$wet (kept as dry) & 74.2 & Net proportion $(T-B)/2264$ & 2.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model map and the change-detection map are combined by agreement: pixels flagged by both are high-confidence new inundation, pixels flagged only by change detection are kept, and pixels flagged only by the model are treated as low confidence. An independent check supports this ordering: on the Sentinel-2 images of 12--13 July, pixels flagged by both maps are 6.5 times more likely than the background to show a flood trace (NDVI drop $>0.3$), change-detection-only pixels 5.5 times, and model-only pixels only 3 times; 40.6 of the 60.2\km of model-only pixels were also flagged on the pre-flood scene.
+
+\subsection{Accuracy and sample-based area}
+Without ground truth, we drew a stratified random sample inside the footprint of the high-resolution reference images (928\km): S1 both maps, S2 change detection only, S3 model only, S4 background (split into an edge band within 300\,m of candidates and a far band). 310 points were drawn in two rounds (110, then 200 more from the not-yet-sampled pixels of each stratum, three quarters of them in the background) and interpreted on 600\,m chips (pre-flood optical, both LT-1B scenes, BC5/HTSC, post-flood optical) in random order, blind to stratum, answering ``was this pixel newly flooded water on the evening of 6 July?''. Two team members labelled every point independently with written decision rules (249 of 310 identical, Cohen $\kappa=0.65$). Disagreements were settled by rules fixed in advance and recorded point by point: if one labeller could not decide, the other's label is used; first-round points take the majority with an earlier blind interpretation; the remaining 28 ties were re-examined against the same rules by a third interpreter. Every point received a label. With stratum areas $N_h$ and sample proportions $\hat p_h$,
+\begin{equation}
+\hat A=\sum_h N_h\hat p_h,\qquad \widehat{\mathrm{Var}}(\hat A)=\sum_h N_h^2\frac{\hat p_h(1-\hat p_h)}{n_h-1}.
+\end{equation}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Stratified estimate of new inundation in the 928\km sampling frame.}\label{tab:sample}
+\begin{tabular}{lrrrr}
+\toprule
+Stratum & Area km\textsuperscript{2} & Valid points & New fraction & Estimate km\textsuperscript{2} \\
+\midrule
+S1 both maps & 24.1 & 37 & 0.89 & 21.5 \\
+S2 change detection only & 24.6 & 37 & 0.73 & 18.0 \\
+S3 model only & 20.4 & 36 & 0.17 & 3.4 \\
+S4a background, edge & 510.5 & 130 & 0.015 & 7.9 \\
+S4b background, far & 348.6 & 70 & 0 & 0 ($\le$14.6) \\
+\midrule
+Total & 928 & 310 & & \textbf{50.7 [38.7, 62.6]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The new inundation in the sampling frame is \textbf{50.7\km (95\% CI 38.7--62.6)} (Table~\ref{tab:sample}). Two edge-band points are new flood, so the edge band enters the estimate (7.9\km) instead of an upper bound; only the far band has no hits, with an exact one-sided 95\% binomial bound of 14.6\km (with the first 50 background points the joint bound for both background strata was 117.8\km, which motivated the second round). The estimate depends on the labeller: either labeller alone gives 52.4 or 124.0\km. The larger value comes mainly from 16 edge-band points that only the second labeller marked as flooded because of darkening next to the point; on re-examination the centre pixel was unchanged in 15 of them. The change-detection map has user's/producer's accuracy (UA/PA) of 81\%/78\%, the single-scene model 56\%/49\%, and their intersection 89\%/42\%: in this hilly area, same-orbit change detection is more accurate than the transferred model. The change-detection total is close to the estimate (0.96 times) only because false alarms and misses nearly cancel (about one in five each), and the model misses half of the new flood; mapped areas therefore still need the sample correction, and their spatial errors remain. An independent study of the same event \cite{shan2026} found 25.37\km of new water in its downstream core area on the BC5 image of 22:38, the same order as our estimate for the larger sampling frame; its 7 July value (11.46\km) agrees with the fast recession we observe. Extending the accuracy ratio to the whole LT-1B area gives about $91.7\times0.81/0.78\approx95\km$ (assumption A4, indicative only).
+
+\subsection{Spatial distribution}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.86\textwidth]{q3_map}
+\caption{Newly inundated areas on the evening of 6 July. Bold labels: towns named in official reports; town boundaries are aggregated from village polygons.}\label{fig:p3map}
+\end{figure}
+
+New inundation forms continuous east--west belts along the valleys below the two breached reservoirs and along the Yu River (Fig.~\ref{fig:p3map}). Within the LT-1B coverage the largest new areas are in Shitang (20.1\km), Hengzhou town (18.6\km), Xiaoyi (13.2\km) and Taoxu (12.1\km). Yunbiao (3\% covered by LT-1B) and Maling (23\% covered) are filled with the Jilin-1 SAR scene: its pre-flood water is removed with Sentinel-2 and JRC, slopes $>5^\circ$ and patches $<5$\,ha are excluded, and its town totals agree with LT-1B in the 11 commonly covered towns (Spearman $\rho=0.85$). Yunbiao has the largest share of all towns (40.5\km, 16\% of its area) and Maling 9.3\km (10\%). For Problem 4 each town takes LT-1B inside the swath and Jilin-1 outside it; this combined map has 130.0\km of new inundation over the study area (Hengzhou town 23.4\km, of which 18.6 from LT-1B; Maling 8.3\km), about 135\km after the correction of Section~\ref{sec:p4}. \textbf{Intensity.} With the Problem 2 breaks the LT-1B area as a whole is grade II ($r=4.0\%$ mapped, about 4.2\% corrected), while Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi reach grade III (Table~\ref{tab:p4}). The six towns with the most ponding contain all five officially reported towns; the other one, Hengzhou town, is the urban area on the Yu River.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.95\textwidth]{q3_bars}
+\caption{(a) Water transfer components; (b) water surface of Liulan Reservoir: 2.8--3.2\km before the event, 2.20\km at 18:41 on 6 July and 0.16\km on 12--13 July.}\label{fig:p3bars}
+\end{figure}
+
+The time series confirms a short-lived flood. Within the reservoir the water surface fell from 2.8--3.2\km before the event to 2.20\km at 18:41 on 6 July, 1.12\km on 8 July and 0.16\km on 12--13 July (Fig.~\ref{fig:p3bars}b), consistent with reports of a breach that kept widening. Downstream, new water in Xiaoyi fell from 13.2\km (6 July) to 2.8\km (8 July). For rescue planning this means that the 6 July evening map is the relevant one and that maps must be refreshed every 12--24\,h.
+%%%% END FILE sections/06_p3.tex
+%%%% BEGIN FILE sections/07_p4.tex
+\section{Problem 4: Regional Flood Disaster Assessment}\label{sec:p4}
+
+\subsection{Assessment units and decision time}
+Rescue is organized by township, so towns are the assessment units. Official boundaries are not published as data; we dissolve 333 village (community) polygons of a third-party compilation of the Guangxi natural-resources boundary service \cite{villages} into the 17 towns (16 of them intersect the study area; 78--368\km each, total 3448\km against the official 3464\km; Pinglang and almost all of Luancheng lie outside the study area). An earlier version with Voronoi polygons of village points gave the same first tier of towns. The flood input is the map available on the evening of 6 July: LT-1B change-detection $G$ where observed, and Jilin-1 ponding elsewhere. Mapped areas are corrected by the factor $f=\mathrm{UA}/\mathrm{PA}=0.81/0.78\approx1.04$ from Problem 3. For lack of a separate sample, the same factor is applied to the Jilin-1 part (Yunbiao, Maling); the town-level random term below (lognormal, $\sigma=0.3$) represents this extra uncertainty.
+
+\subsection{Indicators}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.88\textwidth]{schem_p4}
+\caption{Town-level assessment framework: the intensity grade follows from the hazard indicators alone; hazard, exposure and vulnerability combine multiplicatively into the composite risk that ranks towns; Monte Carlo draws turn input uncertainty into grade probabilities and rank intervals.}\label{fig:s4}
+\end{figure}
+The indicator framework is shown in Fig.~\ref{fig:s4}. \textbf{Hazard} ($H$) uses the three core indicators of the problem. The corrected new area $A_c=f\hat A$ and the proportion $r=A_c/A_{\text{obs}}$ (observed area of the town) define the intensity grade with the Problem 2 breaks; $r$ is the primary indicator and area a constraint ($A_c<1\km \Rightarrow$ grade $\le$ II). In the composite index $H=r$: the area itself already drives the exposed population in $E$, so it is not counted twice.
+
+\textbf{Exposure} ($E$). WorldPop 2025 (100\,m) is rescaled to the census population of 896,099 and allocated by the flooded fraction of each cell; facilities within 50\,m of flooded pixels count as exposed:
+\begin{equation}
+E=P_{\text{flood}}+50\,(n_{\text{school}}+n_{\text{hospital}}+n_{\text{clinic}}+n_{\text{village office}}),
+\end{equation}
+where the weight 50 converts one critical facility into an equivalent number of people (facilities contribute about 9\% of $E$). With the facility weight set to 0, 25 or 100 and the coefficient 0.5 in Eq.~(7) set to 0 or 1, the six top towns stay the same in all 12 combinations; only neighbours swap.
+
+\textbf{Vulnerability / rescue difficulty} ($V$). On the OSM road network (speed by road class; walking 5\,km/h to the nearest node) we compute the travel time from every populated cell to the nearest of 45 hospitals and health centres with multi-source Dijkstra, before and during the flood. During the flood, segments with $\ge100$\,m of flooded length are removed (A6), flooded hospitals are removed, and bridges, tunnels and motorways are kept as elevated. With $P_{\text{lost}}$ the people who could reach a hospital within 60\,min before but not during the flood, and $P_{+15}$ those whose time grows by more than 15\,min,
+\begin{equation}
+V=\left(P_{\text{lost}}+0.5\,P_{+15}\right)/P_{\text{town}}.
+\end{equation}
+
+\textbf{Composite risk.} After scaling each indicator to $[0.1,1]$ by $\tilde x=0.1+0.9\,x/\max x$,
+\begin{equation}
+R=\tilde H^{a}\,\tilde E^{b}\,\tilde V^{c},\qquad a=b=c=1/3 .
+\end{equation}
+A multiplicative form means a town with almost no flooding cannot become high-risk through large population alone, unlike additive TOPSIS-type indices.
+
+\textbf{Uncertainty.} 6000 Monte Carlo draws combine (i) a common accuracy factor $f\sim N(1.04,0.125^2)$ from the sample interval ($f=\hat A/48.7$, the estimate over the mapped change-detection area of the frame) and a town-level factor $\mathrm{lognormal}(0,0.3)$, (ii) weights $(a,b,c)\sim\mathrm{Dirichlet}(4,4,4)$, and (iii) the road threshold 50/100/200\,m. Grade probabilities use (i) only.
+
+\subsection{Results}
+At the 100\,m threshold the mapped flood is 130.0\km (about 135\km corrected), about 31,000 people live in flooded cells (about 32,000 corrected), and about 75,000 people lose hospital access; 29 schools, 1 hospital, 15 clinics and 11 village offices are within 50\,m of floodwater. The official 54,468 people to be relocated \cite{official} is larger because it also covers preventive evacuation below the reservoirs and later rises of water; residents of flooded cells on the evening of 6 July are a lower bound for it (A10). The absolute access loss depends strongly on the road threshold (194,000 at 50\,m, 34,000 at 200\,m), but the order of towns does not.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Town assessment (first seven of 16 towns). $\checkmark$ = named in official reports.}\label{tab:p4}
+\begin{tabular}{clrrcccc}
+\toprule
+Rank & Town & $A_c$ (km\textsuperscript{2}) & $r$ & Grade & $P$(misclass.) & Rank 5--95\% & Official \\
+\midrule
+1 & Yunbiao & 42.1 & 16.4\% & III & 0.04 & 1--2 & $\checkmark$ \\
+2 & Hengzhou & 24.3 & 13.3\% & III & 0.01 & 1--4 & \\
+3 & Taoxu & 12.6 & 6.8\% & III & 0.29 & 3--6 & $\checkmark$ \\
+4 & Shitang & 20.9 & 9.5\% & III & 0.04 & 3--6 & $\checkmark$ \\
+5 & Maling & 8.6 & 9.3\% & III & 0.06 & 3--6 & $\checkmark$ \\
+6 & Xiaoyi & 14.9 & 6.2\% & III & 0.39 & 2--6 & $\checkmark$ \\
+7 & Nayang & 2.7 & 2.0\% & II & 0.06 & 7--9 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{q4_towns}
+\caption{(a) Composite risk, grade and rank; (b) rank intervals over 6000 Monte Carlo draws and the exposed-population baseline.}\label{fig:p4}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Grades} (Table~\ref{tab:p4}, Fig.~\ref{fig:p4}a). Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi are grade III (strong); Nayang, Baihe and Liantang are grade II (relatively strong). Xiaoyi (misclassification probability 0.39) and Taoxu (0.29) are close to the II/III break and should be reported as ``grade II--III'', as should Liantang at the I/II break (0.37). Grades depend directly on the accuracy factor $f$: with the first 110 sample points ($f=0.82$) Taoxu and Xiaoyi were grade II and Liantang grade I, while the ranking is unchanged because $f$ scales all towns alike.
+\item \textbf{Ranking.} Yunbiao is first or second in at least 95\% of the draws: 16\% of its area is mapped as newly flooded, 10,000 people live in flooded cells, and its mean travel time to a hospital rises from 9 to 88\,min. There is a clear gap after the sixth town ($R$ 0.33$\rightarrow$0.22, non-overlapping intervals), so the first tier of six towns is robust, while ranks 3--6 should not be ordered finely.
+\item \textbf{Validation.} With no complete loss statistics for all towns, we test hits against the five officially reported towns: the top five contain four (Xiaoyi is sixth) and the top six all five. Ranking by exposed population alone also gets four of five but misses Maling, which our index moves from 6th to 5th because of its high proportion (9.3\%) and its loss of access (10\% of residents); Taoxu moves from 5th to 3rd for the same reason. The non-reported town in the top tier is Hengzhou town, the dense urban area on the Yu River whose stage was 1.8\,m above warning; official lists name towns with ``villages trapped by water'', which does not mean other towns were unaffected.
+\end{itemize}
+%%%% END FILE sections/07_p4.tex
+%%%% BEGIN FILE sections/08_p5.tex
+\section{Problem 5: Shelter Siting and Evacuation under Flood-Map Uncertainty}\label{sec:p5}
+
+\subsection{Task, decision time and data}
+\textbf{Task.} Within 24--48\,h after the breach, decide which $K$ collective shelters to open and assign residents of flooded areas to reachable shelters; people whom no opened shelter can take by road are carried by assault boats to the edge of the flooded section and then to an opened shelter within 15\,km, up to a daily boat capacity, and they occupy beds there like everyone else; demand beyond all capacities is left unsheltered.
+
+\textbf{Decision time: evening of 6 July.} Only flood images acquired by then are used: LT-1B at 18:41 and Jilin-1 at about 19:45, i.e. the Problem 4 flood map. Later images and news serve only for checking afterwards. This is a retrospective reconstruction of that decision: static layers (OSM roads, POIs) are later snapshots standing in for what the bureau holds, and the scenario spread below uses the accuracies of Section~\ref{sec:p3}, for which an operator would have to use values from earlier events.
+
+\textbf{Demand.} 171 village (community) committees have demand in at least one scenario. WorldPop cells (census-scaled) are assigned to the nearest village point, and demand is the flooded fraction times population (A10).
+
+\textbf{Supply.} 301 candidate shelters from POIs: emergency shelters (capacity 2000), middle and vocational schools (1000), gymnasiums (1500), sports grounds (500), primary schools (400) and town governments (300). Capacities are representative values by type (A8), not surveyed. They correspond to usable floor areas of 600--4000\,m$^2$ at the national minimum of 2.0\,m$^2$ per person for indoor emergency shelters \cite{gbt44013}, and are varied by $\pm50\%$ below. A shelter within 50\,m of floodwater in a scenario is unavailable.
+
+\textbf{Network.} Travel times come from the road network of Problem 4. Only shelters reachable within 90\,min, and the 25 nearest reachable ones of each village, are allowed. Boat/drone capacity is 3000 people per 24\,h (A9). A road--water relay was also used in the actual operation, with collection points at the edge of flooded sections served by assault boats and drones \cite{peoplecn0709}.
+
+\subsection{Spatially consistent scenarios}
+A scenario is a complete flood map plus a road rule, which jointly determine demand, passable roads and available shelters; sampling each village independently would destroy this coupling. The optimization uses nine equiprobable scenarios: three maps $\times$ three road thresholds (50/100/200\,m):
+\begin{itemize}
+\item \emph{base}: the decision map (demand 30,962);
+\item \emph{expanded}: base plus low-confidence edges within 300\,m (uncertain flips, model probability 0.3--0.5), reflecting the 78\% producer's accuracy and possible later rise (demand 39,911);
+\item \emph{contracted}: patches $\ge5$\,ha only, reflecting the 81\% user's accuracy (demand 25,741).
+\end{itemize}
+Twenty \emph{hold-out} scenarios, never used in optimization, keep each base patch with probability 0.85, add each edge patch with probability 0.5, and draw the road threshold from $U(30,250)$\,m (mean demand 31,412).
+
+\subsection{Two-stage stochastic model}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.92\textwidth]{schem_p5}
+\caption{Two-stage stochastic shelter model: shelters are opened before the flood extent is known; residents are then assigned in each of nine flood-and-road scenarios, and the plan is tested on 20 hold-out scenarios.}\label{fig:s5}
+\end{figure}
+Figure~\ref{fig:s5} summarizes the model. First-stage $y_j\in\{0,1\}$ (open shelter $j$) is fixed before the scenario is revealed; second-stage flows adapt to each scenario $s$:
+\begin{align}
+\min_{y,x,b,u}\ & \sum_s p_s\Big[\sum_{i,j}t_{ijs}x_{ijs}+W_B\sum_{i,j} b_{ijs}+W_U\sum_i u_{is}\Big]\\
+\text{s.t.}\ & \textstyle\sum_j x_{ijs}+\sum_{j\in\mathcal B_i} b_{ijs}+u_{is}=d_{is} && \forall i,s \quad\text{(all demand handled)}\\
+& \textstyle\sum_i \big(x_{ijs}+b_{ijs}\big)\le C_j\,a_{js}\,y_j && \forall j,s \quad\text{(capacity; dry shelters)}\\
+& \textstyle\sum_{i,j} b_{ijs}\le B_{\text{boat}} && \forall s \quad\text{(boat capacity)}\\
+& \textstyle\sum_j y_j=K,\quad y_j\in\{0,1\},\ x,b,u\ge0,
+\end{align}
+where $t_{ijs}$ is the travel time ($x_{ijs}=0$ if unreachable), $a_{js}=1$ if shelter $j$ is dry in $s$, $W_U=10^4$ person-minutes gives absolute priority to reducing unsheltered people, and $W_B=240$ (a boat transfer counts as four hours) prefers roads where they exist, and $\mathcal B_i$ is the set of the 15 nearest candidate shelters within 15\,km of village $i$. Because boat arrivals occupy shelter beds, boats extend \emph{reach} to villages whose road access is cut, not total capacity. The MILP is solved with HiGHS (relative gap 0.5\%).
+
+\textbf{Three information strategies} with the same $K$, capacities and boats: \textbf{A} no remote sensing (demand from a prior of population within 500\,m of rivers $\times0.3$, rescaled to the same total, intact roads); \textbf{B} one deterministic remote-sensing map (base map, 100\,m rule); \textbf{C} remote sensing with its uncertainty (nine scenarios). Each strategy's first-stage decision is then fixed and the second stage is re-solved on every hold-out scenario.
+
+\subsection{Results}
+\begin{table}[!ht]
+\centering\small
+\caption{Performance on 20 hold-out scenarios.}\label{tab:p5}
+\begin{tabular}{clrrrr}
+\toprule
+$K$ & Strategy & Mean unsheltered & Worst unsheltered & Mean by boat & Mean road time (min) \\
+\midrule
+20 & A no remote sensing & 10,115 & 15,294 & 2,567 & 10.7 \\
+ & B deterministic map & 9,329 & 12,031 & 2,890 & 9.9 \\
+ & \textbf{C with uncertainty} & \textbf{7,800} & \textbf{11,053} & 2,606 & 11.2 \\
+30 & A no remote sensing & 9,075 & 12,080 & 2,122 & 11.3 \\
+ & B deterministic map & 5,935 & 8,684 & 2,650 & 10.1 \\
+ & \textbf{C with uncertainty} & \textbf{4,056} & \textbf{8,253} & 2,770 & 11.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{q5_result}
+\caption{(a) Shelters opened by the three strategies for $K=30$; (b) unsheltered people on hold-out scenarios (bars: mean; ticks: worst).}\label{fig:p5}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Value of remote sensing} (Table~\ref{tab:p5}, Fig.~\ref{fig:p5}). With 30 shelters, a single remote-sensing map reduces the mean number of unsheltered people by 3,140 compared with no remote sensing; using the map \emph{with its uncertainty} reduces it by a further 1,879 ($-32\%$), and the worst case by 431. The price is about 1.4\,min of extra mean travel time, because the stochastic plan places shelters near uncertain flood edges to hedge against larger floods.
+\item \textbf{Binding resources.} With $K=20$ total capacity (about 24,000) is below demand. Boats carry 2,100--2,900 people per day in the plans, close to their 3,000 limit; doubling boat capacity lowers the unsheltered by 1,200 for C (Table~\ref{tab:p5sens}), so transfer capacity for cut-off villages should be pre-positioned.
+\item \textbf{Robust shelters.} Fifteen shelters are chosen by all three strategies, including four urban emergency shelters and the middle schools of Xiaoyi, Shitang, Liantang and Liujing.
+\item \textbf{A warning from hindsight.} Yunbiao No.\,2 Middle School is chosen by all strategies, yet news reports later showed water close to 5\,m deep there for about three days \cite{xinhua0814}, while the decision map had no water within 50\,m: the flood either had not arrived at 19:45 or was invisible in the built-up area (double bounce). The availability of one shelter can decide the plan for a whole town, so shelters must be verified on site before opening, with backups in the same town.
+\end{itemize}
+
+\textbf{Sensitivity.} Strategy C leaves fewer people unsheltered than A in all 20 hold-out scenarios for both $K$, and fewer than B in all 20 scenarios for $K=20$ and in 17 for $K=30$. With $K=30$ we also scaled all shelter capacities by 0.5 and 1.5 and set the boat capacity to 1500 and 6000 people per day (Table~\ref{tab:p5sens}). The ranking C$<$B$<$A in mean unsheltered people holds in every case. The gain from using the uncertainty is about one third whenever shelter capacity is adequate ($-27\%$ to $-36\%$ in the baseline, capacity $\times1.5$ and boat variants). It almost vanishes when capacity is halved ($-3\%$), because all opened shelters are then full whatever the map says; then adding capacity, not a better map, is the priority.
+\begin{table}[!ht]
+\centering\small
+\caption{Sensitivity of the hold-out results to capacities ($K=30$, mean unsheltered people over 20 hold-out scenarios).}\label{tab:p5sens}
+\begin{tabular}{lrrrrc}
+\toprule
+Setting & A & B & C & C vs B & C$<$B (of 20) \\
+\midrule
+Baseline (capacity $\times1$, boats 3000) & 9,075 & 5,935 & 4,056 & $-32\%$ & 17 \\
+Capacity $\times0.5$ & 16,637 & 13,681 & 13,294 & $-3\%$ & 18 \\
+Capacity $\times1.5$ & 9,074 & 3,109 & 2,081 & $-33\%$ & 19 \\
+Boats 1500 per day & 9,697 & 7,758 & 5,637 & $-27\%$ & 19 \\
+Boats 6000 per day & 8,727 & 4,430 & 2,841 & $-36\%$ & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+%%%% END FILE sections/08_p5.tex
+%%%% BEGIN FILE sections/09_evaluation.tex
+\section{Sensitivity Analysis and Model Evaluation}\label{sec:eval}
+
+\subsection{Sensitivity summary}
+Table~\ref{tab:sens} collects the factors varied in each problem. Three patterns stand out: random seeds and thresholds change the scores but not the model ranking; the Hengzhou area estimate depends mainly on who labels the edge-band points; and the town tier and the rescue strategy ranking survive every road, weight and capacity setting, while absolute access loss and unsheltered counts do not.
+\begin{table}[!htbp]
+\centering\small
+\caption{Sensitivity of the main conclusions.}\label{tab:sens}
+\begin{tabular}{p{0.9cm}p{4.0cm}p{4.2cm}p{5.1cm}}
+\toprule
+Prob. & Factor & Range tested & Effect on conclusion \\
+\midrule
+P1 & Random seed; encoder initialization & seeds; random vs ImageNet & Cross-region F1 varies $\pm0.05$; ImageNet gains 0.015 F1 in CV only \\
+P1 & Decision threshold & 0.2--0.7 (cross-fitted) & Area error $-7.6\%\to-1.3\%$, IoU unchanged \\
+P2 & Seeds of the main model & 3 seeds & F1 s.d. 0.006--0.016 \\
+P2 & Number of labelled tiles & 10--100 & RMSE 25\%$\to$7\% (Dongting) \\
+P2 & Residual model for grades & additive vs logit & ECE 0.099 vs 0.068; Poyang worse \\
+P3 & Labeller; background misses & either labeller alone; binomial bound & 52.4 / 124.0\km vs 50.7\km; far band $\le$14.6\km \\
+P4 & Road threshold (A6) & 50/100/200\,m & access loss 194k/75k/34k; town order stable \\
+P4 & Weights, area accuracy & Dirichlet(4,4,4), lognormal(0.3) & first tier of six unchanged \\
+P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C beats B in 20/20 ($K=20$) and 17/20 ($K=30$) scenarios, A in all \\
+P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every setting; gain of C over B $-3\%$ (capacity halved), otherwise $-27\%$ to $-36\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Strengths}
+\begin{itemize}
+\item \textbf{Honest validation.} Spatial block and cross-region tests, several seeds, model selection on an independent event, and negative results reported.
+\item \textbf{Area as a statistical estimate.} Totals come with design-based intervals, carried into grades, ranks and rescue scenarios.
+\item \textbf{Real decision time.} Problems 4 and 5 use only flood images acquired by the evening of 6 July and are checked afterwards against later images and reports (a retrospective reconstruction: static layers and the accuracy factor come from later data).
+\item \textbf{Measured value of information.} The rescue model measures how much the map, and its uncertainty, reduce unsheltered people on unseen scenarios.
+\end{itemize}
+
+\subsection{Weaknesses and improvements}
+\begin{itemize}
+\item Cross-region transfer remains the weak point (F1 about 0.8); in Hengzhou the transferred model alone was less accurate than change detection.
+\item In the Hengzhou sample (310 points) labellers disagree on faint darkening next to flooded patches ($\kappa=0.65$), so the edge band carries most of the remaining uncertainty; field reports or very-high-resolution optical images would settle it.
+\item No water depth: roads are cut by flooded length. Depth from inundation edges and a DEM (FwDET \cite{fwdet}) with a depth--speed function \cite{pregnolato} would replace assumption A6.
+\item Town boundaries come from third-party village polygons, shelter capacities and boat capacity are assumed; built-up flooding is poorly seen by SAR.
+\end{itemize}
+
+\subsection{Extension}
+\begin{itemize}
+\item \textbf{Other events and sensors.} Scene normalization, multi-event training and same-orbit change detection need no event-specific tuning, so the chain can be reused for other floods; only the small labelled sample must be redrawn for each event.
+\item \textbf{Rolling updates.} Each new radar image adds a scenario set; re-solving only the second stage with the opened shelters fixed (a linear program) gives a 12--24\,h update cycle.
+\item \textbf{Beyond area.} The same sampling design can correct exposure counts (people, roads) directly, and water depth would turn the hazard indicator from area to volume and the road rule from length to depth.
+\end{itemize}
+%%%% END FILE sections/09_evaluation.tex
+%%%% BEGIN FILE sections/10_letter.tex
+\section{Letter to the Hengzhou Emergency Management Bureau}\label{sec:letter}
+
+\noindent To: Hengzhou Municipal Emergency Management Bureau\\
+Subject: Using satellite flood maps, and their uncertainty, in the first 48 hours
+
+\medskip
+\noindent Dear Director,
+
+We studied the Liulan Reservoir flood of 6 July 2026 with only the satellite images available that evening, checked against later images and reports, and offer five recommendations.
+
+\textbf{1. Ask for three flood maps, not one.} The first radar map (8 hours after the breach) was available in time, but any single map is uncertain: about one in five flooded pixels on it is a false alarm and about one in five is missed; the total looks right only because the errors cancel, and floodwater in villages and under crops is the most likely to be missed. When we planned 30 shelters using a ``base, larger, smaller'' set of maps instead of one map, about 1,900 fewer people (32\%) were left without a place in tests on scenarios the plan had never seen, at the cost of about 1.4 minutes of extra travel. The remote-sensing team should always deliver these three versions, and planning should use all three.
+
+\textbf{2. Triggers, duties and deadlines.} When a reservoir exceeds its flood-limit level, or forecast rainfall exceeds a trigger value (we propose 200\,mm in 24 hours downstream, to be set by the flood-control headquarters), the command centre activates the procedure. The provincial remote-sensing centre (or a designated team) delivers the three maps and a list of cut roads within 3 hours after each new radar image. Each town reports within 6 hours whether its selected shelters are open and dry, and the allocation is recomputed with these reports; opened shelters are kept stable, and assignments are updated every 12--24 hours.
+
+\textbf{3. Field checklist.} (a) Shelters at the edge of mapped floods: Yunbiao No.\,2 Middle School was selected by every plan, but was later flooded nearly 5\,m deep; each such shelter needs a backup in the same town. (b) Bridges and low sections on the only road into a village. (c) Boats and drones: they were close to their limit in every plan we computed and reach villages whose roads are cut, so pre-position transfer capacity of at least 3,000 people per day, first in the six towns of highest assessed risk (Yunbiao, Hengzhou town, Taoxu, Shitang, Maling and Xiaoyi).
+
+\textbf{4. Data for the next update.} A new radar image from the same orbit as an earlier pre-flood image (it allows reliable change detection); numbers of people already evacuated and registered at each shelter (to replace model demand); and reports of water depth on roads (to replace our flooded-length rule).
+
+\textbf{5. Conditions and scope.} The method suits small and medium dam breaks and river or pluvial floods in plains and valleys. Radar misses flooding among buildings and under dense crops, so urban areas need video and ground reports. The delay of the first image (8 hours here) fixes the earliest decision time. Shelter capacities in our study are estimates by facility type and must be confirmed before use.
+
+\medskip
+\noindent Sincerely,\\
+\team
+%%%% END FILE sections/10_letter.tex
+%%%% BEGIN FILE sections/references.tex
+\begin{thebibliography}{99}
+\small\linespread{1.0}\selectfont\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{sen2gf3} W. Chen, Y. Zhu, W. Han, D. Liu, G. Mo, Z. Xing, Sen2GF3Floods: a benchmark multi-source flood dataset with dual-temporal and active learning annotation[J], Scientific Data, 2026, 13: 540. doi:10.1038/s41597-026-06929-6.
+\bibitem{ppi} A. N. Angelopoulos, S. Bates, C. Fannjiang, M. I. Jordan, T. Zrnic, Prediction-powered inference[J], Science, 2023, 382(6671): 669--674.
+\bibitem{ppipp} A. N. Angelopoulos, J. C. Duchi, T. Zrnic, PPI++: Efficient prediction-powered inference, arXiv:2311.01453, 2023.
+\bibitem{lu2025} K. Lu, D. M. Kluger, S. Bates, S. Wang, Regression coefficient estimation from remote sensing maps[J], Remote Sensing of Environment, 2025. doi:10.1016/j.rse.2025.114949.
+\bibitem{olofsson} P. Olofsson, G. M. Foody, M. Herold, S. V. Stehman, C. E. Woodcock, M. A. Wulder, Good practices for estimating area and assessing accuracy of land change[J], Remote Sensing of Environment, 2014, 148: 42--57.
+\bibitem{shan2026} S. Shan, K. Dai, N. Wen, et al., Dianjian-1 and Chinese mini SAR satellites for rapid flood response: a case study of the 2026 Guangxi flood event, China[J], Remote Sensing, 2026, 18(23): 4011. doi:10.3390/rs18234011.
+\bibitem{unet} O. Ronneberger, P. Fischer, T. Brox, U-Net: convolutional networks for biomedical image segmentation[C], MICCAI 2015, LNCS 9351: 234--241.
+\bibitem{fwdet} S. Cohen et al., The Floodwater Depth Estimation Tool (FwDET v2.0) for improved remote sensing analysis of coastal flooding[J], Natural Hazards and Earth System Sciences, 2019, 19: 2053--2065.
+\bibitem{pregnolato} M. Pregnolato, A. Ford, S. M. Wilkinson, R. J. Dawson, The impact of flooding on road transport: a depth-disruption function[J], Transportation Research Part D, 2017, 55: 67--81.
+\bibitem{jrc} J.-F. Pekel, A. Cottam, N. Gorelick, A. S. Belward, High-resolution mapping of global surface water and its long-term changes[J], Nature, 2016, 540: 418--422.
+\bibitem{noda} National Earth Observation Data Center, 2026 China summer flood disaster data service, https://www.noda.ac.cn, accessed 2026-11-27.
+\bibitem{worldpop} WorldPop, Global high resolution population 2025 (R2025A, constrained), https://www.worldpop.org, accessed 2026-11-27.
+\bibitem{osm} OpenStreetMap contributors, OpenStreetMap data via Overpass API, https://www.openstreetmap.org, accessed 2026-11-27.
+\bibitem{official} Nanning Municipal People's Government, Second press conference on flood prevention and disaster relief in Nanning (8 July 2026), https://www.nanning.gov.cn/ywzx/nnyw/2026nzwdt/t6677208.html, accessed 2026-11-27.
+\bibitem{xinhua0706} Xinhua News Agency, Overtopping and breaches at Liulan and Yunbiao reservoirs in Hengzhou, Guangxi (6 July 2026), https://www.xinhuanet.com/politics/20260706/6a15220b8dea426a877776efc9e38caa/c.html, accessed 2026-11-27.
+\bibitem{peoplecn0709} People's Daily Online (Guangxi), Nanning has reopened 2 expressways in 5 sections (9 July 2026), http://gx.people.com.cn/n2/2026/0709/c179464-41634080.html, accessed 2026-11-28.
+\bibitem{chinanews0715} China News Service, Restarting the Zhenlong hydrological station during the flood (15 July 2026), https://www.chinanews.com.cn/sh/2026/07-15/10659778.shtml, accessed 2026-11-28.
+\bibitem{gbt44013} SAMR, SAC, GB/T 44013-2024 Emergency shelters---Classification and grading[S], Beijing: Standards Press of China, 2024.
+\bibitem{villages} thedavidweng, china-village-boundaries, release v2026.06 (Guangxi village boundaries from the Guangxi natural-resources monitoring service), https://github.com/thedavidweng/china-village-boundaries, accessed 2026-11-28.
+\bibitem{xinhua0814} Xinhua News Agency, Post-flood school reconstruction in Hengzhou (14 August 2026), https://www.news.cn/local/20260814/801de8f6b42247469d68a2e29c078246/c.html, accessed 2026-11-28.
+\end{thebibliography}
+%%%% END FILE sections/references.tex
+
+\newpage
+\input{sections/appendix}
+\end{document}
