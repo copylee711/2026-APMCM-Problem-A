@@ -7,6 +7,7 @@
 \usepackage{siunitx}
 \usepackage{threeparttable}
 \usepackage{xspace}
+\usepackage{float}
 \normalem   % 模板的 ulem 把 \emph 变成下划线，恢复为斜体
 \graphicspath{{figs/}}
 % 版面：模板未规定行距与页边距，适度收紧以控制在 25 页内
@@ -16,7 +17,7 @@
 \setlength{\abovecaptionskip}{4pt}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlist{nosep,leftmargin=1.5em}
-\newcommand{\km}{\,km\textsuperscript{2}\xspace}
+\newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \tihao{A}
