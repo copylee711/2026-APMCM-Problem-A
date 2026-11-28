@@ -11,6 +11,8 @@
   uv run python -m flood.p3_sampling sample [--n 20]   → outputs/p3/samples/points.csv、sheet_*.png
   uv run python -m flood.p3_sampling extra             → 背景层细分为边缘带（距候选 300 m 内或模型概率 0.2–0.5）
                                                           与远离带，补抽 20 + 10 点（追加到 points.csv）
+  uv run python -m flood.p3_sampling round2            → 第二轮追加 200 点（S1–S3 各约 17、S4a 100、S4b 50），
+                                                          判读图 sheet_15 起，空白表 blank_round2.csv
   uv run python -m flood.p3_sampling estimate          → 读取 points.csv 的"判读"列，输出分层估计
      背景层按子层估计：原 20 个背景样本是背景层的等概率样本，落入各子层的部分仍是该子层的等概率样本，
      与补抽样本合并后按子层估计。
@@ -195,6 +197,54 @@ def extra(n_edge=20, n_far=10, seed=1):
     print("边缘带", round((sub == 41).sum() * KM2, 1), "km²；远离带", round((sub == 42).sum() * KM2, 1), "km²")
 
 
+ROUND2 = {1: 17, 2: 17, 3: 16, 41: 100, 42: 50}     # 第二轮追加：背景层压低零命中上限，候选层缩小区间
+
+
+def round2(seed=2):
+    """第二轮追加抽样：在各（子）层中去掉已抽像元后再做等概率抽样，与第一轮合并仍是层内简单随机样本。
+    新编号从 8 的倍数 + 1 开始，保证每张判读图 8 行、图号与 blank() 的编号规则一致。
+    输出：追加到 points.csv（轮次=2）、sheet_15 起的判读图、blank_round2.csv（只含新点的空白判读表）。"""
+    st, tr, crs = strata_map()
+    cov = ref_coverage(st.shape, tr, crs)
+    anyref = np.zeros(st.shape, bool)
+    for m in cov.values():
+        anyref |= m
+    sub = background_split(st) * anyref
+    df = pd.read_csv(SMP / "points.csv")
+    if "轮次" not in df:
+        df["轮次"] = 1
+    if "子层" not in df:
+        df["子层"] = df.层
+    used = set(df.行.astype(int) * st.shape[1] + df.列.astype(int))
+    rng = np.random.default_rng(seed)
+    rows = []
+    for h, n in ROUND2.items():
+        mask = (sub == h) if h in (41, 42) else ((st == h) & anyref)
+        pool_all = np.flatnonzero(mask)
+        pool = np.setdiff1d(pool_all, np.fromiter(used, np.int64))
+        for k in rng.choice(pool, n, replace=False):
+            r, c = divmod(int(k), st.shape[1])
+            x, y = tr * (c + 0.5, r + 0.5)
+            ref = next(nm for nm, m in cov.items() if m[r, c])
+            lay = 4 if h in (41, 42) else h
+            rows.append(dict(层=lay, 层名=STRATA[lay], 子层=h, 行=r, 列=c, x=x, y=y, 参照=ref,
+                             层像元数=int(((st == lay) & anyref).sum()),
+                             子层像元数=len(pool_all) if h in (41, 42) else np.nan,
+                             判读=np.nan, 备注="第二轮", 轮次=2))
+    add = pd.DataFrame(rows).sample(frac=1, random_state=seed).reset_index(drop=True)
+    start = int(np.ceil(df.编号.max() / 8) * 8) + 1
+    add.insert(0, "编号", np.arange(start, start + len(add)))
+    out = pd.concat([df, add], ignore_index=True)
+    out["层样本数"] = out.groupby("层").层.transform("size")
+    out["权重km2"] = out.层像元数 / out.层样本数 * KM2
+    out.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
+    bl = pd.DataFrame({"编号": add.编号, "切片": [f"sheet_{(i - 1) // 8 + 1:02d}.png 第{(i - 1) % 8 + 1}行" for i in add.编号],
+                       "参照影像": add.参照, "判读": "", "信心": "", "备注": ""})
+    bl.to_csv(SMP / "blank_round2.csv", index=False, encoding="utf-8-sig")
+    print("追加", len(add), "点，编号", start, "–", start + len(add) - 1, "；各层：", add.groupby("子层").size().to_dict())
+    render(add, crs, start=(start - 1) // 8 + 1)
+
+
 def estimate():
     df = pd.read_csv(SMP / "points.csv")
     if "子层" not in df:
@@ -297,9 +347,9 @@ def merge(apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["sample", "extra", "estimate", "blank", "merge"])
+    ap.add_argument("step", choices=["sample", "extra", "round2", "estimate", "blank", "merge"])
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
-    {"sample": lambda: sample(a.n), "extra": extra, "estimate": estimate, "blank": blank,
+    {"sample": lambda: sample(a.n), "extra": extra, "round2": round2, "estimate": estimate, "blank": blank,
      "merge": lambda: merge(a.apply)}[a.step]()
