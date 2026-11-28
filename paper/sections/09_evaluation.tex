@@ -1,7 +1,8 @@
 \section{Sensitivity Analysis and Model Evaluation}\label{sec:eval}
 
 \subsection{Sensitivity summary}
-\begin{table}[!htb]
+Table~\ref{tab:sens} collects the factors varied in each problem. Three patterns stand out: random seeds and thresholds change the scores but not the model ranking; the Hengzhou area estimate depends mainly on who labels the edge-band points; and the town tier and the rescue strategy ranking survive every road, weight and capacity setting, while absolute access loss and unsheltered counts do not.
+\begin{table}[!htbp]
 \centering\small
 \caption{Sensitivity of the main conclusions.}\label{tab:sens}
 \begin{tabular}{p{0.9cm}p{4.0cm}p{4.2cm}p{5.1cm}}
@@ -16,7 +17,7 @@ P2 & Residual model for grades & additive vs logit & ECE 0.099 vs 0.068; Poyang 
 P3 & Labeller; background misses & either labeller alone; binomial bound & 52.4 / 124.0\km vs 50.7\km; far band $\le$14.6\km \\
 P4 & Road threshold (A6) & 50/100/200\,m & access loss 194k/75k/34k; town order stable \\
 P4 & Weights, area accuracy & Dirichlet(4,4,4), lognormal(0.3) & first tier of six unchanged \\
-P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C better than B in 19/20 scenarios, than A in 20/20 \\
+P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C beats B in 20/20 ($K=20$) and 17/20 ($K=30$) scenarios, A in all \\
 P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every setting; gain of C over B $-3\%$ (capacity halved), otherwise $-27\%$ to $-36\%$ \\
 \bottomrule
 \end{tabular}
@@ -24,10 +25,10 @@ P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every settin
 
 \subsection{Strengths}
 \begin{itemize}
-\item \textbf{Honest validation.} Spatial block and cross-region tests, multiple seeds and model selection on an independent event; negative results (terrain channels, tile normalization, Lee filter, area loss) are reported and explained.
-\item \textbf{Area as a statistical estimate.} Map and total are separated; totals come with design-based intervals (PPI, Olofsson, stratified sampling), and their uncertainty is carried into grades, ranks and rescue scenarios.
+\item \textbf{Honest validation.} Spatial block and cross-region tests, several seeds, model selection on an independent event, and negative results reported.
+\item \textbf{Area as a statistical estimate.} Totals come with design-based intervals, carried into grades, ranks and rescue scenarios.
 \item \textbf{Real decision time.} Problems 4 and 5 use only flood images acquired by the evening of 6 July and are checked afterwards against later images and reports (a retrospective reconstruction: static layers and the accuracy factor come from later data).
-\item \textbf{Measured value of information.} The rescue model quantifies how much the remote-sensing map, and its uncertainty, reduce unsheltered people on unseen scenarios.
+\item \textbf{Measured value of information.} The rescue model measures how much the map, and its uncertainty, reduce unsheltered people on unseen scenarios.
 \end{itemize}
 
 \subsection{Weaknesses and improvements}
