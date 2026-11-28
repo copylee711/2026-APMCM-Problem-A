@@ -6,7 +6,7 @@ materials目录的内容只读。
 
 ## 项目速查（2026 APMCM A 题：洪涝淹没识别 → 面积与不确定性 → 分级 → 区域评估 → 救援优化）
 
-- **先读 `docs/README.md`**：文档索引和各问进度。数据以 `docs/数据清单.md` 为准，第1、2问结果分别在 `docs/第1问结果.md`、`docs/第2问结果.md`。
+- **先读 `docs/README.md` 和 `docs/分析与计划.md`**：索引、进度与当前计划。`分析与计划.md` 是活文档，计划或结论变化时直接改写、删掉过时内容，不追加修订记录。数据以 `docs/数据清单.md` 为准，第1、2问结果分别在 `docs/第1问结果.md`、`docs/第2问结果.md`。
 - **第1问只能用附件1**，外部数据只用于第2–5问。附件1 是 Sen2GF3Floods 的子集，外部训练时必须整个剔除洞庭、鄱阳两个事件。
 - 环境：`uv run python -m flood.<模块>`；Windows 控制台输出中文需 `PYTHONIOENCODING=utf-8`；脚本里有中文时用 Write 写文件，不要用 heredoc 内联 Python。
 - 目录：代码 `flood/`、数据获取与批量实验 `scripts/`、结果 `outputs/`、原始数据 `data/raw/`、中间数据 `data/proc/`、缓存 `data/cache/`（`/data/` 不进仓库）。统一坐标系 UTM 49N（EPSG:32649）。

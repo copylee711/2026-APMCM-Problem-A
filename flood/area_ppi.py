@@ -167,7 +167,12 @@ if __name__ == "__main__":
     allrows = []
     for region in (None, 0, 1):
         for key in ("pred", "soft"):
-            head, df = experiment(p, key=key, region=region)
+            try:
+                head, df = experiment(p, key=key, region=region)
+            except (ValueError, ZeroDivisionError, IndexError):   # 单湖区测试文件里没有另一湖区
+                continue
+            if not head.get("瓦片数"):
+                continue
             df.insert(0, "区域", "两湖区" if region is None else data.REGION_NAMES[region])
             df.insert(1, "预测量", "硬面积" if key == "pred" else "软面积")
             df.insert(2, "直接面积相对误差", head["直接面积相对误差"])

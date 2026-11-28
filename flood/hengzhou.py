@@ -12,7 +12,7 @@
 运行：
   uv run python -m flood.hengzhou prep  [--sar gf3c_0708]
   uv run python -m flood.hengzhou infer [--sar gf3c_0708]
-输出：data/proc/hengzhou/（输入栈）、outputs/p3/prob_<sar>.tif（新增淹没概率 ×255；训练标签=灾后水体减灾前水体）
+输出：data/proc/hengzhou/（输入栈）、outputs/p3/prob_<sar>.tif（新增淹没概率 ×254，255=无效）与 valid_<sar>.tif（有效掩膜）；训练标签=灾后水体减灾前水体
 """
 from __future__ import annotations
 
@@ -161,11 +161,15 @@ def infer(tag: str, win=256, stride=192, bs=16):
                 acc[y:y + win, x0:x0 + win] += p[k] * wgt
                 den[y:y + win, x0:x0 + win] += wgt
     prob = np.where(den > 0, acc / np.maximum(den, 1e-6), 0)
-    prob[~valid] = 0
     OUT.mkdir(parents=True, exist_ok=True)
-    p = prof | dict(count=1, dtype="uint8", nodata=None, compress="deflate")
+    # 概率 0–254（×254），255 = 无效（光学云/缺测或 SAR 无覆盖），另存有效掩膜供逐镇统计覆盖率
+    q = np.where(valid, np.round(prob * 254), 255).astype(np.uint8)
+    p = prof | dict(count=1, dtype="uint8", nodata=255, compress="deflate")
     with rasterio.open(OUT / f"prob_{tag}.tif", "w", **p) as o:
-        o.write(np.round(prob * 255).astype(np.uint8), 1)
+        o.write(q, 1)
+    with rasterio.open(OUT / f"valid_{tag}.tif", "w", **(prof | dict(count=1, dtype="uint8", nodata=None,
+                                                                     compress="deflate"))) as o:
+        o.write(valid.astype(np.uint8), 1)
     area = (prob[valid] > 0.5).sum() * 100 / 1e6
     print(f"{tag}: 有效 {valid.mean():.3f}，概率>0.5 的新增淹没面积 {area:.1f} km²")
 
