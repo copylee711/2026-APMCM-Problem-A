@@ -1,6 +1,6 @@
 % !Mode:: "TeX:UTF-8"
 % 中文阅读版（仅供团队内部阅读，不提交）。编译：cd paper_zh && latexmk -xelatex main.tex
-% 正文必须全英文；正文 ≤ 25 页（摘要页、目录页不计）。队号在下方 \baominghao 填写。
+% 版式与英文提交版 paper/main.tex 一致；各节为英文终稿的中文译文（由 agy 翻译、人工审阅）。
 \documentclass{apmcmthesis}
 
 \usepackage{url}
@@ -8,31 +8,25 @@
 \usepackage{threeparttable}
 \usepackage{xspace}
 \usepackage{float}
-\normalem   % 模板的 ulem 把 \emph 变成下划线，恢复为斜体
 \graphicspath{{../paper/figs/}}
-% 版面：模板未规定行距与页边距，适度收紧以控制在 25 页内
-\geometry{top=24mm,bottom=24mm,left=24mm,right=24mm}
-\renewcommand*{\baselinestretch}{1.12}
-\captionsetup{font=small,labelfont=bf}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlist{nosep,leftmargin=1.5em}
+% 版式沿用官方模板 apmcmthesis（页边距、行距、标题与图表标题样式不覆盖）；唯一例外：\emph 用斜体而非模板 ulem 的下划线
+\normalem
+% 左右边距由模板的 31.8 mm 收窄到 25 mm（规范不限页边距），其余页边距与行距同模板
+\geometry{left=25mm,right=25mm}
+\setlength{\headwidth}{\textwidth}   % 页眉宽度随版心更新（fancyhdr 在模板里按旧版心定宽）
 \newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
-% 编号统一为阿拉伯数字，去掉模板小节号中的空格
-\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
-\titleformat{\section}{\centering\normalfont\Large\bfseries}{\arabic{section}.}{.5em}{}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \tihao{A}
 \baominghao{apmcm26301936}
 
-\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\renewcommand{\contentsname}{目录}\renewcommand{\refname}{参考文献}
 \begin{document}
 \pagestyle{frontmatterstyle}
 \input{sections/00_abstract}
 
 \newpage
-\tableofcontents
+{\linespread{1.0}\selectfont\tableofcontents}
 \newpage
 \pagestyle{mainmatterstyle}
 \setcounter{page}{1}
@@ -50,6 +44,6 @@
 \input{sections/references}
 
 \newpage
-\section*{附录}
+\section{附录}
 附录（软件说明与完整源码）见英文提交版 \texttt{paper/main.pdf}。
 \end{document}
