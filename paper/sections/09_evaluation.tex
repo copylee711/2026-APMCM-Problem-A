@@ -1,0 +1,39 @@
+\section{Sensitivity Analysis and Model Evaluation}\label{sec:eval}
+
+\subsection{Sensitivity summary}
+\begin{table}[!ht]
+\centering\small
+\caption{Sensitivity of the main conclusions.}\label{tab:sens}
+\begin{tabular}{p{0.9cm}p{4.0cm}p{4.2cm}p{5.1cm}}
+\toprule
+Prob. & Factor & Range tested & Effect on conclusion \\
+\midrule
+P1 & Random seed; encoder initialization & seeds; random vs ImageNet & Cross-region F1 varies $\pm0.05$; ImageNet gains 0.015 F1 in CV only \\
+P1 & Decision threshold & 0.2--0.7 (cross-fitted) & Area error $-7.6\%\to-1.3\%$, IoU unchanged \\
+P2 & Seeds of the main model & 3 seeds & F1 s.d. 0.006--0.016 \\
+P2 & Number of labelled tiles & 10--100 & RMSE 25\%$\to$7\% (Dongting) \\
+P2 & Residual model for grades & additive vs logit & ECE 0.099 vs 0.068; Poyang worse \\
+P3 & Background misses & exact binomial bound & up to +97\km on top of 30.8\km \\
+P4 & Road threshold (A6) & 50/100/200\,m & access loss 194k/75k/34k; town order stable \\
+P4 & Weights, area accuracy & Dirichlet(4,4,4), lognormal(0.3) & first tier of six unchanged \\
+P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C better than B in 19/20 scenarios, than A in 20/20 \\
+P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & \todo{to be filled} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Strengths}
+\begin{itemize}
+\item \textbf{Honest validation.} Spatial block and cross-region tests, multiple seeds and model selection on an independent event; negative results (terrain channels, tile normalization, Lee filter, area loss) are reported and explained.
+\item \textbf{Area as a statistical estimate.} Map and total are separated; totals come with design-based intervals (PPI, Olofsson, stratified sampling), and their uncertainty is carried into grades, ranks and rescue scenarios.
+\item \textbf{Real decision time.} Problems 4 and 5 use only what was available on the evening of 6 July and are checked afterwards against later images and reports.
+\item \textbf{Measured value of information.} The rescue model quantifies how much the remote-sensing map, and its uncertainty, reduce unsheltered people on unseen scenarios.
+\end{itemize}
+
+\subsection{Weaknesses and improvements}
+\begin{itemize}
+\item Cross-region transfer remains the weak point (F1 about 0.8); in Hengzhou the transferred model alone was less accurate than change detection.
+\item The Hengzhou sample is small (110 points) and background strata leave a wide upper bound; more edge-band points would narrow it.
+\item No water depth: roads are cut by flooded length. Depth from inundation edges and a DEM (FwDET \cite{fwdet}) with a depth--speed function \cite{pregnolato} would replace assumption A6.
+\item Town boundaries are approximate, shelter capacities and boat capacity are assumed; built-up flooding is poorly seen by SAR.
+\end{itemize}

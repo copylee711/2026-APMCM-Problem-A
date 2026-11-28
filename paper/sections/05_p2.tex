@@ -1,0 +1,73 @@
+\section{Problem 2: Multi-Source Fusion, Area Correction and Intensity Grading}\label{sec:p2}
+
+\subsection{Where Problem 1 fails}
+Problem 1 is reliable inside a seen region but not across regions: Dongting is under-estimated by about 30\% (recall 0.63--0.67 in hilly, vegetated terrain) and Poyang over-estimated by 50\% or more. These are the cases with the largest uncertainty, and the ones that matter for a new event such as Hengzhou. We therefore judge every improvement by \emph{cross-region} F1 and area error, and select models on an independent event.
+
+\subsection{Fusion and model improvement}
+We tested three kinds of additional information on top of the 7-channel early-fusion U-Net:
+\begin{enumerate}
+\item \textbf{Physical priors}: relative elevation (1 and 3\,km windows) and slope from Copernicus DEM as extra channels.
+\item \textbf{SAR texture}: $5\times5$ mean and standard deviation and $9\times9$ minimum of the normalized SAR.
+\item \textbf{Multi-event data}: five Sen2GF3Floods events outside Attachment 1 (Zhengzhou--Hebi, Beijing--Baoding, Harbin, Wuzhou, Guilin; at most 600 tiles each), plus the source lake; the Hefei event is held out for model selection. Wuzhou and Guilin lie in Guangxi, like Hengzhou.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.95\textwidth]{q2_ablation}
+\caption{Cross-region ablation. C1 and C45 show mean $\pm$ s.d. over three seeds; other rows are single runs (seed spread about $\pm0.05$).}\label{fig:p2abl}
+\end{figure}
+
+Figure~\ref{fig:p2abl} shows a clear pattern. With a single source region, ``reasonable'' additions make transfer \emph{worse}: terrain channels (B1, mean F1 0.668), strong radiometric augmentation (B4, 0.663) and an area-consistency loss (B5, 0.655) all let the network fit the source region more closely (flat Poyang and hilly Dongting relate terrain to flooding differently). Only SAR texture helps slightly (0.770). Adding \emph{diversity of events} is what works: external events alone (C1) reach 0.786 although neither lake was seen, and external events plus the source lake with Hefei validation (\textbf{C45}) reach \textbf{0.804} (Dongting $0.765\pm0.016$, area $-29.8\%$; Poyang $0.844\pm0.006$, area $+16.4\%$). The split also matters: using a held-out fold of the source lake for early stopping (C23) selects models that fit the source lake and gives Dongting only 0.698. We therefore use the C45 configuration, with texture, for Hengzhou, and keep terrain out of the network.
+
+\subsection{Correcting the area with a small probability sample}
+Even C45 leaves a regional bias of $-28\%$ / $+18\%$. In practice an analyst can label a few dozen tiles of the target region. Prediction-powered inference (PPI) \cite{ppi,ppipp} combines the full map with these labels. With $N$ tiles, map areas $\hat A_t$ and $n$ randomly labelled tiles with true areas $A_t$,
+\begin{equation}
+\hat A_{\mathrm{PPI}}=\sum_{t=1}^{N}\hat A_t+\frac{N}{n}\sum_{t\in\mathcal S}\left(A_t-\hat A_t\right),\qquad
+\widehat{\mathrm{Var}}=N^2\Big(1-\frac nN\Big)\frac{s^2_{A-\hat A}}{n}.
+\end{equation}
+The map does the heavy lifting and the labels remove its bias; the variance depends only on the residual spread. \textbf{Stratified PPI} applies this within three strata of predicted flood fraction with proportional allocation (Neyman allocation failed because the ``predicted dry'' stratum has large hidden errors). For pixel samples we use the \textbf{Olofsson} stratified estimator \cite{olofsson,lu2025}. Each design was repeated 500 times on each test lake.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Area correction for C45 (30 tiles, or 1000 pixels for Olofsson; 500 repetitions).}\label{tab:ppi}
+\begin{tabular}{lccc}
+\toprule
+Test lake (direct error) & Method & Mean bias / RMSE & 95\% coverage \\
+\midrule
+Dongting ($-27.7\%$) & Stratified PPI & $+0.3\%$ / 14.3\% & 0.84 \\
+ & Olofsson & $+0.4\%$ / 3.9\% & 0.97 \\
+Poyang ($+17.7\%$) & Stratified PPI & $-0.2\%$ / 5.5\% & 0.93 \\
+ & Olofsson & $+0.2\%$ / 4.0\% & 0.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{q2_ppi}
+\caption{Relative RMSE of the corrected area against the number of labelled tiles.}\label{fig:p2ppi}
+\end{figure}
+
+Table~\ref{tab:ppi} and Fig.~\ref{fig:p2ppi} show that the corrected estimators are essentially unbiased (mean signed error within $\pm0.4\%$ over 500 surveys); the error of a single survey is given by the RMSE (4--14\%). PPI halves the error of the sample-only estimator, stratification helps most where the map is worst (Dongting), and 1000 interpreted pixels (one to two hours of work) beat 30 full tiles. Tile-level intervals under-cover at $n\le30$ because residuals are heavy-tailed, so for Hengzhou we use point sampling.
+
+\textbf{Map versus total.} We also tested choosing a local threshold from the same 30 tiles. In Poyang the bias is a threshold shift: the local threshold (0.84) raises IoU from 0.724 to 0.742. In Dongting it is poor separability: lowering the threshold only trades misses for false alarms (IoU unchanged, threshold unstable across samples). Hence a local threshold may be used for the \emph{map} when it raises IoU, but the regional \emph{total} is always the fixed map plus PPI/Olofsson correction, with separate samples for the two purposes.
+
+\subsection{Intensity grading}
+\textbf{Indicators and thresholds.} The core indicators are the new area $A$ and its proportion $r=A/A_{\text{unit}}$. For Attachment 1 tiles $A_{\text{unit}}$ is nearly constant (4.92\km), so $A$ and $r$ are collinear and only one set of breaks is identifiable. We apply Jenks natural breaks to $\log_{10} r$ of all labelled tiles with $r>0.1\%$ (Fig.~\ref{fig:p2grade}):
+\begin{equation}
+\text{Grade}=\begin{cases}
+\text{I General}, & r<1.19\%\\
+\text{II Relatively strong}, & 1.19\%\le r<5.66\%\\
+\text{III Strong}, & 5.66\%\le r<29.4\%\\
+\text{IV Extremely strong}, & r\ge 29.4\%
+\end{cases}
+\end{equation}
+Bootstrap 95\% intervals of the breaks are 0.94--1.38\%, 4.55--7.07\% and 25.1--35.6\%. For units of other sizes (towns of 80--350\km in Problem 4) $r$ is the primary, scale-free indicator and area is a constraint: a unit with corrected area below 1\km is capped at grade II, so that small units are not promoted by proportion alone. Copying the tile area breaks (0.07/0.32/1.65\km) to towns would call a 1.7\km flood in a 300\km town ``extremely strong''.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.72\textwidth]{q2_grading}
+\caption{Jenks breaks on $\log_{10} r$ define the four grades.}\label{fig:p2grade}
+\end{figure}
+
+\textbf{Effect of area errors on grades.} On a calibration half (alternating spatial blocks) we collect residuals $\varepsilon=\mathrm{logit}(r)-\mathrm{logit}(\hat r)$ in five bins of $\hat r$, keeping the systematic bias. For every unit of the application half we draw 2000 values $\mathrm{logit}(\hat r)+\varepsilon$ from its bin, obtain the probability of each grade, and define the misclassification probability as $1-\max_k P(k)$. Breaks are fitted on the calibration half only. For C1 on both lakes, Monte Carlo raises grade accuracy from 0.563 (point estimate, which tends to over-grade by one level because scattered false alarms push general units past 1.19\%) to 0.693, and the reliability ECE of the misclassification probability is 0.068 (0.099 with additive residuals under the same conditions). The improvement comes from Dongting (0.156$\rightarrow$0.097); in Poyang the logit version is slightly worse (0.138$\rightarrow$0.155), and within a single lake the probabilities are optimistic by 0.07--0.15 because only about 100 calibration tiles are available. Grade boundaries are therefore reported as probabilities, not as hard labels.

@@ -1,0 +1,24 @@
+\section{Introduction}
+
+\subsection{Background}
+On the morning of 6 July 2026, after 24-hour rainfall of 413--565\,mm in the downstream towns, the dam of the Liulan Reservoir in Hengzhou City, Guangxi, breached between 09:20 and 10:20 (Beijing time). The dam-break wave, local pluvial flooding and a high stage of the Yu River (about 1.8\,m above the warning level) overlapped in a hilly landscape. Official reports listed five affected towns (Xiaoyi, Yunbiao, Maling, Taoxu and Shitang), 84,700 affected people and 54,468 people to be relocated \cite{official}.
+
+Clouds made optical imagery useless during the event, and Sentinel-1 missed the flood peak (its acquisitions were on 4 and 16 July). Commercial and Chinese government SAR satellites did image the area on the evening of 6 July. The first night of the disaster is therefore the setting of this paper: what can be known from the images available at that time, how wrong it may be, and how the remaining uncertainty should change rescue decisions.
+
+\subsection{Problem restatement}
+\begin{itemize}
+\item \textbf{P1}: build an inundation identification model from Attachment 1 (pre-flood optical, post-flood SAR, labels), evaluate it on independent samples with emphasis on area error and overlap, and analyze how false positives and negatives under different land covers affect the area estimate.
+\item \textbf{P2}: improve the model through multi-source fusion with the goal of reducing area error, define four intensity grades (general, relatively strong, strong, extremely strong) from newly inundated area and proportion, and quantify the effect of area errors on the grades.
+\item \textbf{P3}: apply the model to Hengzhou, identify pre-existing water and newly inundated areas, and report the new area, net increase, proportion and spatial distribution.
+\item \textbf{P4}: build a regional assessment model with new area, proportion and intensity as core indicators, also accounting for exposure of population and critical facilities.
+\item \textbf{P5}: optimize one rescue task driven by the identification and assessment results, and write a recommendation letter to the local emergency management authority.
+\end{itemize}
+
+\subsection{Our approach}
+Figure~\ref{fig:workflow} shows the chain. Two principles run through all five problems. First, \emph{area and map are different products}: a map may be tuned for overlap, but a regional total must be corrected with a small probability sample and reported with an interval. Second, \emph{uncertainty is passed downstream}: the area interval becomes grade probabilities, grade probabilities and road-network scenarios become rank intervals, and flood-map scenarios enter the rescue model, whose value is tested on scenarios it has never seen.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{workflow_gpt}
+\caption{Modelling chain of this paper and the way uncertainty is propagated.}\label{fig:workflow}
+\end{figure}

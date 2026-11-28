@@ -1,0 +1,36 @@
+\section{Data}\label{sec:data}
+
+\subsection{Attachment 1}
+Attachment 1 contains 1000 co-registered tiles of $256\times256$ pixels: pre-flood optical (4 bands, 8-bit), post-flood GF-3 SAR (HH, 8-bit) and binary labels. The pixel spacing is $8.333\times10^{-5}$\textdegree; computed on the WGS84 ellipsoid, a pixel covers 74.8--75.4\,m\textsuperscript{2} and a tile 4.90--4.94\km. Tiles 1001--1466 lie in the Poyang Lake region and 1467--2000 in the Dongting Lake region; the two regions do not overlap, which naturally supports cross-region validation. Four facts shape every later model:
+\begin{itemize}
+\item \textbf{Labels mark newly inundated pixels.} Only 4.5\% of labelled pixels were water before the flood, and only 7.9\% of pre-flood water is labelled 1. Identification is therefore heterogeneous (optical-before, SAR-after) change detection.
+\item \textbf{Attachment 1 is a subset of the public Sen2GF3Floods dataset} \cite{sen2gf3}; tile identifiers and pixels match exactly. Its labels were produced by erasing Otsu water masks of NDWI and HH+HV and then corrected manually, so threshold methods share the label's generating process. This also means that external training (P2) must exclude the Poyang and Dongting events entirely.
+\item \textbf{Optical bands are stretched 8-bit values in B, G, R, NIR order} (98\% of tiles have NIR $>$ R; mean blue $<$ green $<$ red), not physical reflectance. SAR values are amplitude digital numbers clipped at 255.
+\item \textbf{Data quality.} Tiles 1302 and 1893 are corrupted (optical almost entirely black, 99.9\% of SAR pixels saturated); our validity mask (optical $>0$ and SAR $>0$) keeps only 0.1\% of their pixels, so they hardly affect any metric. Nine label files carry a wrong pixel width in their header, but the arrays themselves are aligned (re-gridding them lowers F1), so arrays are overlaid by index. Tiles overlapping in their bounding boxes only share edges, so spatial folds have no pixel leakage.
+\end{itemize}
+
+\subsection{Supplementary data (Problems 2--5)}
+Table~\ref{tab:datasrc} lists the external data. Acquisition times are Beijing time.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Supplementary data, sources and use.}\label{tab:datasrc}
+\begin{tabular}{p{4.4cm}p{3.5cm}p{3.4cm}p{2.9cm}}
+\toprule
+Data & Time / resolution & Source & Use \\
+\midrule
+Sen2GF3Floods, 6 non-Attachment events & 2020--2024, 10\,m & Chen et al. \cite{sen2gf3} & P2 training \\
+LT-1B SAR (same orbit), HH & 11 May; 6 Jul 18:41; 3\,m & NODA \cite{noda} & P3 change detection \\
+GF-3B / GF-3C SAR, HH & 3 Jun, 7 Jul; 8 Jul; 5\,m & NODA & P3 time series \\
+Jilin-1 SAR, HH & 6 Jul $\approx$19:45; 6.55\,m & NODA & P3 Yunbiao, Maling \\
+BC5 (VV), HTSC SAR & 6 Jul 22:38; 7 Jul 11:38; 1.5--3\,m & NODA & P3 reference sample \\
+Sentinel-2 L2A & Mar--Apr; 12--13 Jul; 10\,m & ESA / Planetary Computer & pre-flood optical, flood traces \\
+JRC Global Surface Water & 1984--2021 & Pekel et al. \cite{jrc} & permanent water \\
+Copernicus DEM GLO-30 & 30\,m & ESA & slope \\
+WorldPop 2025 & 100\,m & WorldPop \cite{worldpop} & population, scaled to census 896,099 \\
+OpenStreetMap roads & Nov 2026 & OSM \cite{osm} & road network \\
+POIs (schools, hospitals, shelters) & 2026 & AMap & facilities, shelter candidates \\
+Official reports and news & Jul 2026 & \cite{official} & validation \\
+\bottomrule
+\end{tabular}
+\end{table}

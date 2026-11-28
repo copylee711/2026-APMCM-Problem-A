@@ -1,0 +1,45 @@
+\section{Assumptions and Notations}
+
+\subsection{Assumptions}
+The problem asks that assumed parameters be distinguished from observations. Table~\ref{tab:assume} lists our assumptions, their type and where their influence is tested.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Assumptions. ``Parameter'' marks values that are assumed rather than observed.}\label{tab:assume}
+\begin{tabular}{p{0.5cm}p{7.4cm}p{2.0cm}p{4.2cm}}
+\toprule
+No. & Assumption & Type & Influence tested in \\
+\midrule
+A1 & Attachment 1 labels are the ground truth of \emph{newly} inundated pixels. & Data & Verified, Sec.~\ref{sec:data} \\
+A2 & After linear rescaling to the training scene quantile, Hengzhou SAR follows the training distribution. & Preprocessing & Quantile check; pre-flood false alarms (Sec.~\ref{sec:p3}) \\
+A3 & Background strata of the Hengzhou sample contain no missed floods. & Statistical & Exact binomial upper bound reported \\
+A4 & Map accuracy measured inside the reference-image footprint holds elsewhere. & Extrapolation & Town-level error in Monte Carlo \\
+A5 & Population is uniform within a 100\,m WorldPop cell. & Simplification & -- \\
+A6 & A road segment with $\ge$100\,m of flooded length is impassable. & Parameter & 50/100/200\,m scenarios (P4, P5) \\
+A7 & Town boundaries are approximated by Voronoi polygons of village points. & Data substitute & Discussed as limitation \\
+A8 & Shelter capacity is set by facility type (2000/1000/1500/500/400/300). & Parameter & Sec.~\ref{sec:p5} \\
+A9 & Boats and drones can move 3000 people in 24\,h. & Parameter & Sec.~\ref{sec:p5} \\
+A10 & All residents of inundated cells must be relocated. & Simplification & Compared with official 54,468 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Notations}
+\begin{table}[!ht]
+\centering\small
+\caption{Main symbols.}\label{tab:notation}
+\begin{tabular}{ll|ll}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$A,\ \hat A$ & true / mapped new inundated area & $r$ & inundated fraction of a unit \\
+$B,\ T$ & water area before / during the flood & $G,\ L$ & new inundation / receded water \\
+$\delta$ & relative area error $(\hat A-A)/A$ & $a$ & pixel area \\
+$FP_k,\ FN_k$ & false positive / negative pixels in class $k$ & $c_k$ & area-error contribution of class $k$ \\
+$H,E,V$ & hazard, exposure, vulnerability & $R$ & composite risk \\
+$y_j$ & 1 if shelter $j$ is opened & $K$ & number of shelters \\
+$x_{ijs}$ & people from village $i$ to shelter $j$ in scenario $s$ & $C_j$ & capacity of shelter $j$ \\
+$b_{is},\ u_{is}$ & people moved by boat / left unsheltered & $p_s$ & scenario probability \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,30 @@
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\subsection*{A. Software}
+Python 3.11 with PyTorch and segmentation-models-pytorch (U-Net), LightGBM, rasterio, GeoPandas, SciPy (Dijkstra), PuLP with the HiGHS solver (MILP), and matplotlib. The complete code and results are provided in the support material.
+
+\subsection*{B. Code list}
+\begin{table}[!ht]
+\centering\footnotesize
+\begin{tabular}{p{6.9cm}p{8.0cm}}
+\toprule
+File & Purpose \\
+\midrule
+\texttt{flood/data.py} & Attachment 1 loading, validity mask, scene normalization, spatial folds \\
+\texttt{flood/baseline.py}, \texttt{flood/lgbm.py} & threshold and LightGBM baselines \\
+\texttt{flood/train\_unet.py} & U-Net training and evaluation (P1, P2) \\
+\texttt{flood/error\_analysis.py}, \texttt{flood/crossfit\_threshold.py} & error decomposition, cross-fitted threshold \\
+\texttt{flood/area\_ppi.py}, \texttt{flood/grading.py} & PPI / Olofsson area correction, grading \\
+\texttt{flood/hengzhou.py} & Hengzhou preprocessing and inference (P3) \\
+\texttt{flood/change\_lt1b.py}, \texttt{flood/change\_sar.py} & SAR change detection \\
+\texttt{flood/p3\_sampling.py} & stratified sampling and estimation \\
+\texttt{flood/jz1\_flood.py}, \texttt{flood/township\_stats.py}, \texttt{flood/reservoir.py} & town statistics, reservoir \\
+\texttt{flood/q4\_impact.py}, \texttt{flood/q4\_assess.py} & exposure, accessibility, grading and risk (P4) \\
+\texttt{flood/q5\_rescue.py} & two-stage stochastic model (P5) \\
+\texttt{flood/paper\_figs.py} & figures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{source code listing (comments must be translated to English before inclusion)}
