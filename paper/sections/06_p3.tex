@@ -15,7 +15,12 @@ Sentinel-1 (4 and 16 July) misses the peak and is used only as context.
 \textbf{Pre-flood false alarms.} Applied to single scenes, the model flags 149.5\km on 8 July, but also 73.9\km on the pre-flood LT-1B scene of 11 May. These are seasonal dark areas (irrigated paddies and river stages differ between the March--April optical and the May--July SAR) and are not caused by the flood. A single-scene ``new inundation'' area is therefore biased high and must be differenced against a pre-flood SAR of the same season, which motivates the fusion below.
 
 \subsection{Same-orbit change detection and decision fusion}
-For each LT-1B scene we compute the log amplitude of a $3\times3$ mean. Water thresholds are set at the equal-error point between samples of permanent water (JRC occurrence $\ge90$, eroded) and vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse; patches below 0.5\,ha are removed. Flips without the 3\,dB change or below the size limit are kept as an \emph{uncertain} class and not counted. The transfer table is exactly balanced, $T-B=G-L$ (Table~\ref{tab:transfer}).
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{schem_p3}
+\caption{Problem 3 pipeline: same-orbit LT-1B change detection, decision fusion with the Problem 2 model map, and stratified sampling for the corrected area.}\label{fig:s3}
+\end{figure}
+The pipeline is summarized in Fig.~\ref{fig:s3}. For each LT-1B scene we compute the log amplitude of a $3\times3$ mean. Water thresholds are set at the equal-error point between samples of permanent water (JRC occurrence $\ge90$, eroded) and vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse; patches below 0.5\,ha are removed. Flips without the 3\,dB change or below the size limit are kept as an \emph{uncertain} class and not counted. The transfer table is exactly balanced, $T-B=G-L$ (Table~\ref{tab:transfer}).
 
 \begin{table}[!ht]
 \centering\small

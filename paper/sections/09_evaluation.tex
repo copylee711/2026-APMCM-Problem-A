@@ -37,3 +37,10 @@ P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every settin
 \item No water depth: roads are cut by flooded length. Depth from inundation edges and a DEM (FwDET \cite{fwdet}) with a depth--speed function \cite{pregnolato} would replace assumption A6.
 \item Town boundaries come from third-party village polygons, shelter capacities and boat capacity are assumed; built-up flooding is poorly seen by SAR.
 \end{itemize}
+
+\subsection{Extension}
+\begin{itemize}
+\item \textbf{Other events and sensors.} Scene normalization, multi-event training and same-orbit change detection need no event-specific tuning, so the chain can be reused for other dam breaks and river floods; only the small labelled sample (30 tiles or about 100 points) must be redrawn for each event.
+\item \textbf{Rolling updates.} Each new radar image adds a scenario set; re-solving only the second stage with the opened shelters fixed (a linear program) gives a 12--24\,h update cycle, as recommended in the letter.
+\item \textbf{Beyond area.} The same sampling design can correct exposure counts (people, roads) directly, and water depth would turn the hazard indicator from area to volume and the road rule from length to depth.
+\end{itemize}

@@ -21,7 +21,12 @@ A scenario is a complete flood map plus a road rule, which jointly determine dem
 Twenty \emph{hold-out} scenarios, never used in optimization, keep each base patch with probability 0.85, add each edge patch with probability 0.5, and draw the road threshold from $U(30,250)$\,m (mean demand 31,412).
 
 \subsection{Two-stage stochastic model}
-First-stage $y_j\in\{0,1\}$ (open shelter $j$) is fixed before the scenario is revealed; second-stage flows adapt to each scenario $s$:
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{schem_p5}
+\caption{Two-stage stochastic shelter model: shelters are opened before the flood extent is known; residents are then assigned in each of nine flood-and-road scenarios, and the plan is tested on 20 hold-out scenarios.}\label{fig:s5}
+\end{figure}
+Figure~\ref{fig:s5} summarizes the model. First-stage $y_j\in\{0,1\}$ (open shelter $j$) is fixed before the scenario is revealed; second-stage flows adapt to each scenario $s$:
 \begin{align}
 \min_{y,x,b,u}\ & \sum_s p_s\Big[\sum_{i,j}t_{ijs}x_{ijs}+W_B\sum_i b_{is}+W_U\sum_i u_{is}\Big]\\
 \text{s.t.}\ & \textstyle\sum_j x_{ijs}+b_{is}+u_{is}=d_{is} && \forall i,s \quad\text{(all demand handled)}\\

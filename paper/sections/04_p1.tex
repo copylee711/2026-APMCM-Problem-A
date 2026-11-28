@@ -10,6 +10,12 @@
 Tile-level normalization is a tempting alternative but fails: in heavily flooded tiles $q_{75}$ itself falls on water, so water is brightened (cross-region F1 0.72$\rightarrow$0.15/0.42, Table~\ref{tab:p1}). We also tested a $5\times5$ Lee speckle filter; it brings no gain because the SAR is already smoothed (local coefficient of variation 0.13, versus about 1 for single-look intensity).
 
 \subsection{Models}
+Figure~\ref{fig:s1} outlines the main model and the two validation designs.
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{schem_p1}
+\caption{Main identification model: seven co-registered input channels, a U-Net encoder--decoder with skip connections, and the two validation designs.}\label{fig:s1}
+\end{figure}
 \begin{itemize}
 \item \textbf{Thresholds}: Otsu on raw SAR, and a SAR threshold calibrated on the training region after scene normalization.
 \item \textbf{LightGBM}: per-pixel gradient boosting on $3\times3$ and $9\times9$ neighbourhood means and standard deviations of SAR and optical indices, with monotone constraints (darker SAR $\Rightarrow$ more likely water).

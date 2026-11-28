@@ -4,7 +4,12 @@
 Rescue is organized by township, so towns are the assessment units. Official boundaries are not published as data; we dissolve 333 village (community) polygons of a third-party compilation of the Guangxi natural-resources boundary service \cite{villages} into the 17 towns (78--368\km each, total 3448\km against the official 3464\km; Pinglang and almost all of Luancheng lie outside the study area). An earlier version with Voronoi polygons of village points gave the same first tier of towns. The flood input is the map available on the evening of 6 July: LT-1B change-detection $G$ where observed, and Jilin-1 ponding elsewhere. Mapped areas are corrected by the factor $f=\mathrm{UA}/\mathrm{PA}=0.72/0.88\approx0.82$ from Problem 3.
 
 \subsection{Indicators}
-\textbf{Hazard} ($H$) uses the three core indicators of the problem. The corrected new area $A_c=f\hat A$ and the proportion $r=A_c/A_{\text{obs}}$ (observed area of the town) define the intensity grade with the Problem 2 breaks; $r$ is the primary indicator and area a constraint ($A_c<1\km \Rightarrow$ grade $\le$ II). In the composite index $H=r$.
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.85\textwidth]{schem_p4}
+\caption{Town-level assessment framework: hazard, exposure and vulnerability combine multiplicatively into the composite risk; Monte Carlo draws turn input uncertainty into grade probabilities and rank intervals.}\label{fig:s4}
+\end{figure}
+The indicator framework is shown in Fig.~\ref{fig:s4}. \textbf{Hazard} ($H$) uses the three core indicators of the problem. The corrected new area $A_c=f\hat A$ and the proportion $r=A_c/A_{\text{obs}}$ (observed area of the town) define the intensity grade with the Problem 2 breaks; $r$ is the primary indicator and area a constraint ($A_c<1\km \Rightarrow$ grade $\le$ II). In the composite index $H=r$.
 
 \textbf{Exposure} ($E$). WorldPop 2025 (100\,m) is rescaled to the census population of 896,099 and allocated by the flooded fraction of each cell; facilities within 50\,m of flooded pixels count as exposed:
 \begin{equation}

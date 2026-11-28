@@ -20,7 +20,12 @@ We tested three kinds of additional information on top of the 7-channel early-fu
 Figure~\ref{fig:p2abl} shows a clear pattern. With a single source region, ``reasonable'' additions make transfer \emph{worse}: terrain channels (B1, mean F1 0.668), strong radiometric augmentation (B4, 0.663) and an area-consistency loss (B5, 0.655) all let the network fit the source region more closely (flat Poyang and hilly Dongting relate terrain to flooding differently). Only SAR texture helps slightly (0.770). Adding \emph{diversity of events} is what works: external events alone (C1) reach 0.786 although neither lake was seen, and external events plus the source lake with Hefei validation (\textbf{C45}) reach \textbf{0.804} (Dongting $0.765\pm0.016$, area $-29.8\%$; Poyang $0.844\pm0.006$, area $+16.4\%$). The split also matters: using a held-out fold of the source lake for early stopping (C23) selects models that fit the source lake and gives Dongting only 0.698. We therefore use the C45 configuration, with texture, for Hengzhou, and keep terrain out of the network.
 
 \subsection{Correcting the area with a small probability sample}
-Even C45 leaves a regional bias of $-28\%$ / $+18\%$. In practice an analyst can label a few dozen tiles of the target region. Prediction-powered inference (PPI) \cite{ppi,ppipp} combines the full map with these labels. With $N$ tiles, map areas $\hat A_t$ and $n$ randomly labelled tiles with true areas $A_t$,
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.85\textwidth]{schem_p2}
+\caption{Idea of prediction-powered area estimation: the model map covers every tile, a small random sample of labelled tiles estimates and removes the map's bias.}\label{fig:s2}
+\end{figure}
+Figure~\ref{fig:s2} shows the idea. Even C45 leaves a regional bias of $-28\%$ / $+18\%$. In practice an analyst can label a few dozen tiles of the target region. Prediction-powered inference (PPI) \cite{ppi,ppipp} combines the full map with these labels. With $N$ tiles, map areas $\hat A_t$ and $n$ randomly labelled tiles with true areas $A_t$,
 \begin{equation}
 \hat A_{\mathrm{PPI}}=\sum_{t=1}^{N}\hat A_t+\frac{N}{n}\sum_{t\in\mathcal S}\left(A_t-\hat A_t\right),\qquad
 \widehat{\mathrm{Var}}=N^2\Big(1-\frac nN\Big)\frac{s^2_{A-\hat A}}{n}.
