@@ -110,6 +110,17 @@ def loss_fn(logit, y, valid, area_w=0.0):
 
 
 TEX = False
+BOUND_W = 0.0     # 边界辅助头权重（0 = 不用）；边界标签 = 真值掩膜的形态学梯度（宽约 2×BOUND_R+1 像元）
+BOUND_R = 1
+
+
+def boundary_target(y):
+    """y: (B,H,W) 0/1 → 形态学梯度（膨胀减腐蚀）。"""
+    k = 2 * BOUND_R + 1
+    y4 = y[:, None]
+    dil = F.max_pool2d(y4, k, 1, BOUND_R)
+    ero = -F.max_pool2d(-y4, k, 1, BOUND_R)
+    return (dil - ero)[:, 0]
 
 
 def predict(model, x: np.ndarray, dev, bs=16, tta=True) -> np.ndarray:
@@ -134,7 +145,7 @@ def predict(model, x: np.ndarray, dev, bs=16, tta=True) -> np.ndarray:
 def train_one(x, d, tr_idx, va_idx, args, dev, tag):
     torch.manual_seed(args.seed)
     model = smp.Unet(args.encoder, encoder_weights=args.weights, in_channels=x.shape[1] + (3 if TEX else 0),
-                     classes=1).to(dev)
+                     classes=2 if BOUND_W > 0 else 1).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     steps = args.epochs * int(np.ceil(len(tr_idx) / args.bs))
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.1)
@@ -154,8 +165,12 @@ def train_one(x, d, tr_idx, va_idx, args, dev, tag):
             xb, yb, vb = xyv[:, :-2], xyv[:, -2], xyv[:, -1] > 0.5
             xb = add_tex(xb, TEX)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                logit = model(xb)[:, 0].float()
+                out = model(xb).float()
+            logit = out[:, 0]
             loss = loss_fn(logit, yb, vb, args.area_w)
+            if BOUND_W > 0:                # 边界辅助头：BCE + Dice，只在有效像元上
+                bt = boundary_target(yb) * vb.float()
+                loss = loss + BOUND_W * loss_fn(out[:, 1], bt, vb)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -191,10 +206,13 @@ def main():
     ap.add_argument("--drop", default="", choices=["", "opt", "sar"], help="模态消融：置零光学或 SAR 通道")
     ap.add_argument("--tex-mask", action="store_true", help="纹理池化掩膜无效像元、增强后截断到 [0,3]（对照用，未更优）")
     ap.add_argument("--legacy", action="store_true", help="兼容旧参数：等同默认")
+    ap.add_argument("--boundary", type=float, default=0.0, help="边界辅助头损失权重（0 = 关闭）")
+    ap.add_argument("--boundary-r", type=int, default=1, help="边界标签半宽（像元）")
     ap.add_argument("--val", default="att", choices=["att", "ext"], help="ext0/ext1 模式的验证集：湖区留出折 / 合肥事件")
     args = ap.parse_args()
-    global TEX, AUG_GAIN, OUT, TEX_MASK
+    global TEX, AUG_GAIN, OUT, TEX_MASK, BOUND_W, BOUND_R
     TEX_MASK = args.tex_mask and not args.legacy
+    BOUND_W, BOUND_R = args.boundary, args.boundary_r
     feats = [f for f in args.feats.split(",") if f]
     TEX, AUG_GAIN, OUT = "tex" in feats, args.aug_gain, ROOT / "outputs" / args.out
     if args.weights.lower() == "none":
