@@ -63,6 +63,10 @@ def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / f"{name}.png")
     plt.close(fig)
+    if name in ("q3_map", "q1_examples"):     # 含影像底图的大图转 256 色调色板，体积约降 2/3，肉眼无差别
+        from PIL import Image
+        im = Image.open(FIG / f"{name}.png").convert("RGB")
+        im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(FIG / f"{name}.png", optimize=True)
     print("saved", FIG / f"{name}.png")
 
 

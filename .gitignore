@@ -30,3 +30,6 @@ paper_zh/*.fls
 paper_zh/*.fdb_latexmk
 paper_zh/*.xdv
 paper_zh/build.log
+
+# 提交包
+/submission/
