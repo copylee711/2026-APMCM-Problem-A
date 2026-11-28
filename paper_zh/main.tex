@@ -1,0 +1,55 @@
+% !Mode:: "TeX:UTF-8"
+% 中文阅读版（仅供团队内部阅读，不提交）。编译：cd paper_zh && latexmk -xelatex main.tex
+% 正文必须全英文；正文 ≤ 25 页（摘要页、目录页不计）。队号在下方 \baominghao 填写。
+\documentclass{apmcmthesis}
+
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{threeparttable}
+\usepackage{xspace}
+\usepackage{float}
+\normalem   % 模板的 ulem 把 \emph 变成下划线，恢复为斜体
+\graphicspath{{../paper/figs/}}
+% 版面：模板未规定行距与页边距，适度收紧以控制在 25 页内
+\geometry{top=24mm,bottom=24mm,left=24mm,right=24mm}
+\renewcommand*{\baselinestretch}{1.12}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=1.5em}
+\newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
+% 编号统一为阿拉伯数字，去掉模板小节号中的空格
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\centering\normalfont\Large\bfseries}{\arabic{section}.}{.5em}{}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\tihao{A}
+\baominghao{apmcm26301936}
+
+\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\renewcommand{\contentsname}{目录}
+\begin{document}
+\pagestyle{frontmatterstyle}
+\input{sections/00_abstract}
+
+\newpage
+\tableofcontents
+\newpage
+\pagestyle{mainmatterstyle}
+\setcounter{page}{1}
+
+\input{sections/01_intro}
+\input{sections/02_assumptions}
+\input{sections/03_data}
+\input{sections/04_p1}
+\input{sections/05_p2}
+\input{sections/06_p3}
+\input{sections/07_p4}
+\input{sections/08_p5}
+\input{sections/09_evaluation}
+\input{sections/10_letter}
+\input{sections/references}
+
+\newpage
+\section*{附录}
+附录（软件说明与完整源码）见英文提交版 \texttt{paper/main.pdf}。
+\end{document}
