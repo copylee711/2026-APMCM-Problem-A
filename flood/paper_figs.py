@@ -27,7 +27,7 @@ P3 = ROOT / "outputs" / "p3"
 P4 = ROOT / "outputs" / "p4"
 P5 = ROOT / "outputs" / "p5"
 PROC = ROOT / "data" / "proc" / "hengzhou"
-TOWNS = ROOT / "data" / "raw" / "amap" / "hengzhou_townships_voronoi.geojson"
+TOWNS = ROOT / "data" / "raw" / "admin" / "hengzhou_townships.geojson"
 
 TOWN_EN = {"云表镇": "Yunbiao", "横州镇": "Hengzhou", "校椅镇": "Xiaoyi", "石塘镇": "Shitang", "陶圩镇": "Taoxu",
            "马岭镇": "Maling", "那阳镇": "Nayang", "百合镇": "Baihe", "镇龙乡": "Zhenlong", "莲塘镇": "Liantang",

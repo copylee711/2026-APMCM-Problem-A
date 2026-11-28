@@ -7,16 +7,16 @@
 
 \textbf{Demand.} 171 village (community) committees have demand in at least one scenario. WorldPop cells (census-scaled) are assigned to the nearest village point, and demand is the flooded fraction times population (A10).
 
-\textbf{Supply.} 301 candidate shelters from POIs: emergency shelters (capacity 2000), middle and vocational schools (1000), gymnasiums (1500), sports grounds (500), primary schools (400) and town governments (300). Capacities are representative values by type (A8), not surveyed. A shelter within 50\,m of floodwater in a scenario is unavailable.
+\textbf{Supply.} 301 candidate shelters from POIs: emergency shelters (capacity 2000), middle and vocational schools (1000), gymnasiums (1500), sports grounds (500), primary schools (400) and town governments (300). Capacities are representative values by type (A8), not surveyed. They correspond to usable floor areas of 600--4000\,m$^2$ at the national minimum of 2.0\,m$^2$ per person for indoor emergency shelters \cite{gbt44013}, and are varied by $\pm50\%$ below. A shelter within 50\,m of floodwater in a scenario is unavailable.
 
-\textbf{Network.} Travel times come from the road network of Problem 4. Only shelters reachable within 90\,min, and the 25 nearest reachable ones of each village, are allowed. Boat/drone capacity is 3000 people per 24\,h (A9).
+\textbf{Network.} Travel times come from the road network of Problem 4. Only shelters reachable within 90\,min, and the 25 nearest reachable ones of each village, are allowed. Boat/drone capacity is 3000 people per 24\,h (A9). This two-mode structure follows the actual operation: supplies were moved by road to collection points at the edge of flooded sections and then by assault boats and drones to the shelters \cite{peoplecn0709}.
 
 \subsection{Spatially consistent scenarios}
 A scenario is a complete flood map plus a road rule, which jointly determine demand, passable roads and available shelters; sampling each village independently would destroy this coupling. The optimization uses nine equiprobable scenarios: three maps $\times$ three road thresholds (50/100/200\,m):
 \begin{itemize}
 \item \emph{base}: the decision map (demand 30,962);
-\item \emph{expanded}: base plus low-confidence edges within 300\,m (uncertain flips, model probability 0.3--0.5), reflecting the 90\% producer's accuracy and possible later rise (demand 39,911);
-\item \emph{contracted}: patches $\ge5$\,ha only, reflecting the 57\% user's accuracy (demand 25,741).
+\item \emph{expanded}: base plus low-confidence edges within 300\,m (uncertain flips, model probability 0.3--0.5), reflecting the 88\% producer's accuracy and possible later rise (demand 39,911);
+\item \emph{contracted}: patches $\ge5$\,ha only, reflecting the 72\% user's accuracy (demand 25,741).
 \end{itemize}
 Twenty \emph{hold-out} scenarios, never used in optimization, keep each base patch with probability 0.85, add each edge patch with probability 0.5, and draw the road threshold from $U(30,250)$\,m (mean demand 31,412).
 
@@ -64,4 +64,19 @@ $K$ & Strategy & Mean unsheltered & Worst unsheltered & Mean by boat & Mean road
 \item \textbf{A warning from hindsight.} Yunbiao No.\,2 Middle School is chosen by all strategies, yet news reports later showed water close to 5\,m deep there for about three days \cite{xinhua0814}, while the decision map had no water within 50\,m: the flood either had not arrived at 19:45 or was invisible in the built-up area (double bounce). The availability of one shelter can decide the plan for a whole town, so shelters must be verified on site before opening, with backups in the same town.
 \end{itemize}
 
-\textbf{Sensitivity.} Strategy C leaves fewer people unsheltered than B in 19 of the 20 hold-out scenarios and fewer than A in all of them, for both $K$; \todo{capacity $\pm50\%$ and boat capacity 1500/6000 results}.
+\textbf{Sensitivity.} Strategy C leaves fewer people unsheltered than B in 19 of the 20 hold-out scenarios and fewer than A in all of them, for both $K$. With $K=30$ we also scaled all shelter capacities by 0.5 and 1.5 and set the boat capacity to 1500 and 6000 people per day (Table~\ref{tab:p5sens}). The ranking C$<$B$<$A in mean unsheltered people holds in every case. The gain from using the uncertainty is largest when shelter capacity is adequate but not abundant (baseline and boat variants, $-35\%$ to $-68\%$). It almost vanishes when capacity is halved ($-3\%$), because all opened shelters are then full whatever the map says. With 1.5 times capacity, C is still better on average ($-33\%$), but B wins in 4 of 20 scenarios.
+\begin{table}[!ht]
+\centering\small
+\caption{Sensitivity of the hold-out results to capacities ($K=30$, mean unsheltered people over 20 hold-out scenarios).}\label{tab:p5sens}
+\begin{tabular}{lrrrrc}
+\toprule
+Setting & A & B & C & C vs B & C$\le$B (of 20) \\
+\midrule
+Baseline (capacity $\times1$, boats 3000) & 8,148 & 6,282 & 3,597 & $-43\%$ & 19 \\
+Capacity $\times0.5$ & 14,854 & 11,973 & 11,600 & $-3\%$ & 19 \\
+Capacity $\times1.5$ & 7,896 & 3,087 & 2,065 & $-33\%$ & 16 \\
+Boats 1500 per day & 9,648 & 7,782 & 5,060 & $-35\%$ & 19 \\
+Boats 6000 per day & 5,349 & 3,527 & 1,116 & $-68\%$ & 19 \\
+\bottomrule
+\end{tabular}
+\end{table}

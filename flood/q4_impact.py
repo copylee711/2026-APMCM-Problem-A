@@ -3,7 +3,7 @@
 淹没图（研究区 10 m 网格）：LT-1B 同轨变化检测有效处用其新增 G（07-06 18:41），其余处用吉林一号 SAR 简单积水检测
 （07-06 约 19:45）；研究区外视为未观测（不计入，单列覆盖率）。
 影响量：
-  - 新增淹没面积与占比（占该镇研究区内面积）；抽样校正面积 = 制图面积 × 用户精度 / 生产者精度（LT-1B 图 0.57/0.90，
+  - 新增淹没面积与占比（占该镇研究区内面积）；抽样校正面积 = 制图面积 × 用户精度 / 生产者精度（LT-1B 图 0.72/0.88，团队复核后，
     JZ1 图无独立样本，同用该系数并注明）。
   - 受淹人口：WorldPop 2025（100 m）先按七普常住人口 896,099 校准横州总量，再按格内淹没比例分摊（格内均匀假设），
     不再乘镇级淹没比例。
@@ -37,7 +37,7 @@ OUT = ROOT / "outputs" / "p4"
 PROC = ROOT / "data" / "proc" / "hengzhou"
 RAW = ROOT / "data" / "raw"
 KM2 = 100 / 1e6
-UA, PA = 0.57, 0.90
+UA, PA = 0.72, 0.88
 CENSUS = 896_099
 SPEED = {"motorway": 80, "trunk": 60, "primary": 60, "secondary": 50, "tertiary": 40, "motorway_link": 40,
          "trunk_link": 40, "primary_link": 40, "secondary_link": 30, "tertiary_link": 30, "unclassified": 30,
@@ -126,7 +126,7 @@ def nearest_time(G, coords, src_nodes):
 def main():
     ref = rasterio.open(PROC / "opt_pre_core10m.tif")
     county = gpd.read_file(RAW / "osm/hengzhou_boundary.geojson")
-    tw = gpd.read_file(RAW / "amap/hengzhou_townships_voronoi.geojson").to_crs(ref.crs)
+    tw = gpd.read_file(RAW / "admin/hengzhou_townships.geojson").to_crs(ref.crs)
     F, obs, src = flood_map(ref)
     lab = rasterize([(g, i + 1) for i, g in enumerate(tw.geometry)], out_shape=ref.shape, transform=ref.transform,
                     dtype="int16")

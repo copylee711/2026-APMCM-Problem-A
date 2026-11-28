@@ -54,7 +54,7 @@ def main():
     with rasterio.open(OUT / "jz1_flood.tif", "w", **prof) as o:
         o.write(F.astype(np.uint8), 1)
 
-    tw = gpd.read_file(ROOT / "data/raw/amap/hengzhou_townships_voronoi.geojson").to_crs(ref.crs)
+    tw = gpd.read_file(ROOT / "data/raw/admin/hengzhou_townships.geojson").to_crs(ref.crs)
     lab = rasterize([(geom, i + 1) for i, geom in enumerate(tw.geometry)], out_shape=ref.shape,
                     transform=ref.transform, dtype="int16")
     c6 = rasterio.open(OUT / "change_lt1b.tif").read(1)

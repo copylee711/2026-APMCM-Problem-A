@@ -21,7 +21,7 @@ from .data import ROOT
 
 def main():
     ref = rasterio.open(PROC / "opt_pre_core10m.tif")
-    tw = gpd.read_file(ROOT / "data/raw/amap/hengzhou_townships_voronoi.geojson").to_crs(ref.crs)
+    tw = gpd.read_file(ROOT / "data/raw/admin/hengzhou_townships.geojson").to_crs(ref.crs)
     name_col = next(c for c in tw.columns if c in ("town", "乡镇", "name", "镇", "township"))
     tw["行政面积km2"] = tw.area / 1e6
     lab = rasterize([(geom, i + 1) for i, geom in enumerate(tw.geometry)], out_shape=ref.shape,
