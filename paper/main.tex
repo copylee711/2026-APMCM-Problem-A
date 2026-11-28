@@ -8,19 +8,11 @@
 \usepackage{threeparttable}
 \usepackage{xspace}
 \usepackage{float}
-\normalem   % 模板的 ulem 把 \emph 变成下划线，恢复为斜体
 \graphicspath{{figs/}}
-% 版面：模板未规定行距与页边距，适度收紧以控制在 25 页内
-\geometry{top=24mm,bottom=24mm,left=24mm,right=24mm}
-\renewcommand*{\baselinestretch}{1.12}
-\captionsetup{font=small,labelfont=bf}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlist{nosep,leftmargin=1.5em}
+% 版式全部沿用官方模板 apmcmthesis（页边距、行距、标题与图表标题样式不覆盖）
 \newcommand{\km}{\ifmmode\,\mathrm{km}^{2}\else\,km\textsuperscript{2}\fi\xspace}
-% 编号统一为阿拉伯数字，去掉模板小节号中的空格
-\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
-\titleformat{\section}{\centering\normalfont\Large\bfseries}{\arabic{section}.}{.5em}{}
+% 模板章标题用罗马数字；让交叉引用和目录里的章号也显示为罗马数字，与标题一致
+\renewcommand\thesection{\Roman{section}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \tihao{A}
@@ -31,7 +23,7 @@
 \input{sections/00_abstract}
 
 \newpage
-\tableofcontents
+{\linespread{1.0}\selectfont\tableofcontents}
 \newpage
 \pagestyle{mainmatterstyle}
 \setcounter{page}{1}
