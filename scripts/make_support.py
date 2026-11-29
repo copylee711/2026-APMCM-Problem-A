@@ -11,14 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TEAM = "Aapmcm26301936"
 OUT = ROOT / "submission" / f"{TEAM}fj.zip"
 SKIP_SUFFIX = {".pt", ".npz", ".npy", ".pyc", ".aux", ".log", ".toc", ".fls", ".fdb_latexmk", ".xdv", ".out", ".gz"}
-SKIP_PARTS = {"__pycache__", ".env"}
+SKIP_PARTS = {"__pycache__", ".env",
+              "round1_backup", "round2_ai_backup"}   # 判读的旧版备份，已被定稿结果替代
+SKIP_NAMES = {"第3问判读第三轮.zip"}                 # 发给第三位队员的压缩包，内容与 round3/ 中的文件重复
 
 
 def files(src, dst):
     src = ROOT / src
     it = [src] if src.is_file() else sorted(p for p in src.rglob("*") if p.is_file())
     for p in it:
-        if p.suffix.lower() in SKIP_SUFFIX or SKIP_PARTS & set(p.parts):
+        if p.suffix.lower() in SKIP_SUFFIX or SKIP_PARTS & set(p.parts) or p.name in SKIP_NAMES:
             continue
         rel = p.name if src.is_file() else p.relative_to(src).as_posix()
         yield p, f"{dst}/{rel}"
