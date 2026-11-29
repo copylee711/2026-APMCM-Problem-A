@@ -3,10 +3,14 @@
 \subsection*{A. Software}
 Python 3.12 with PyTorch and segmentation-models-pytorch (U-Net), LightGBM, rasterio, GeoPandas, SciPy (Dijkstra), PuLP with the HiGHS solver (MILP), and matplotlib. The complete code and results are provided in the support material.
 
-\subsection*{B. Code list}
-\begin{table}[!ht]
+\subsection*{B. Supplementary results}
+Table~\ref{tab:p4all} extends Table~\ref{tab:p4} to all 16 towns and splits the mapped new inundation into its LT-1B and Jilin-1 parts (Section~\ref{sec:p3}); Table~\ref{tab:p5shelters} lists the shelters opened by strategy C at $K=30$ (Section~\ref{sec:p5}).
+\input{sections/appendix_supp}
+
+\subsection*{C. Code list}
+\begin{table}[H]
 \centering\footnotesize
-\begin{tabular}{p{6.9cm}p{8.0cm}}
+\begin{tabular}{p{7.3cm}p{7.6cm}}
 \toprule
 File & Purpose \\
 \midrule
@@ -17,16 +21,19 @@ File & Purpose \\
 \texttt{flood/area\_ppi.py}, \texttt{flood/grading.py} & PPI / Olofsson area correction, grading \\
 \texttt{flood/hengzhou.py} & Hengzhou preprocessing and inference (P3) \\
 \texttt{flood/change\_lt1b.py}, \texttt{flood/change\_sar.py} & SAR change detection \\
-\texttt{flood/p3\_sampling.py} & stratified sampling and estimation \\
+\texttt{flood/p3\_sampling.py}, \texttt{scripts/p3\_round3.py} & stratified sampling, third-labeller round, estimation \\
+\texttt{scripts/p3\_cd\_sens.py} & change-detection parameter sensitivity \\
 \texttt{flood/jz1\_flood.py}, \texttt{flood/township\_stats.py}, \texttt{flood/reservoir.py} & town statistics, reservoir \\
 \texttt{flood/q4\_impact.py}, \texttt{flood/q4\_assess.py} & exposure, accessibility, grading and risk (P4) \\
+\texttt{scripts/p4\_weight\_check.py} & facility-weight sensitivity \\
 \texttt{flood/q5\_rescue.py} & two-stage stochastic model (P5) \\
-\texttt{flood/paper\_figs.py} & figures \\
+\texttt{scripts/p5\_extra.py} & map-free baseline, shelter closure, penalty weight, risk-weighted plan \\
+\texttt{flood/paper\_figs.py}, \texttt{scripts/fix\_schem\_p5.py} & figures \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection*{C. Complete source code}
+\subsection*{D. Complete source code}
 All source code of the project is listed below, grouped by problem. For this English paper, comments, messages and Chinese field names in the code were translated into English; the program logic is unchanged (checked by comparing the syntax trees with the original files). The original, runnable code is identical apart from these strings and is provided in the support material. Credentials are read from a local \texttt{.env} file and are not part of the code.
 
 \lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,showstringspaces=false,

@@ -181,8 +181,10 @@ def travel(net, wet, thr, vnode, snode, voff, soff):
 
 
 # ---------------- Optimization ----------------
-def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
-    """scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay. Returns y and per-scenario results."""
+def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None, wu=None, umask=None):
+    """scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay.
+    Return y and per-scenario results. wu scales the unsheltered penalty per village (default 1; supplementary
+    experiments use Problem 4 township risk). umask selects villages for a separate unsheltered count."""
     nv, ns = len(scen[0][1]), len(cap_all)
     prob = pulp.LpProblem("shelter", pulp.LpMinimize)
     if y_fixed is None:
@@ -213,7 +215,7 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
             prob += pulp.lpSum(vs) <= cap_all[j] * y[j]
         prob += pulp.lpSum(b.values()) <= boat
         obj.append(p * (pulp.lpSum(T[i, j] * v for (i, j), v in x.items()) + W_B * pulp.lpSum(b.values())
-                        + W_U * pulp.lpSum(u.values())))
+                        + W_U * pulp.lpSum((1.0 if wu is None else float(wu[i])) * v for i, v in u.items())))
         recs.append((x, b, u, I, T))
     prob += pulp.lpSum(obj)
     sol = prob.solve(pulp.HiGHS(msg=False, timeLimit=600, gapRel=0.005))
@@ -225,6 +227,8 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
         res.append(dict(by_road=xs,
                         by_boat=sum(v.value() or 0 for v in b.values()), unsheltered=sum(v.value() or 0 for v in u.values()),
                         mean_minutes=pm / max(xs, 1)))
+        if umask is not None:
+            res[-1]["unsheltered_masked_villages"] = sum(v.value() or 0 for i, v in u.items() if umask[i])
     return yv, res, str(getattr(sol, "status", sol)).split("(")[0].strip()
 
 
@@ -290,7 +294,7 @@ def main(K=20, seed=0, cap_scale=1.0, boat=BOAT):
     ev = pd.DataFrame(rows)
     ev.to_csv(OUT / "holdout_eval.csv", index=False, encoding="utf-8-sig")
     sm = ev.groupby("strategy").agg(mean_demand=("demand", "mean"), mean_unsheltered=("unsheltered", "mean"), worst_unsheltered=("unsheltered", "max"),
-                                    mean_boat=("by_boat", "mean"), mean_minutes=("mean_minutes", "mean")).round(1)
+                              mean_boat=("by_boat", "mean"), mean_minutes=("mean_minutes", "mean")).round(1)
     sm.to_csv(OUT / "holdout_summary.csv", encoding="utf-8-sig")
     sel = []
     for name, y in (("A", yA), ("B", yB), ("C", yC)):

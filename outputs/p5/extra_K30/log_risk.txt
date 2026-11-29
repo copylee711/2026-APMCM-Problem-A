@@ -1,0 +1,8 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+前六镇： ['云表镇', '校椅镇', '横州镇', '石塘镇', '陶圩镇', '马岭镇'] ；需求村中属于前六镇： 103 / 171
+           平均未安置  前六镇平均未安置   最坏未安置  平均转移分钟
+策略                                        
+C 等权      4056.0    3781.5  8253.3    11.5
+C+R 风险加权  4347.9    3470.0  7773.0    11.9
+C+R 与 C 选址差异：+ ['六河附中', '长江村灯光球场']  − ['横县陶圩镇谢村村委小学', '横州市体育馆']

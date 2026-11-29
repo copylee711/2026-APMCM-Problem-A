@@ -7,7 +7,7 @@ Rescue is organized by township, so towns are the assessment units. Official bou
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.88\textwidth]{schem_p4}
-\caption{Town-level assessment framework: hazard indicators alone set the intensity grade; hazard, exposure and vulnerability combine multiplicatively into composite risk; Monte Carlo draws convert input uncertainty into grade probabilities and rank intervals.}\label{fig:s4}
+\caption{Town-level assessment framework: hazard indicators alone set the intensity grade; hazard, exposure and vulnerability combine multiplicatively into composite risk; Monte Carlo draws convert input uncertainty into grade probabilities (accuracy factor only) and rank intervals (all three inputs).}\label{fig:s4}
 \end{figure}
 Figure~\ref{fig:s4} outlines the three-pillar framework. \textbf{Hazard} ($H$) uses the three core indicators: corrected new area $A_c=f\hat A$ and proportion $r=A_c/A_{\text{obs}}$ (observed town area) set the intensity grade via Problem 2 breaks, with $r$ primary and area a cap ($A_c<1\km \Rightarrow$ grade $\le$ II). In the composite index we set $H=r$ to avoid double-counting area, which already drives exposed population in $E$.
 
@@ -15,7 +15,7 @@ Figure~\ref{fig:s4} outlines the three-pillar framework. \textbf{Hazard} ($H$) u
 \begin{equation}
 E=P_{\text{flood}}+50\,(n_{\text{school}}+n_{\text{hospital}}+n_{\text{clinic}}+n_{\text{village office}}),
 \end{equation}
-where the weight 50 expresses one facility in person-equivalents (about 9\% of $E$). Setting this weight to 0, 25 or 100 and the coefficient 0.5 in Eq.~(7) to 0 or 1 leaves the top six towns unchanged across all 12 combinations, swapping only adjacent ranks.
+where the weight 50 expresses one facility in person-equivalents (about 9\% of $E$). Varying this weight over $\{0,25,50,100\}$ and the coefficient 0.5 in Eq.~(7) over $\{0,0.5,1\}$ leaves the set of top six towns unchanged in all 12 combinations, swapping only adjacent ranks.
 
 \textbf{Vulnerability / rescue difficulty} ($V$). On the OSM road network (speed by road class; walking 5\,km/h to the nearest node) we compute the travel time from every populated cell to the nearest of 45 hospitals and health centres with multi-source Dijkstra, before and during the flood. During the flood, segments with $\ge100$\,m of flooded length are removed (A6), flooded hospitals are removed, and bridges, tunnels and motorways are kept as elevated. With $P_{\text{lost}}$ the people who could reach a hospital within 60\,min before but not during the flood, and $P_{+15}$ those whose time grows by more than 15\,min,
 \begin{equation}
@@ -28,25 +28,25 @@ R=\tilde H^{a}\,\tilde E^{b}\,\tilde V^{c},\qquad a=b=c=1/3 .
 \end{equation}
 Unlike additive TOPSIS-type indices, this multiplicative form prevents a populous but barely flooded town from scoring as high-risk.
 
-\textbf{Uncertainty.} Across 6000 Monte Carlo draws, we combine (i) a common accuracy factor $f\sim N(1.04,0.125^2)$ from the sample interval ($f=\hat A/48.7$, the ratio of estimated to mapped change-detection area in the frame) and a town-level $\mathrm{lognormal}(0,0.3)$ factor, (ii) weights $(a,b,c)\sim\mathrm{Dirichlet}(4,4,4)$, and (iii) the 50/100/200\,m road threshold. Grade probabilities use (i) only.
+\textbf{Uncertainty.} Across 6000 Monte Carlo draws, we combine (i) a common accuracy factor $f\sim N(1.04,0.125^2)$ from the sample interval ($f=50.7/48.7$, the ratio of the sample estimate to the mapped change-detection area in the frame, with s.d.\ from its interval) and a town-level $\mathrm{lognormal}(0,0.3)$ factor, (ii) weights $(a,b,c)\sim\mathrm{Dirichlet}(4,4,4)$, and (iii) the 50/100/200\,m road threshold. Grade probabilities use (i) only.
 
 \subsection{Results}
-At the 100\,m threshold the mapped flood is 130.0\km (about 135\km corrected), about 31,000 people live in flooded cells (about 32,000 corrected), and about 75,000 people lose hospital access; 29 schools, 1 hospital, 15 clinics and 11 village offices are within 50\,m of floodwater. The official 54,468 people to be relocated \cite{official} is larger because it also covers preventive evacuation below the reservoirs and later rises of water; residents of flooded cells on the evening of 6 July are a lower bound for it (A10). The absolute access loss depends strongly on the road threshold (194,000 at 50\,m, 34,000 at 200\,m), but the order of towns does not.
+At the 100\,m threshold the mapped flood is 130.0\km (about 135\km corrected), about 31,000 people live in flooded cells (about 32,000 corrected), and about 75,000 people lose hospital access; 29 schools, 1 hospital, 15 clinics and 11 village offices are within 50\,m of floodwater. The official 54,468 people to be relocated \cite{official} is larger because it also covers preventive evacuation below the reservoirs and later rises of water; residents of flooded cells on the evening of 6 July are therefore expected to be fewer, and the two are of the same order (A10). The absolute access loss depends strongly on the road threshold (194,000 at 50\,m, 34,000 at 200\,m), but the order of towns does not.
 
 \begin{table}[!ht]
 \centering\small
-\caption{Town assessment (first seven of 16 towns). $\checkmark$ = named in official reports.}\label{tab:p4}
+\caption{Town assessment (first seven of 16 towns; all 16 in Appendix B). $\checkmark$ = named in official reports.}\label{tab:p4}
 \begin{tabular}{clrrcccc}
 \toprule
 Rank & Town & $A_c$ (km\textsuperscript{2}) & $r$ & Grade & $P$(misclass.) & Rank 5--95\% & Official \\
 \midrule
-1 & Yunbiao & 42.1 & 16.4\% & III & 0.04 & 1--2 & $\checkmark$ \\
-2 & Hengzhou & 24.3 & 13.3\% & III & 0.01 & 1--4 & \\
-3 & Taoxu & 12.6 & 6.8\% & III & 0.29 & 3--6 & $\checkmark$ \\
-4 & Shitang & 20.9 & 9.5\% & III & 0.04 & 3--6 & $\checkmark$ \\
-5 & Maling & 8.6 & 9.3\% & III & 0.06 & 3--6 & $\checkmark$ \\
-6 & Xiaoyi & 14.9 & 6.2\% & III & 0.39 & 2--6 & $\checkmark$ \\
-7 & Nayang & 2.7 & 2.0\% & II & 0.06 & 7--9 & \\
+1 & Yunbiao & 42.1 & 16.4\% & III & 0.03 & 1--2 & $\checkmark$ \\
+2 & Hengzhou & 24.3 & 13.3\% & III & 0.01 & 2--4 & \\
+3 & Taoxu & 12.6 & 6.8\% & III & 0.33 & 3--6 & $\checkmark$ \\
+4 & Shitang & 20.9 & 9.5\% & III & 0.06 & 3--6 & $\checkmark$ \\
+5 & Maling & 8.6 & 9.3\% & III & 0.08 & 3--6 & $\checkmark$ \\
+6 & Xiaoyi & 14.9 & 6.2\% & III & 0.45 & 2--6 & $\checkmark$ \\
+7 & Nayang & 2.7 & 2.0\% & II & 0.08 & 7--9 & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -58,7 +58,7 @@ Rank & Town & $A_c$ (km\textsuperscript{2}) & $r$ & Grade & $P$(misclass.) & Ran
 \end{figure}
 
 \begin{itemize}
-\item \textbf{Grades} (Table~\ref{tab:p4}, Fig.~\ref{fig:p4}a). Six towns reach grade III (strong)---Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi---while Nayang, Baihe and Liantang are grade II (relatively strong). Close to the II/III break, Xiaoyi (misclassification probability 0.39) and Taoxu (0.29) should be reported as ``grade II--III'', just as Liantang (0.37) straddles the I/II break. Grades depend directly on the accuracy factor $f$: using the initial 110 sample points ($f=0.82$) moved Taoxu and Xiaoyi to grade II and Liantang to grade I, while rankings stay unchanged because $f$ scales all towns alike.
-\item \textbf{Ranking.} Yunbiao ranks first or second in at least 95\% of draws, combining 16\% mapped new flooding, 10,000 flooded-cell residents and a rise in mean hospital travel time from 9 to 88\,min. A clear gap follows the sixth town ($R$: 0.33$\rightarrow$0.22, non-overlapping intervals), separating the top six towns cleanly while ranks 3--6 cannot be distinguished reliably.
-\item \textbf{Validation.} Lacking complete town loss statistics, we test against the five officially reported towns: the top five capture four (Xiaoyi is sixth) and the top six all five. Exposed population alone also hits four of five but misses Maling, which our index raises from 6th to 5th via its high flood share (9.3\%) and access loss (10\% of residents), similarly lifting Taoxu from 5th to 3rd. The unreported top-tier town is Hengzhou town, the dense urban centre on the Yu River (1.8\,m above the warning level); official lists named towns with ``villages trapped by water'' rather than every affected town.
+\item \textbf{Grades} (Table~\ref{tab:p4}, Fig.~\ref{fig:p4}a). Six towns reach grade III (strong)---Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi---while Nayang, Baihe and Liantang are grade II (relatively strong). Close to the II/III break, Xiaoyi (misclassification probability 0.45) and Taoxu (0.33) should be reported as ``grade II--III'', just as Liantang (0.43) straddles the I/II break (for every town the listed grade is also the most probable one, so $1-\max_k P(k)$ is the probability that it is wrong). Grades depend directly on the accuracy factor $f$, whereas rankings do not, because $f$ scales all towns alike.
+\item \textbf{Ranking.} Under the assumed error, weight and road-rule distributions (a robustness result, not an externally calibrated confidence), Yunbiao ranks first or second in at least 95\% of draws, combining 16\% mapped new flooding, 10,000 flooded-cell residents and a rise in mean hospital travel time from 9 to 88\,min. A clear gap follows the sixth town ($R$: 0.33$\rightarrow$0.22, non-overlapping intervals), separating the top six towns cleanly while ranks 3--6 cannot be distinguished reliably.
+\item \textbf{Validation.} Lacking complete town loss statistics, we test against the five officially reported towns: the top five capture four (Xiaoyi is sixth) and the top six all five. Exposed population alone also hits four of five but misses Maling, which our index raises from 6th to 5th via its high flood share (9.3\%) and access loss (10\% of residents), similarly lifting Taoxu from 5th to 3rd. The unreported top-tier town is Hengzhou town, the dense urban centre on the Yu River (1.8\,m above the warning level); official reports name towns with ``villages trapped by water'' rather than every affected town.
 \end{itemize}

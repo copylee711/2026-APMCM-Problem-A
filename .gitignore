@@ -33,3 +33,6 @@ paper_zh/build.log
 
 # 提交包
 /submission/
+
+# 第二轮评审工作目录（评审意见已复制到 docs/评审第二轮-*.md）
+paper/review2/

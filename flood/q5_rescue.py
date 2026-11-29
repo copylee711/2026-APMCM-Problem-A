@@ -181,8 +181,9 @@ def travel(net, wet, thr, vnode, snode, voff, soff):
 
 
 # ---------------- 优化 ----------------
-def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
-    """scen: list of (p, d[i], T[i,j], avail[j])；bj[i]：村 i 可经舟艇接力送达的候选安置点。返回 y、各情景结果。"""
+def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None, wu=None, umask=None):
+    """scen: list of (p, d[i], T[i,j], avail[j])；bj[i]：村 i 可经舟艇接力送达的候选安置点。返回 y、各情景结果。
+    wu：各村未安置惩罚倍数（默认全为 1；补充实验用第4问乡镇综合风险加权）；umask：另报这些村的未安置人数。"""
     nv, ns = len(scen[0][1]), len(cap_all)
     prob = pulp.LpProblem("shelter", pulp.LpMinimize)
     if y_fixed is None:
@@ -213,7 +214,7 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
             prob += pulp.lpSum(vs) <= cap_all[j] * y[j]
         prob += pulp.lpSum(b.values()) <= boat
         obj.append(p * (pulp.lpSum(T[i, j] * v for (i, j), v in x.items()) + W_B * pulp.lpSum(b.values())
-                        + W_U * pulp.lpSum(u.values())))
+                        + W_U * pulp.lpSum((1.0 if wu is None else float(wu[i])) * v for i, v in u.items())))
         recs.append((x, b, u, I, T))
     prob += pulp.lpSum(obj)
     sol = prob.solve(pulp.HiGHS(msg=False, timeLimit=600, gapRel=0.005))
@@ -225,6 +226,8 @@ def solve(scen, cap_all, K, y_fixed=None, boat=BOAT, bj=None):
         res.append(dict(道路安置=xs,
                         舟艇=sum(v.value() or 0 for v in b.values()), 未安置=sum(v.value() or 0 for v in u.values()),
                         平均转移分钟=pm / max(xs, 1)))
+        if umask is not None:
+            res[-1]["未安置_掩膜村"] = sum(v.value() or 0 for i, v in u.items() if umask[i])
     return yv, res, str(getattr(sol, "status", sol)).split("(")[0].strip()
 
 

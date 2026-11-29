@@ -1,0 +1,11 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+云表二中候选： ['云表镇第二初级中学'] 在 B/C 中被选： [True, True]
+                   平均需求   平均未安置   最坏未安置  平均转移分钟
+策略                                             
+B               31411.9  5934.7  8684.2    10.1
+B 固定选址、云表二中失效   31411.9  6763.6  9684.2    10.5
+C               31411.9  4056.0  8253.3    11.5
+C 固定选址、云表二中失效   31411.9  4636.9  9253.3    11.8
+C 预先排除云表二中重新选址  31411.9  4827.2  8963.7    11.3
+排除后新增选址： ['横州市那阳镇泮塘村委小学', '白衣村委小学'] ；被替换： ['云表镇第二初级中学', '横州市体育馆']

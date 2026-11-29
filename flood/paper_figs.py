@@ -366,7 +366,7 @@ def q5_result():
     gs = gpd.GeoDataFrame(sh, geometry=gpd.points_from_xy(sh["经度"], sh["纬度"]), crs="EPSG:4326").to_crs(ref.crs)
     sets = {k: set(gs[gs["策略"] == k]["安置点"]) for k in "ABC"}
     allk = sets["A"] & sets["B"] & sets["C"]
-    sty = {"A": ("s", C["gray"], "A: no remote sensing"), "B": ("^", C["orange"], "B: deterministic RS map"),
+    sty = {"A": ("s", C["gray"], "A: river prior, no map"), "B": ("^", C["orange"], "B: deterministic RS map"),
            "C": ("o", C["red"], "C: RS with uncertainty (stochastic)")}
     for k, (m, cc, lab) in sty.items():
         q = gs[(gs["策略"] == k) & ~gs["安置点"].isin(allk)]

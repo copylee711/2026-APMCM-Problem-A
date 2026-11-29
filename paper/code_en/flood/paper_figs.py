@@ -63,6 +63,10 @@ def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / f"{name}.png")
     plt.close(fig)
+    if name in ("q3_map", "q1_examples"):     # large figures with image backgrounds -> 256-colour palette (about 2/3 smaller, visually identical)
+        from PIL import Image
+        im = Image.open(FIG / f"{name}.png").convert("RGB")
+        im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(FIG / f"{name}.png", optimize=True)
     print("saved", FIG / f"{name}.png")
 
 
@@ -362,7 +366,7 @@ def q5_result():
     gs = gpd.GeoDataFrame(sh, geometry=gpd.points_from_xy(sh["lon"], sh["lat"]), crs="EPSG:4326").to_crs(ref.crs)
     sets = {k: set(gs[gs["strategy"] == k]["shelter"]) for k in "ABC"}
     allk = sets["A"] & sets["B"] & sets["C"]
-    sty = {"A": ("s", C["gray"], "A: no remote sensing"), "B": ("^", C["orange"], "B: deterministic RS map"),
+    sty = {"A": ("s", C["gray"], "A: river prior, no map"), "B": ("^", C["orange"], "B: deterministic RS map"),
            "C": ("o", C["red"], "C: RS with uncertainty (stochastic)")}
     for k, (m, cc, lab) in sty.items():
         q = gs[(gs["strategy"] == k) & ~gs["shelter"].isin(allk)]

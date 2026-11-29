@@ -1,0 +1,1808 @@
+OpenAI Codex v0.172.0
+--------
+workdir: D:\2026APMCM\2026-APMCM-Problem-A
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a222dd-40ff-7910-9549-669dc24f4f40
+--------
+user
+任务：为论文附录生成以下 Python 文件的"英文展示副本"，写到 paper/code_en/ 下的同名相对路径（覆盖已存在的旧副本）。
+
+源文件（在仓库根目录 D:/2026APMCM/2026-APMCM-Problem-A 下）：
+- flood/p3_sampling.py
+- flood/q4_assess.py
+- flood/q5_rescue.py
+- scripts/p3_round3.py
+- scripts/p3_cd_sens.py
+- scripts/p4_weight_check.py
+- scripts/p5_extra.py
+- scripts/fix_schem_p5.py
+
+要求：
+1. 只翻译：注释、文档字符串、字符串常量（包括 print 文本、DataFrame 中文列名、中文字典键与值、中文文件名中的中文部分）为简洁准确的英文。程序结构、变量名、函数名、运算、参数、顺序一律不改；不得增删任何语句。
+2. 中文列名的英文译法须与 paper/code_en/ 下已有文件保持一致（例如已有副本里 "判读"→"label"、"编号"→"id"、"层名"→"stratum_name"、"乡镇"→"town" 等，先查已有的 paper/code_en/flood/p3_sampling.py、q4_assess.py、q5_rescue.py 旧副本沿用其译法）。
+3. 若源代码有中文标识符（变量名、属性名，例如 df.判读、df.编号），按同一映射改成英文标识符（例如 df.label、df.id），并保证同一文件内一致。
+4. 输出文件中不得残留任何中文字符（CJK）。
+5. 不要修改任何源文件，只写 paper/code_en/ 下的这 8 个副本。完成后简要列出写了哪些文件。
+
+codex
+我会先核对旧副本的列名译法，再按当前源文件更新这 8 个副本，最后检查是否残留中文，以及翻译前后的程序结构是否一致。
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command 'Get-Content -Encoding utf8 docs/README.md,docs/分析与计划.md -TotalCount 4; Get-ChildItem paper/code_en -Recurse -Filter *.py | Select-Object FullName,Length; Get-Item flood/p3_sampling.py,flood/q4_assess.py,flood/q5_rescue.py,scripts/p3_round3.py,scripts/p3_cd_sens.py,scripts/p4_weight_check.py,scripts/p5_extra.py,scripts/fix_schem_p5.py | Select Name,Length; Test-Path .codegraph; Get-Command python,py -ErrorAction SilentlyContinue' in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 684ms:
+# docs 索引
+
+> 最后整理：2026-11-28。先看这里，再按需打开对应文档。
+
+# 2026 APMCM A题：分析与计划（持续更新）
+
+> 最后更新：2026-11-28。本文只保留**当前有效**的判断和计划；已完成的结果见 `docs/第1问结果.md`、`docs/第2问结果.md`，数据见 `docs/数据清单.md`，外部审阅及落实见 `docs/gemini-reviews.md`、`docs/gpt-reviews.md`。过时内容直接删改，历史看 git。
+
+
+FullName                                                                          Length
+--------                                                                          ------
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\area_ppi.py                   9159
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\baseline.py                   5998
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\calibrate.py                  3582
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\change_lt1b.py                7594
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\change_sar.py                 4892
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\crossfit_threshold.py         2370
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\data.py                       6810
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\dem.py                        3261
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\error_analysis.py             6358
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\grading.py                    9843
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\hengzhou.py                   8495
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\jz1_flood.py                  4068
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\lgbm.py                       6932
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\local_threshold.py            5593
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\metrics.py                    3472
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\p3_sampling.py               17540
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\paper_figs.py                22725
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\q4_assess.py                  6136
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\q4_impact.py                 12828
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\q5_rescue.py                 17100
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\reservoir.py                  3572
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\s2gf3.py                      5865
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\summarize_p2.py               2464
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\township_stats.py             3230
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\flood\train_unet.py                16071
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\p3_adjudicate.py            4732
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\amap_poi.py            6169
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\amap_regeo_town.py     1456
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\chirps_clip.py         1489
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\download_hengzhou.py   9341
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\extract_jz1.py         1862
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\gxhx_township.py       2405
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\noda_coverage.py       2374
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\noda_ftp.py            3619
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\pc_probe.py            1020
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\data\township_voronoi.py    3614
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\eda\tile_geo.py              705
+D:\2026APMCM\2026-APMCM-Problem-A\paper\code_en\scripts\eda\tile_stats.py           1954
+                                                                                   17476
+                                                                                    6496
+                                                                                   17452
+                                                                                    5340
+                                                                                    2890
+                                                                                    1240
+                                                                                    9531
+                                                                                    2057
+True
+                                                                                       1
+                                                                                       1
+
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-ChildItem .venv/Scripts/python.exe; Get-ChildItem scripts -Filter '*en*'; Get-Command git; Get-Content -Encoding utf8 scripts/p3_round3.py,scripts/p3_cd_sens.py,scripts/p4_weight_check.py,scripts/p5_extra.py,scripts/fix_schem_p5.py" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 579ms:
+
+    目录:D:\2026APMCM\2026-APMCM-Problem-A\.venv\Scripts
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---            2026/6/9    19:33         262144 python.exe
+
+    目录:D:\2026APMCM\2026-APMCM-Problem-A\scripts
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          2026/11/28    12:01           5434 appendix_code.py
+-a---          2026/11/28    19:52           2772 appendix_full.py
+-a---          2026/11/28    23:46           2890 p3_cd_sens.py
+-a---          2026/11/28    21:57            999 polish_flatten.py
+-a---          2026/11/28     9:04            419 run_p1_noimagenet.sh
+-a---          2026/11/28    11:59            377 run_p5_sens.sh
+Get-Command: 
+Line |
+   2 |  … on.exe; Get-ChildItem scripts -Filter '*en*'; Get-Command git; Get-Co …
+     |                                                  ~~~~~~~~~~~~~~~
+     | 术语 'git' 不会被识别为 cmdlet、函数、脚本文件或可执行程序的名称。
+请检查名称的拼写或验证路径是否正确(如果包含路径)，然后重试。
+"""第3问第三轮判读：由未参与前两轮的第三位队员，对两位判读者有分歧、此前需要第三方意见才能定稿的点重新独立判读。
+
+prepare：从 adjudication.csv 选出依据为"第三方复判"或"三方多数"的点，打乱顺序、重新编号 1..n，
+         按原样式重新渲染判读切片（层别、原编号和此前的标签都不出现），连同空白表与判读规则打包成
+         outputs/p3/samples/round3/第3问判读第三轮.zip；新旧编号对照只保存在 round3/key.csv（不进压缩包）。
+apply：读取第三位队员填好的 round3/blank_round3.csv，按新旧编号对照写回，规则为
+         两位判读者一致 → 该标签；一人无法判读 → 另一人；两人分歧 → 第三位队员的判读（三人中的多数）。
+         生成 adjudication.csv 与 review_merged.csv（编号, 最终），之后运行 flood.p3_sampling merge --apply 与 estimate。
+运行：uv run python scripts/p3_round3.py prepare | apply
+"""
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import flood.p3_sampling as ps
+
+ROOT = Path(__file__).resolve().parents[1]
+SMP = ROOT / "outputs" / "p3" / "samples"
+R3 = SMP / "round3"
+GUIDE = ROOT / "docs" / "第3问判读点复核指南.md"
+
+
+def prepare(seed=3):
+    adj = pd.read_csv(SMP / "adjudication.csv")
+    pick = adj[adj["依据"].astype(str).str.contains("第三方复判|三方多数")]
+    pts = pd.read_csv(SMP / "points.csv")
+    df = pts[pts.编号.isin(pick.编号)].sample(frac=1, random_state=seed).reset_index(drop=True)
+    R3.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"新编号": np.arange(1, len(df) + 1), "原编号": df.编号}).to_csv(R3 / "key.csv", index=False,
+                                                                           encoding="utf-8-sig")
+    df = df.assign(编号=np.arange(1, len(df) + 1))
+    _, _, crs = ps.strata_map()
+    ps.SMP = R3
+    ps.render(df, crs)
+    for f in R3.glob("sheet_*.png"):
+        f.rename(R3 / f.name.replace("sheet_", "r3_sheet_"))
+    pd.DataFrame({"编号": df.编号, "切片": [f"r3_sheet_{(i - 1) // 8 + 1:02d}.png 第{(i - 1) % 8 + 1}行" for i in df.编号],
+                  "参照": df.参照, "判读": "", "信心": "", "备注": ""}).to_csv(R3 / "blank_round3.csv", index=False,
+                                                                       encoding="utf-8-sig")
+    guide = GUIDE.read_text(encoding="utf-8")
+    rules = guide[guide.index("## 3."):guide.index("## 6.")]
+    (R3 / "判读说明.md").write_text(
+        "# 第3问第三轮判读说明\n\n"
+        f"共 {len(df)} 个点，切片为 r3_sheet_01.png 起，每张 8 行，编号 n 在第 (n−1)//8+1 张第 (n−1)%8+1 行。\n"
+        "这些点的顺序已打乱，看不出层别，也没有任何此前的判读结果。请独立判读，不与另外两位判读者讨论，\n"
+        "按下面的规则在 blank_round3.csv 的“判读”列填 1/0/-1，“信心”填 高/低，低信心或 -1 写备注。\n\n" + rules,
+        encoding="utf-8")
+    zp = R3 / "第3问判读第三轮.zip"
+    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(R3.glob("r3_sheet_*.png")) + [R3 / "blank_round3.csv", R3 / "判读说明.md"]:
+            z.write(f, f.name)
+    print(f"{len(df)} 点；压缩包 {zp}（{zp.stat().st_size / 1e6:.1f} MB）")
+
+
+def apply():
+    key = pd.read_csv(R3 / "key.csv")
+    r3 = pd.read_csv(R3 / "blank_round3.csv").merge(key, left_on="编号", right_on="新编号")
+    lab3 = dict(zip(r3.原编号, pd.to_numeric(r3.判读, errors="coerce")))
+    a = pd.read_csv(SMP / "review_teammate1.csv")[["编号", "判读"]].set_index("编号").判读
+    b = pd.read_csv(SMP / "review_teammate2.csv")[["编号", "判读"]].set_index("编号").判读
+    rows = []
+    for i in a.index:
+        x, y = a.get(i), b.get(i)
+        x = int(x) if pd.notna(x) else -1
+        y = int(y) if pd.notna(y) else -1
+        c = lab3.get(i)
+        c = int(c) if c is not None and pd.notna(c) else None
+        if x in (0, 1) and x == y:
+            fin, why = x, "一致"
+        elif x in (0, 1) and y not in (0, 1):
+            fin, why = x, "一人无法判读，采用另一人"
+        elif y in (0, 1) and x not in (0, 1):
+            fin, why = y, "一人无法判读，采用另一人"
+        elif x in (0, 1):
+            fin, why = (c, "两人分歧，第三位队员判读（三人多数）") if c in (0, 1) else (-1, "两人分歧，第三位队员无法判读")
+        else:
+            fin, why = (c, "两人均无法判读，采用第三位队员") if c in (0, 1) else (-1, "三人均无法判读")
+        rows.append(dict(编号=i, teammate1=x, teammate2=y, teammate3=c if c is not None else "", 最终=fin, 依据=why))
+    out = pd.DataFrame(rows)
+    out.to_csv(SMP / "adjudication.csv", index=False, encoding="utf-8-sig")
+    out[["编号", "最终"]].to_csv(SMP / "review_merged.csv", index=False, encoding="utf-8-sig")
+    print(out.依据.value_counts().to_string())
+    miss = set(key.原编号) - set(i for i, v in lab3.items() if pd.notna(v))
+    if miss:
+        print("第三轮未填的原编号：", sorted(miss))
+
+
+if __name__ == "__main__":
+    {"prepare": prepare, "apply": apply}[sys.argv[1]]()
+"""第3问：同轨变化检测参数敏感性（评审意见）。确认翻转的变暗/变亮阈值 2/3/4 dB × 最小斑块 0.25/0.5/1 ha，
+输出 G、L、净增 G−L、不确定翻转面积，以及用 310 个判读点（分层设计权重）估计的各参数下 G 的用户/生产者精度
+与抽样框内制图面积。其余步骤与 flood/change_lt1b.py 完全相同（复用其函数）。
+运行：uv run python scripts/p3_cd_sens.py   输出 outputs/p3/cd_sensitivity.csv
+"""
+import numpy as np
+import pandas as pd
+import rasterio
+from scipy import ndimage as ndi
+
+from flood.change_lt1b import KM2, OUT, PROC, ROOT, eer_threshold, logamp, mmu
+
+SMP = ROOT / "outputs" / "p3" / "samples"
+
+
+def main():
+    l0, v0 = logamp("lt1b_0511")
+    l1, v1 = logamp("lt1b_0706")
+    opt = rasterio.open(PROC / "opt_pre_core10m.tif").read().astype(np.float32)
+    b, g, r, n = opt
+    V = v0 & v1 & (opt.max(0) > 0)
+    ndwi = (g - n) / (g + n + 1e-6)
+    ndvi = (n - r) / (n + r + 1e-6)
+    d = l1 - l0
+    d = d - float(np.median(d[V & (ndvi > 0.3) & (ndwi < 0)]))
+    jrc = rasterio.open(ROOT / "data" / "raw" / "hengzhou" / "jrc_gsw" / "jrc_occurrence_core10m.tif").read(1)
+    perm = ndi.binary_erosion(V & (jrc >= 90) & (jrc != 255), iterations=2)
+    land = V & (ndvi > 0.4)
+    W0 = (l0 < eer_threshold(l0, perm, land)[0]) & V
+    W1 = (l1 < eer_threshold(l1, perm, land)[0]) & V
+    pts = pd.read_csv(SMP / "points.csv")
+    if "子层" not in pts:
+        pts["子层"] = pts["层"]
+    pts = pts[pts["判读"].isin([0, 1])].copy()
+    # 与 flood.p3_sampling.estimate 相同的（子）层设计权重：层面积 / 层内有效样本数
+    Nh = np.where(pts["子层"].isin([41, 42]), pts["子层像元数"], pts["层像元数"]) * KM2
+    pts["w"] = Nh / pts.groupby("子层")["子层"].transform("size")
+    rr, cc, y, w = pts["行"].values, pts["列"].values, pts["判读"].values.astype(float), pts["w"].values
+    rows = []
+    for db in (2.0, 3.0, 4.0):
+        drop = np.log(10 ** (db / 20))
+        for ha in (0.25, 0.5, 1.0):
+            npx = int(round(ha * 100))
+            G = mmu(~W0 & W1 & (d < -drop), npx)
+            L = mmu(W0 & ~W1 & (d > drop), npx)
+            U = V & (W0 != W1) & ~G & ~L
+            g_s = G[rr, cc].astype(float)
+            ua = (w * y * g_s).sum() / max((w * g_s).sum(), 1e-9)
+            pa = (w * y * g_s).sum() / max((w * y).sum(), 1e-9)
+            rows.append(dict(阈值dB=db, 最小斑块ha=ha, 新增G=G.sum() * KM2, 退水L=L.sum() * KM2,
+                             净增=(G.sum() - L.sum()) * KM2, 不确定翻转=U.sum() * KM2, 用户精度=ua, 生产者精度=pa,
+                             框内制图G=(w * g_s).sum()))
+    out = pd.DataFrame(rows).round(3)
+    out.to_csv(OUT / "cd_sensitivity.csv", index=False, encoding="utf-8-sig")
+    print(out.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
+"""第4问：设施折算权重与就医时间增加系数的组合敏感性（核对正文"12 种组合前六不变"）。
+设施权重 ∈ {0, 25, 50, 100}，式 (7) 系数 ∈ {0, 0.5, 1}，共 12 组；输出每组前六名及与基准的差异。
+运行：uv run python scripts/p4_weight_check.py
+"""
+import pandas as pd
+
+from flood.q4_assess import FACT_MU, P4, risk
+
+base = pd.read_csv(P4 / "impact_township.csv")
+base = base[base["研究区内km2"] > 0].reset_index(drop=True)
+obs = base["研究区内km2"] * base["观测覆盖率"]
+r = (base["新增淹没km2"] * FACT_MU / obs.replace(0, float("nan"))).fillna(0)
+fac = base[["受淹学校", "受淹医院卫生院", "受淹诊所卫生室", "受淹村居委会"]].sum(axis=1)
+ref = None
+for w in (0, 25, 50, 100):
+    for c in (0, 0.5, 1):
+        E = base["受淹人口"] + w * fac
+        V = (base["失去医院服务人口"] + c * base["就医时间增加15分钟以上人口"]) / base["镇人口"]
+        R = risk(r, E, V, (1 / 3, 1 / 3, 1 / 3))
+        order = list(base["乡镇"].iloc[R.argsort()[::-1]])
+        if w == 50 and c == 0.5:
+            ref = order
+        print(f"w={w:>3} c={c:<3} top6={order[:6]} set={sorted(order[:6])}")
+print("基准前六：", ref[:6])
+"""第5问补充实验（评审意见）：与 flood/q5_rescue.py 同一数据、情景与求解器，K 默认 30。
+
+1. 真正"无遥感"的策略 A'：需求取全部村庄中距河 500 m 内的人口 × 0.3（不用遥感筛出的需求村，也不按遥感总量缩放），
+   路网完好；与原 A（限于遥感需求村、总量对齐）一起在 20 个留出情景上评估。
+2. 安置点失效测试：云表二中（三策略共选、事后报道积水近 5 m）在所有留出情景中不可用：
+   (a) 其余一阶段选址固定、只重配二阶段；(b) 禁用该点后重新求解一阶段（C 策略），看可替代程度。
+3. 未安置惩罚 W_U 敏感性：W_U = 1e3 / 1e5（基准 1e4）下重解 B、C，报告留出情景平均未安置与平均转移时间。
+4. 第4问评估接入优化：各村未安置惩罚乘 (1 + R̃)，R̃ 为所在乡镇综合风险 R / max R（outputs/p4/assessment.csv），
+   一、二阶段都用该权重（策略 C+R），与等权 C 比较总未安置与综合风险前六镇的未安置。
+运行：uv run python scripts/p5_extra.py [--K 30] [--part 1,2,3]   输出 outputs/p5/extra_K30/
+"""
+from __future__ import annotations
+
+import argparse
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import rasterio
+from scipy.spatial import cKDTree
+
+import flood.q5_rescue as q
+from flood.q5_rescue import (B_DIST, B_NEAR, BOAT, PROC, RAW, demand_points, point_flooded, road_samples,
+                             scenario_maps, shelters, solve, travel, village_demand, wet_length)
+
+
+def setup(K, seed=0):
+    rng = np.random.default_rng(seed)
+    ref = rasterio.open(PROC / "opt_pre_core10m.tif")
+    county = gpd.read_file(RAW / "osm/hengzhou_boundary.geojson")
+    maps, hold = scenario_maps(ref, rng)
+    net = road_samples(ref)
+    tree = cKDTree(net[0])
+    V, P = demand_points(ref, county)
+    S = shelters(ref)
+    dv, vnode = tree.query(np.c_[V.geometry.x, V.geometry.y])
+    ds, snode = tree.query(np.c_[S.geometry.x, S.geometry.y])
+    voff, soff = dv / (5 / 3.6) / 60, ds / (5 / 3.6) / 60
+    cap = S.cap.values.astype(float)
+    nedge = len(net[1])
+
+    def make(M, thr):
+        d = village_demand(M, ref, P, len(V))
+        return d, travel(net, wet_length(net[4], M, nedge), thr, vnode, snode, voff, soff), ~point_flooded(S, M, ref)
+
+    opt = []
+    for mname, M in maps.items():
+        for thr in (50.0, 100.0, 200.0):
+            d, T, av = make(M, thr)
+            opt.append((1 / 9, d, T, av, mname, thr))
+    act = np.flatnonzero(np.max([o[1] for o in opt], axis=0) > 0.5)
+    vxy_all = np.c_[V.geometry.x, V.geometry.y]
+    sxy = np.c_[S.geometry.x, S.geometry.y]
+    dd, jj = cKDTree(sxy).query(vxy_all, k=B_NEAR)
+    bj_all = [jj[i][dd[i] <= B_DIST] for i in range(len(V))]
+    hold_ev = [make(M, thr) for M, thr in hold]
+    return dict(K=K, V=V, P=P, S=S, net=net, vnode=vnode, snode=snode, voff=voff, soff=soff, cap=cap, nedge=nedge,
+                opt=opt, act=act, bj_all=bj_all, hold=hold_ev)
+
+
+def evaluate(E, y, name, closed=None, wu=None, umask=None):
+    act, rows = E["act"], []
+    bj = [E["bj_all"][i] for i in act]
+    for h, (d, T, av) in enumerate(E["hold"]):
+        av = av.copy()
+        if closed is not None:
+            av[closed] = False
+        _, res, _ = solve([(1.0, d[act], T[act], av)], E["cap"], E["K"], y_fixed=y, bj=bj, wu=wu, umask=umask)
+        rows.append(dict(策略=name, 留出情景=h, 需求=d[act].sum(), **res[0]))
+    return pd.DataFrame(rows)
+
+
+def solve_bc(E, which=("B", "C"), forbid=None):
+    act = E["act"]
+    bj = [E["bj_all"][i] for i in act]
+    sub = lambda o: (o[0], o[1][act], o[2][act], o[3] if forbid is None else o[3] & ~forbid)
+    out = {}
+    if "B" in which:
+        out["B"] = solve([sub(E["opt"][1])], E["cap"], E["K"], bj=bj)[0]
+    if "C" in which:
+        out["C"] = solve([sub(o) for o in E["opt"]], E["cap"], E["K"], bj=bj)[0]
+    return out
+
+
+def strategy_a(E, free=True):
+    V, P, act = E["V"], E["P"], E["act"]
+    riv = gpd.read_file(next((RAW / "ncdc/x_河网数据").rglob("*.shp"))).to_crs(V.crs)
+    near_river = V.geometry.apply(lambda g: riv.distance(g).min() < 500).values
+    popv = np.bincount(P["vi"], weights=P["pop"][P["rr"], P["cc"]], minlength=len(V))
+    if free:
+        idx = np.arange(len(V))
+        dA = np.where(near_river, popv * 0.3, 0)
+    else:
+        idx = act
+        dA = np.where(near_river, popv * 0.3, 0)[act]
+        dA *= E["opt"][1][1][act].sum() / max(dA.sum(), 1)
+    TA = travel(E["net"], np.zeros(E["nedge"]), np.inf, E["vnode"][idx], E["snode"], E["voff"][idx], E["soff"])
+    bj = [E["bj_all"][i] for i in idx]
+    y, _, st = solve([(1.0, dA, TA, np.ones(len(E["S"]), bool))], E["cap"], E["K"], bj=bj)
+    print(f"A({'free' if free else 'matched'}) 需求总量 {dA.sum():.0f}，需求村 {(dA > 0.5).sum()}，求解 {st}")
+    return y
+
+
+def summ(df):
+    return df.groupby("策略").agg(平均需求=("需求", "mean"), 平均未安置=("未安置", "mean"), 最坏未安置=("未安置", "max"),
+                                平均转移分钟=("平均转移分钟", "mean")).round(1)
+
+
+def main(K, parts):
+    out = q.ROOT / "outputs" / "p5" / f"extra_K{K}"
+    out.mkdir(parents=True, exist_ok=True)
+    E = setup(K)
+    S = E["S"]
+    base = solve_bc(E)
+    if 1 in parts:
+        yAm, yAf = strategy_a(E, free=False), strategy_a(E, free=True)
+        ev = pd.concat([evaluate(E, yAm, "A 原（遥感需求村、总量对齐）"), evaluate(E, yAf, "A' 无遥感（全县沿河先验）"),
+                        evaluate(E, base["B"], "B"), evaluate(E, base["C"], "C")])
+        ev.to_csv(out / "a_free_eval.csv", index=False, encoding="utf-8-sig")
+        sm = summ(ev)
+        sm.to_csv(out / "a_free_summary.csv", encoding="utf-8-sig")
+        print(sm.to_string())
+        piv = ev.pivot_table(index="留出情景", columns="策略", values="未安置")
+        for a in piv.columns:
+            if a != "C":
+                print(f"C 优于 {a} 的情景数：{(piv['C'] < piv[a] - 0.5).sum()}/20")
+        print("A' 选中：", sorted(S.name[np.flatnonzero(yAf)]))
+    if 2 in parts:
+        js = np.flatnonzero(S.name.str.contains("云表镇第二初级中学"))
+        print("云表二中候选：", list(S.name[js]), "在 B/C 中被选：", [bool(base[k][j]) for k in "BC" for j in js])
+        closed = np.zeros(len(S), bool)
+        closed[js] = True
+        ev = pd.concat([evaluate(E, base["C"], "C"), evaluate(E, base["C"], "C 固定选址、云表二中失效", closed),
+                        evaluate(E, base["B"], "B"), evaluate(E, base["B"], "B 固定选址、云表二中失效", closed)])
+        yC2 = solve_bc(E, ("C",), forbid=closed)["C"]
+        ev = pd.concat([ev, evaluate(E, yC2, "C 预先排除云表二中重新选址", closed)])
+        ev.to_csv(out / "closure_eval.csv", index=False, encoding="utf-8-sig")
+        sm = summ(ev)
+        sm.to_csv(out / "closure_summary.csv", encoding="utf-8-sig")
+        print(sm.to_string())
+        print("排除后新增选址：", sorted(set(S.name[np.flatnonzero(yC2 & ~base["C"])])),
+              "；被替换：", sorted(set(S.name[np.flatnonzero(base["C"] & ~yC2)])))
+    if 3 in parts:
+        rows = []
+        for wu in (1e3, 1e5):
+            q.W_U = wu
+            r = solve_bc(E)
+            ev = pd.concat([evaluate(E, r["B"], "B"), evaluate(E, r["C"], "C")])
+            s = summ(ev).reset_index()
+            s["W_U"] = wu
+            rows.append(s)
+            print(f"W_U={wu:g}\n", s.to_string())
+        q.W_U = 1e4
+        pd.concat(rows).to_csv(out / "wu_summary.csv", index=False, encoding="utf-8-sig")
+    if 4 in parts:
+        tw = gpd.read_file(q.RAW / "admin/hengzhou_townships.geojson").to_crs(E["V"].crs)
+        town = gpd.sjoin(E["V"][["geometry"]], tw[["town", "geometry"]], how="left", predicate="within")
+        town = town[~town.index.duplicated()].town.reindex(E["V"].index)
+        asm = pd.read_csv(q.ROOT / "outputs" / "p4" / "assessment.csv")
+        rr = dict(zip(asm["乡镇"], asm["综合风险R"] / asm["综合风险R"].max()))
+        top6 = set(asm.sort_values("综合排名")["乡镇"].head(6))
+        rt = town.map(rr).fillna(min(rr.values())).values
+        act = E["act"]
+        wu, um = (1 + rt)[act], town.isin(top6).values[act]
+        bj = [E["bj_all"][i] for i in act]
+        yCR = solve([(o[0], o[1][act], o[2][act], o[3]) for o in E["opt"]], E["cap"], E["K"], bj=bj, wu=wu)[0]
+        ev = pd.concat([evaluate(E, base["C"], "C 等权", umask=um), evaluate(E, yCR, "C+R 风险加权", wu=wu, umask=um)])
+        ev.to_csv(out / "risk_eval.csv", index=False, encoding="utf-8-sig")
+        sm = ev.groupby("策略").agg(平均未安置=("未安置", "mean"), 前六镇平均未安置=("未安置_掩膜村", "mean"),
+                                  最坏未安置=("未安置", "max"), 平均转移分钟=("平均转移分钟", "mean")).round(1)
+        sm.to_csv(out / "risk_summary.csv", encoding="utf-8-sig")
+        print("前六镇：", sorted(top6), "；需求村中属于前六镇：", int(um.sum()), "/", len(um))
+        print(sm.to_string())
+        print("C+R 与 C 选址差异：+", sorted(set(S.name[np.flatnonzero(yCR & ~base["C"])])),
+              " −", sorted(set(S.name[np.flatnonzero(base["C"] & ~yCR)])))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--K", type=int, default=30)
+    ap.add_argument("--part", default="1,2,3,4")
+    a = ap.parse_args()
+    main(a.K, {int(x) for x in a.part.split(",")})
+"""修正第5问示意图 paper/figs/schem_p5.png 的 3×3 情景矩阵（评审意见）：
+原图同一行三列的淹没范围逐列扩大、"contracted" 一行没有水，画错了变量。改为：
+  每行淹没范围相同（contracted < base < expanded，取原图中三种大小的缩略图），
+  列只改变道路断开阈值，用红色 × 表示断开的路段，断路数 50 m > 100 m > 200 m。
+原图备份为 paper/figs/schem_p5_orig.png（只在第一次运行时生成）。
+运行：uv run python scripts/fix_schem_p5.py
+"""
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+F = Path(__file__).resolve().parents[1] / "paper" / "figs"
+src = F / "schem_p5_orig.png"
+if not src.exists():
+    Image.open(F / "schem_p5.png").save(src)
+im = Image.open(src).convert("RGB")
+
+XS = [810, 992, 1175]          # 三列缩略图框左上角 x
+YS = [194, 365, 537]           # 三行（base / expanded / contracted）框左上角 y
+W, H, PAD = 165, 121, 4        # 框宽高；只替换框内区域，保留边框与连线
+
+
+def cell(r, c):
+    return im.crop((XS[c] + PAD, YS[r] + PAD, XS[c] + W - PAD, YS[r] + H - PAD))
+
+
+small, medium, large = cell(0, 0), cell(0, 2), cell(1, 2)
+rows = {0: medium, 1: large, 2: small}
+# 断路位置（相对框左上角）：河流与两条道路的交叉口、交汇点及下方道路
+CUTS = [(82, 76), (72, 56), (105, 75), (58, 66)]
+NCUT = {0: (3, 2, 1), 1: (4, 3, 2), 2: (1, 1, 0)}
+out = im.copy()
+dr = ImageDraw.Draw(out)
+for r, thumb in rows.items():
+    for c in range(3):
+        out.paste(thumb, (XS[c] + PAD, YS[r] + PAD))
+        for (x, y) in CUTS[:NCUT[r][c]]:
+            x0, y0, s = XS[c] + x, YS[r] + y, 6
+            dr.line((x0 - s, y0 - s, x0 + s, y0 + s), fill=(214, 39, 40), width=3)
+            dr.line((x0 - s, y0 + s, x0 + s, y0 - s), fill=(214, 39, 40), width=3)
+out.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(F / "schem_p5.png", optimize=True)
+out.crop((790, 170, 1350, 680)).resize((1120, 1020)).save(F.parent / "polish" / "schem_p5_check.png")
+print("saved")
+
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+.\\.venv\\Scripts\\python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+import sys
+print(sys.version)
+for f in files[:3]:
+ a,m=align(f)
+ print(f)
+ for i,x in enumerate(a):
+  if (cj(x.string) and (i not in m or cj(m[i]))) or (i in m and not cj(x.string) and x.type==t.NAME and m[i]"'!=x.string):print(i,x.string, m.get(i,'"''''))'" in D:\2026APMCM\2026-APMCM-Problem-A
+ exited 1 in 551ms:
+Unable to create process using '"C:\Users\Alan\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe" -X utf8 -c "import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path('paper/code_en')
+files='flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py'.split()
+def read(f):return Path(f).read_text(encoding='utf-8')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r'[\u3400-\u9fff]',s))
+def sig(x):return (x.type, '*' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,'FSTRING_MIDDLE',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+import sys
+print(sys.version)
+for f in files[:3]:
+ a,m=align(f)
+ print(f)
+ for i,x in en
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Command python,py | select Name,Source; Get-ChildItem D:/dev -Name; Get-ChildItem 'C:/Program Files' -Name | Select-String 'python'; Get-ChildItem 'C:/Users/Alan/AppData/Local/Programs' -Name; Get-ChildItem C:/ -Name | Select-String 'python'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 299ms:
+
+Name       Source
+----       ------
+python.exe C:\Users\Alan\AppData\Local\Microsoft\WindowsApps\python.exe
+py.exe     C:\Windows\py.exe
+Android Studio
+DeepSeek Harness
+jdk
+msys64
+npm-cache
+nvm
+oss-browser2
+ossutil-2.3.0-windows-amd64
+pnpm
+python
+R-4.6.1
+Redis Insight
+Redis-8.10.1-Windows-x64-msys2
+ripgrep-15.2.0
+RStudio
+texlive
+Git.lnk
+JetBrains.lnk
+MiKTeX.lnk
+MySQL.lnk
+nodejs.lnk
+perl.lnk
+PowerShell.lnk
+Python313.lnk
+@opencode-aidesktop
+antigravity
+Common
+koodo-reader
+magpie
+Notion
+OpenAI
+PixPin
+
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "py -0p; Get-ChildItem D:/dev/python -Name; Get-Content -Encoding utf8 paper/code_en/scripts/p3_adjudicate.py | Select-String 'why|reason|majority|review|final'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 417ms:
+ -V:3.14 *        D:\dev\python\python.exe
+DLLs
+Doc
+include
+Lib
+libs
+Scripts
+share
+tcl
+LICENSE.txt
+NEWS.txt
+python.exe
+python3.dll
+python3.exe
+python314.dll
+pythonw.exe
+vcruntime140_1.dll
+vcruntime140.dll
+
+"""Problem 3 sample points: adjudication after two team members labelled independently (writes the 'final' column of
+review_merged.csv plus an explanation in adjudication.csv).
+3. 0/1 conflict: first-round points have a blind initial label by Claude, so the majority of three is used; ties, and
+# Third-interpreter re-examination (0/1 conflicts without a majority), with reasons
+    A, B = rd(SMP / "review_teammate1.csv").label, rd(SMP / "review_teammate2.csv").label
+            fin, why = -1, "both undecidable"
+            why = "one undecidable, other label used" if len(votes) == 1 else ("agree (one undecidable)" if len(set(vot
+es)) == 1 else "majority of three (incl. Claude blind initial label)")
+            fin, why = THIRD[i][0], "third interpreter: " + THIRD[i][1]
+        rows.append(dict(id=i, stratum_name=p.stratum_name[i], round=p.round[i], teammate1=a, teammate2=b, claude_initi
+al=c, final=fin, basis=why))
+    pd.DataFrame({"id": adj.id, "final": adj.final}).to_csv(SMP / "review_merged.csv", index=False, encoding="utf-8-sig
+")
+    print(f"Points needing adjudication: {len(adj)}; final 1/0/-1: {adj.final.value_counts().to_dict()}")
+
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+for f in files[:3]:
+ a,m=align(f)
+ print(f)
+ for i,x in enumerate(a):
+  if cj(x.string) and (i not in m or cj(m[i])):print(i,x.string)
+  elif i in m and cj(x.string) and x.type in (t.NAME,t.STRING) and len(x.string)<40: print(x.string, m[i])'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 1289ms:
+flood/p3_sampling.py
+"S1 一致" "S1 agreement"
+"S2 仅变化检测" "S2 change-only"
+"S3 仅模型" "S3 model-only"
+"S4 背景" "S4 background"
+"""各参照影像在网格上的覆盖掩膜（缓存）。""" """Cached coverage masks of each reference image on the target grid."""
+层 stratum
+层名 stratum_name
+行 row
+列 col
+参照 ref
+层像元数 stratum_pixels
+判读 label
+备注 note
+"层样本数" "stratum_n"
+"层" "stratum"
+层 stratum
+"权重km2" "weight_km2"
+层像元数 stratum_pixels
+层样本数 stratum_n
+"编号" "id"
+"层名" "stratum_name"
+样本 n_samples
+"编号" "id"
+层面积km2 stratum_km2
+"层像元数" "stratum_pixels"
+参照 ref
+参照 ref
+编号 id
+"""背景层（4）细分：41 边缘带、42 远离带。""" """Split background stratum (4): 41 edge zone, 42 far zone."""
+"子层" "substratum"
+层 stratum
+行 row
+列 col
+层 stratum
+层名 stratum_name
+子层 substratum
+行 row
+列 col
+参照 ref
+判读 label
+备注 note
+"补抽" "extra"
+"编号" "id"
+编号 id
+编号 id
+"子层像元数" "substratum_pixels"
+子层 substratum
+"子层像元数" "substratum_pixels"
+子层 substratum
+"边缘带" "Edge zone"
+"km²；远离带" "km2; far zone"
+"轮次" "round"
+"轮次" "round"
+"子层" "substratum"
+"子层" "substratum"
+层 stratum
+行 row
+列 col
+层 stratum
+层名 stratum_name
+子层 substratum
+行 row
+列 col
+参照 ref
+层像元数 stratum_pixels
+子层像元数 substratum_pixels
+判读 label
+备注 note
+"第二轮" "round 2"
+轮次 round
+编号 id
+"编号" "id"
+"层样本数" "stratum_n"
+"层" "stratum"
+层 stratum
+"权重km2" "weight_km2"
+层像元数 stratum_pixels
+层样本数 stratum_n
+"编号" "id"
+编号 id
+"切片" "chip"
+3080 行
+编号 id
+"参照影像" "ref_image"
+参照 ref
+"判读" "label"
+"信心" "confidence"
+"备注" "note"
+"追加" "Added"
+"点，编号" "points, ids"
+"；各层：" "; per substratum:"
+"子层" "substratum"
+"子层" "substratum"
+"子层" "substratum"
+层 stratum
+"S4a 背景·边缘带" "S4a background-edge"
+"S4b 背景·远离带" "S4b background-far"
+"子层" "substratum"
+判读 label
+子层像元数 substratum_pixels
+层像元数 stratum_pixels
+判读 label
+层 stratum
+层面积km2 stratum_km2
+有效样本 n_valid
+无法判读 n_undecidable
+判读 label
+新增比例 new_fraction
+估计新增km2 estimate_km2
+零命中上限km2 zero_hit_upper_km2
+零命中上限km2 zero_hit_upper_km2
+"编号" "id"
+编号 id
+"切片" "chip"
+3624 行
+编号 id
+"参照影像" "ref_image"
+参照 ref
+"判读" "label"
+"信心" "confidence"
+"备注" "note"
+"已写出" "Wrote"
+"行" "rows"
+"Claude初判" "claude_initial"
+"编号" "stratum_name"
+"层名" "claude_initial"
+"编号" "id"
+"判读" "label"
+"信心" "confidence"
+"备注" "note"
+"判读" "label"
+"判读" "label"
+判读 label
+编号 id
+"判读" "label"
+"信心" "confidence"
+"备注" "note"
+"编号" "id"
+"一致" "agreed"
+"最终" "final"
+"编号" "id"
+"最终" "final"
+"编号" "id"
+"最终" "final"
+"最终" "final"
+"最终" "final"
+"最终" "final"
+"采用" "adopted"
+"最终" "final"
+"最终" "final"
+"一致" "agreed"
+一致 agreed
+"层名" "stratum_name"
+一致 agreed
+"采用" "adopted"
+"编号" "id"
+"仍有未定的点，未写回。" "Unresolved points remain; not written back."
+"判读" "label"
+编号 id
+"编号" "id"
+"采用" "adopted"
+"判读人" "reviewer"
+4571 团队 
+"\n已写回 points.csv。重新估计：" "\nWritten back to points.csv (initial labels kept in 'claude_initial'). Re-estimating:"
+flood/q4_assess.py
+"Ⅰ轻度" "I Mild"
+"Ⅱ中度" "II Moderate"
+"Ⅲ重度" "III Severe"
+"Ⅳ特重" "IV Extreme"
+"校椅镇" "Xiaoyi Town"
+"云表镇" "Yunbiao Town"
+"马岭镇" "Maling Town"
+"陶圩镇" "Taoxu Town"
+"石塘镇" "Shitang Town"
+"研究区内km2" "area_in_study_km2"
+"观测覆盖率" "observed_fraction"
+"新增淹没km2" "new_flood_km2"
+"受淹人口" "flooded_population"
+"受淹学校" "flooded_schools"
+"受淹医院卫生院" "flooded_hospitals"
+"受淹诊所卫生室" "flooded_clinics"
+"受淹村居委会" "flooded_village_offices"
+"失去医院服务人口" "pop_lost_hospital"
+"就医时间增加15分钟以上人口" "pop_plus15min"
+"镇人口" "town_population"
+"研究区内km2" "area_in_study_km2"
+"乡镇" "township"
+"乡镇" "township"
+777 "受淹学校"
+779 "受淹医院卫生院"
+781 "受淹诊所卫生室"
+783 "受淹村居委会"
+804 "受淹人口"
+817 # 面积误差只缩放受淹人口，设施计数不变
+"乡镇" "township"
+"校正淹没km2" "corrected_flood_km2"
+"淹没占比r" "flood_fraction_r"
+"等级" "grade"
+"误分概率" "misclass_prob"
+"受淹人口" "flooded_population"
+"受淹人口" "flooded_population"
+"暴露E" "exposure_e"
+"失去服务比例V" "lost_service_ratio_v"
+"综合风险R" "composite_risk_r"
+"综合排名" "composite_rank"
+"综合风险R" "composite_risk_r"
+"基线排名(受淹人口)" "baseline_rank_pop"
+"受淹人口" "flooded_population"
+"排名5%" "rank_p05"
+"排名中位" "rank_median"
+"排名95%" "rank_p95"
+"进入前5概率" "prob_top5"
+"通报受灾镇" "officially_reported"
+"乡镇" "township"
+"综合排名" "composite_rank"
+"乡镇" "township"
+"乡镇" "township"
+"基线排名(受淹人口)" "baseline_rank_pop"
+"乡镇" "township"
+"暴露E" "exposure_e"
+换位 rank_shift
+"基线排名(受淹人口)" "baseline_rank_pop"
+"综合排名" "composite_rank"
+"换位" "rank_shift"
+"换位最大：" "Largest rank shifts:"
+"乡镇" "township"
+"基线排名(受淹人口)" "baseline_rank_pop"
+"综合排名" "composite_rank"
+"淹没占比r" "flood_fraction_r"
+"失去服务比例V" "lost_service_ratio_v"
+flood/q5_rescue.py
+"应急避难场所" "emergency_shelter"
+"中学" "middle_school"
+"职业技术学校" "vocational_school"
+"综合体育馆" "stadium"
+"运动场所" "sports_venue"
+"篮球场馆" "basketball_court"
+"小学" "primary_school"
+"乡镇政府" "township_gov"
+"基准" "base"
+"扩张" "expanded"
+"收缩" "contracted"
+"amap/poi_政府.csv" "amap/poi_government.csv"
+"横州市" "Hengzhou"
+"村民委员会|居民委员会|村委会|居委会|村委|社区" "Villagers Committee|Residents Committee|Village Committee|Neighborhood Committee|Village Office|Community"
+"服务窗口|服务站|服务中心|卫生|警务" "Service Window|Service Station|Service Center|Health|Police"
+"避难场所" "shelters"
+"应急避难场所" "emergency_shelter"
+"学校" "schools"
+"中学" "middle_school"
+"职业技术学校" "vocational_school"
+"小学" "primary_school"
+"体育场馆" "sports_venues"
+"综合体育馆" "stadium"
+"运动场所" "sports_venue"
+"篮球场馆" "basketball_court"
+"政府" "government"
+"乡镇政府" "township_gov"
+"人民政府" "People's Government"
+"镇" "Town"
+"乡" "Township"
+"横州市" "Hengzhou"
+"运动场所" "sports_venue"
+"篮球场馆" "basketball_court"
+"体育" "Sports"
+"运动场" "Athletic Field"
+"球场" "Court"
+"广场" "Plaza"
+"篮球" "Basketball"
+道路安置 by_road
+舟艇 by_boat
+未安置 unsheltered
+平均转移分钟 mean_minutes
+3238 "未安置_掩膜村"
+"ncdc/x_河网数据" "ncdc/x_river_network"
+"求解状态" "Solver status:"
+"A 无遥感" "A no-RS"
+"B 确定性遥感" "B deterministic-RS"
+"C 不确定性遥感" "C stochastic-RS"
+留出情景 holdout_scenario
+道路阈值m road_threshold_m
+需求 demand
+策略 strategy
+"策略" "strategy"
+平均需求 mean_demand
+"需求" "demand"
+平均未安置 mean_unsheltered
+"未安置" "unsheltered"
+最坏未安置 worst_unsheltered
+"未安置" "unsheltered"
+平均舟艇 mean_boat
+"舟艇" "by_boat"
+平均转移分钟 mean_minutes
+"平均转移分钟" "mean_minutes"
+策略 strategy
+安置点 shelter
+类型 kind
+容量 capacity
+经度 lon
+纬度 lat
+"三种策略共同选中的安置点：" "Shelters selected by all three strategies:"
+"容量缩放系数" "Capacity scaling factor"
+"舟艇 24 h 转运能力（人）" "24 h boat transfer capacity (persons)"
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+for f in files[:3]:
+ a,m=align(f)
+ print(f)
+ for i,x in enumerate(a):
+  if cj(x.string) and (len(x.string)>38 or x.type in (t.COMMENT,t.FSTRING_MIDDLE)): print(i,x.string[:240],''=>'',m.get(i,''?'')[:240])'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 1274ms:
+flood/p3_sampling.py
+0 """第3问：分层概率抽样 + 判读切片，用于校正 LT-1B 07-06 的新增淹没面积并给出区间。
+
+抽样总体：LT-1B 05-11/07-06 共同有效域 ∩ 至少一景高分参照有覆盖（神启02 BC5 07-06 22:38、东坡15 HTSC 07-07 11:38，
+均为北京时间；两者都是 SAR，水面呈暗色平滑）。分 4 层：
+  S1 变化检测 G ∩ 单景模型；S2 仅变化检测 G；S3 仅单景模型（07-06 概率 > 0.5）；S4 两者都未判（背景）。 => """Problem 3: Stratified probability sampling and visual-check chips for LT-1B 07-06 area calibration.
+
+Sampling frame: LT-1B 05-11/07-06 common valid domain intersected with >= 1 high-res reference SAR
+(Shenqi-02 BC5 07-06 22:38 CST, Dongp
+977 # 打乱，判读时不知道层别 => # Shuffle to blind stratum during labeling
+2468 # 第二轮追加：背景层压低零命中上限，候选层缩小区间 => # Round 2: more background points lower the zero-hit bound; candidate strata narrow the CI
+2482 """第二轮追加抽样：在各（子）层中去掉已抽像元后再做等概率抽样，与第一轮合并仍是层内简单随机样本。
+    新编号从 8 的倍数 + 1 开始，保证每张判读图 8 行、图号与 blank() 的编号规则一致。
+    输出：追加到 points.csv（轮次=2）、sheet_15 起的判读图、blank_round2.csv（只含新点的空白判读表）。""" => """Round-2 draw: equal-probability sampling in each (sub)stratum after removing already sampled pixels, so the pooled
+    sample is still a simple random sample within each stratum. New ids start at a multiple of 8 plus 1, so every sheet ha
+3068 .png 第 => .png row 
+3080 行 => ?
+3387 # 0 次命中时的单侧 95% 上限（精确二项） => # One-sided 95% upper bound for 0 hits (exact binomial)
+3494 抽样总体内新增淹没估计  => New inundation in the sampling frame: 
+3500  km²，95% 区间 [ =>  km2, 95% CI [
+3524 （零命中子层另报单侧上限，合计最多再加  =>  (zero-hit strata may add at most 
+3568 """导出盲判用空白复核表（不含层别、此前标签和备注），每位复核人复制一份改名为 review_<名字>.csv 填写。""" => """Export blind review sheet (omitting stratum, initial labels, and notes); reviewers copy to review_<name>.csv."""
+3612 .png 第 => .png row 
+3624 行 => ?
+3850 """合并 review_*.csv：一致性统计、分歧清单；--apply 时把最终判读写回 points.csv 并重新估计。
+    最终判读 = review_merged.csv 中人工填写的"最终"列；未填时取复核人一致的结论；仍有分歧则拒绝 apply。""" => """Merge review_*.csv: agreement stats and disagreement list; --apply writes final labels to points.csv and re-estimates.
+    Final label = manual 'final' column in review_merged.csv; falls back to unanimous reviewer label; aborts --apply i
+3918 "没有找到 outputs/p3/samples/review_<名字>.csv" => "No outputs/p3/samples/review_<name>.csv found"
+4047 ] 有  => ] 
+4054  行未填或不是 1/0/-1：编号  =>  rows missing or not in 1/0/-1: ids 
+4095 _信心 => _confidence
+4104 _备注 => _note
+4333 复核人： => Reviewers: 
+4337 ；全部一致  => ; unanimous 
+4357  点 =>  points
+4451 ：一致率  => : agreement 
+4492 \n待讨论  => \nPending review (
+4499  点（在 review_merged.csv 的'最终'列填 1/0/-1 后重跑）： =>  points; fill 'final' with 1/0/-1 in review_merged.csv and rerun):
+4571 团队  => ?
+4578  人独立判读全部点，分歧由第三位队员独立判读（三人多数，见 adjudication.csv） =>  team members labelled independently; disagreements resolved per adjudication.csv
+flood/q4_assess.py
+0 """第4问 第二步：受灾程度分级、综合风险排名、稳健性与外部检验。
+
+输入：outputs/p4/impact_township.csv（主情景，道路淹没 ≥ 100 m 断开）及 wet50/、wet200/ 两个情景。
+1) 受灾程度分级（尺度不变指标为主）：r = 校正后新增淹没面积 / 研究区内有效面积，沿用第2问的 Jenks 断点
+   （Ⅰ < 1.19%，Ⅱ 1.19–5.66%，Ⅲ 5.66–29.4%，Ⅳ ≥ 29.4%）；面积为辅：校正面积 < 1 k => """Problem 4, Step 2: severity grading, composite risk ranking, robustness, and external validation.
+
+Inputs: outputs/p4/impact_township.csv (main scenario, road cut if flooded >= 100 m) and wet50/, wet200/.
+1) Severity grading (scale-invar
+529 # 等级概率（只受面积误差影响） => # Grade probabilities (affected only by area uncertainty)
+661 # 排名区间：权重 × 道路情景 × 面积误差 => # Rank intervals: weights x road scenarios x area error
+817 # 面积误差只缩放受淹人口，设施计数不变 => ?
+1249 \n综合前5 与通报受灾镇交集  => \nComposite top-5 overlap with reported towns 
+1267 ；前5 中非通报镇  => ; 
+1280 遗漏  => ; missed 
+1295 综合前6 交集  => Composite top-6 overlap 
+1304 /5；基线（受淹人口）前5 交集  => /5; baseline (flooded pop) top-5 overlap 
+1313 /5：遗漏  => /5: missed 
+flood/q5_rescue.py
+0 """第5问：灾后 24–48 小时避难点选址 + 转移分配（两阶段随机规划），决策时点 7月6日晚。
+
+只用决策时点可得的信息：LT-1B 07-06 18:41 同轨变化检测 + 吉林一号 07-06 约 19:45 积水检测（第4问淹没图）。
+情景（空间一致：每个情景同时决定村级需求、可行道路、可用安置点）：
+  淹没图 3 种 × 道路断开阈值 3 种（路段淹没 ≥ 50 / 100 / 200 m 不可通行）= 9 个等概率优化情景
+    基准：决策淹没图 F；扩 => """Problem 5: Post-disaster 24-48 h shelter siting and evacuation allocation (two-stage stochastic programming), decision time: 07-06 evening.
+
+Uses only information available at decision time: LT-1B 07-06 18:41 same-track change detection 
+162 # 未安置 1 人 = 1 万人·分钟；舟艇转运 1 人 = 240 人·分钟（等效 4 小时） => # 1 unsheltered person = 10,000 person-min; 1 boat transfer = 240 person-min (4 h equiv.)
+167 # 每个村候选的最近可达安置点数 => # Max nearest reachable candidate shelters per village
+172 # 24 小时内舟艇/无人机可转运人数（假设，作敏感性） => # 24 h boat/UAV transfer capacity (persons; tested in sensitivity)
+181 # 舟艇接力：送往直线 15 km 内最近的 15 个候选安置点 => # Boat relay: nearest 15 candidate shelters within 15 km straight-line
+222 # ---------------- 数据准备 ---------------- => # ---------------- Data preparation ----------------
+544 """OSM 路网：节点、边（行程分钟）、边上 10 m 采样点的像元索引（高架路段不采样）。""" => """OSM road network: nodes, edges (travel minutes), and 10 m edge-sample pixel indices (elevated segments excluded)."""
+2362 # ---------------- 优化 ---------------- => # ---------------- Optimization ----------------
+2397 """scen: list of (p, d[i], T[i,j], avail[j])；bj[i]：村 i 可经舟艇接力送达的候选安置点。返回 y、各情景结果。
+    wu：各村未安置惩罚倍数（默认全为 1；补充实验用第4问乡镇综合风险加权）；umask：另报这些村的未安置人数。""" => """scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay. Returns y and per-scenario results."""
+2590 # 每村只考虑最近的 NEAR 个可达安置点 => # Only consider the NEAR closest reachable shelters per village
+3323 """cap_scale：安置点容量统一缩放（敏感性）；boat：舟艇/无人机 24 h 转运能力。非默认值输出到 K{K}_cap{..}_boat{..}/。""" => """cap_scale: uniform shelter capacity multiplier (sensitivity); boat: 24 h boat/UAV transfer capacity. Non-default runs write to K{K}_cap{..}_boat{..}/."""
+3545 # 离路距离按步行 5 km/h => # Off-road walking access at 5 km/h
+3642 # 优化情景 => # Optimization scenarios
+3744 # 任一情景有需求的村 => # Villages with positive demand in at least one scenario
+3749 需求村  => Demand villages: 
+3756  个；候选安置点  => ; candidate shelters: 
+3763  个；各优化情景需求（人）： => ; optimization scenario demands (persons):
+3820 # A 无遥感：沿河 500 m 内村庄人口 × 0.3 作经验需求（人口在村内的转移比例假设），路网完好 => # Strategy A (no-RS): empirical prior = 0.3 x population for villages within 500 m of rivers, intact road network
+3959 # 总量与基准情景对齐，只比较空间分配 => # Scale total demand to match base scenario to isolate spatial allocation
+4148 # 基准图 + 100 m => # Base map + 100 m
+4194 # 留出评估 => # Holdout evaluation
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+for f in files[:3]:
+ print(read(f).split(''\"\"\"'')[1], ''\\nOLD\\n'',read(P/f).split(''\"\"\"'')[1])
+for f in files[3:]:
+ print(f)
+ for i,x in enumerate(toks(read(f))):
+  if cj(x.string) and i:print(i,x.string)'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 239ms:
+第3问：分层概率抽样 + 判读切片，用于校正 LT-1B 07-06 的新增淹没面积并给出区间。
+
+抽样总体：LT-1B 05-11/07-06 共同有效域 ∩ 至少一景高分参照有覆盖（神启02 BC5 07-06 22:38、东坡15 HTSC 07-07 11:38，
+均为北京时间；两者都是 SAR，水面呈暗色平滑）。分 4 层：
+  S1 变化检测 G ∩ 单景模型；S2 仅变化检测 G；S3 仅单景模型（07-06 概率 > 0.5）；S4 两者都未判（背景）。
+每层等量简单随机抽样，权重 = 层像元数 / 层样本数。判读问题："该点在 07-06 傍晚是否为洪水新增的水面
+（灾前 3–5 月非水体，参照影像上为水）"：1 是、0 否、-1 无法判读。
+切片：灾前 S2 RGB、LT-1B 05-11、LT-1B 07-06、参照 SAR（2 m 重采样）、S2 07-12/13 RGB，600 m × 600 m。
+
+运行：
+  uv run python -m flood.p3_sampling sample [--n 20]   → outputs/p3/samples/points.csv、sheet_*.png
+  uv run python -m flood.p3_sampling extra             → 背景层细分为边缘带（距候选 300 m 内或模型概率 0.2–0.5）
+                                                          与远离带，补抽 20 + 10 点（追加到 points.csv）
+  uv run python -m flood.p3_sampling round2            → 第二轮追加 200 点（S1–S3 各约 17、S4a 100、S4b 50），
+                                                          判读图 sheet_15 起，空白表 blank_round2.csv
+  uv run python -m flood.p3_sampling estimate          → 读取 points.csv 的"判读"列，输出分层估计
+     背景层按子层估计：原 20 个背景样本是背景层的等概率样本，落入各子层的部分仍是该子层的等概率样本，
+     与补抽样本合并后按子层估计。
+ 
+OLD
+ Problem 3: Stratified probability sampling and visual-check chips for LT-1B 07-06 area calibration.
+
+Sampling frame: LT-1B 05-11/07-06 common valid domain intersected with >= 1 high-res reference SAR
+(Shenqi-02 BC5 07-06 22:38 CST, Dongpo-15 HTSC 07-07 11:38 CST; water appears dark and smooth).
+Four strata: S1 change G & model; S2 change G only; S3 model only (07-06 prob > 0.5); S4 background.
+Equal simple random sampling per stratum (weight = stratum_pixels / stratum_n).
+Labeling question: "Is this point newly flooded water on 07-06 evening (non-water in Mar-May, water
+in reference SAR)?": 1 yes, 0 no, -1 undecidable.
+Chips (600 m x 600 m): pre-S2 RGB, LT-1B 05-11, LT-1B 07-06, reference SAR (2 m), post-S2 07-12/13 RGB.
+
+Usage:
+  uv run python -m flood.p3_sampling sample [--n 20] -> outputs/p3/samples/points.csv, sheet_*.png
+  uv run python -m flood.p3_sampling extra           -> split background into edge (<= 300 m of candidate
+                                                        or model prob 0.2-0.5) and far zones, draw 20 + 10 extra
+  uv run python -m flood.p3_sampling round2          -> round 2: 200 more points (about 17 per S1-S3, 100 S4a, 50 S4b),
+                                                        sheets from sheet_15, blank sheet blank_round2.csv
+  uv run python -m flood.p3_sampling estimate        -> read 'label' in points.csv and compute stratified estimate
+     Background is estimated by substratum: original 20 samples falling in each substratum remain equal-probability
+     samples and are pooled with the extra draws.
+
+第4问 第二步：受灾程度分级、综合风险排名、稳健性与外部检验。
+
+输入：outputs/p4/impact_township.csv（主情景，道路淹没 ≥ 100 m 断开）及 wet50/、wet200/ 两个情景。
+1) 受灾程度分级（尺度不变指标为主）：r = 校正后新增淹没面积 / 研究区内有效面积，沿用第2问的 Jenks 断点
+   （Ⅰ < 1.19%，Ⅱ 1.19–5.66%，Ⅲ 5.66–29.4%，Ⅳ ≥ 29.4%）；面积为辅：校正面积 < 1 km² 的镇最高只评Ⅱ级
+   （避免小面积单元因占比被抬级）。蒙特卡洛给各等级概率：共同精度系数 UA/PA ~ N(1.04, 0.125)（第3问抽样
+   区间换算），镇级乘性误差 lognormal(−σ²/2, σ=0.3)（均值为 1；镇级精度未单独验证，取保守值）。
+2) 综合风险 R = H^a · E^b · V^c（乘法结构：任一维为零则风险低，不被其他维线性补偿）
+   H 危险性 = r；E 暴露 = 受淹人口 + 50×(受淹学校 + 医院 + 诊所 + 村居委会)；V 脆弱性/救援难度 =
+   (失去医院服务人口 + 0.5×就医增加 15 分钟以上人口) / 镇人口。各维按 0.1 + 0.9×(x / max) 缩放。
+   主权重 a = b = c = 1/3；权重 Dirichlet(4,4,4) 抽样 2000 次 × 3 个道路情景 × 面积误差，得排名区间。
+3) 基线：直接按受淹人口排序；列出与综合排名换位最大的镇及原因。
+4) 外部检验：通报受灾镇（校椅、云表、马岭、陶圩、石塘）与排名前 5、前 6 的交集；其余镇不视为无灾。
+运行：uv run python -m flood.q4_assess   输出 outputs/p4/assessment.csv、rank_intervals.csv
+ 
+OLD
+ Problem 4, Step 2: severity grading, composite risk ranking, robustness, and external validation.
+
+Inputs: outputs/p4/impact_township.csv (main scenario, road cut if flooded >= 100 m) and wet50/, wet200/.
+1) Severity grading (scale-invariant primary metric): r = corrected new flood area / observed area,
+   using Problem 2 Jenks breaks (I < 1.19%, II 1.19-5.66%, III 5.66-29.4%, IV >= 29.4%); secondary
+   area cap: townships with corrected area < 1 km2 are capped at Grade II. Monte Carlo grade
+   probabilities: shared accuracy factor UA/PA ~ N(1.04, 0.125) (from Problem 3 sampling CI) and
+   conservative township multiplicative error lognormal(sigma=0.3).
+2) Composite risk R = H^a * E^b * V^c (multiplicative: low in any dimension yields low risk):
+   H = r; E = flooded_population + 50 * (schools + hospitals + clinics + village offices);
+   V = (pop_lost_hospital + 0.5 * pop_plus15min) / town_population. Each scaled via 0.1 + 0.9*(x/max).
+   Main weights a = b = c = 1/3; 2000 Dirichlet(4,4,4) draws x 3 road scenarios x area error for rank CIs.
+3) Baseline: rank directly by flooded population; report townships with the largest rank shifts.
+4) External check: overlap of officially reported towns (Xiaoyi, Yunbiao, Maling, Taoxu, Shitang)
+   with top-5 and top-6 rankings; unreported towns are not assumed unaffected.
+Run: uv run python -m flood.q4_assess   Outputs: outputs/p4/assessment.csv, rank_intervals.csv
+
+第5问：灾后 24–48 小时避难点选址 + 转移分配（两阶段随机规划），决策时点 7月6日晚。
+
+只用决策时点可得的信息：LT-1B 07-06 18:41 同轨变化检测 + 吉林一号 07-06 约 19:45 积水检测（第4问淹没图）。
+情景（空间一致：每个情景同时决定村级需求、可行道路、可用安置点）：
+  淹没图 3 种 × 道路断开阈值 3 种（路段淹没 ≥ 50 / 100 / 200 m 不可通行）= 9 个等概率优化情景
+    基准：决策淹没图 F；扩张：F ∪ 300 m 内的低置信边缘（LT-1B 不确定翻转、模型概率 0.3–0.5）；
+    收缩：只保留 ≥ 5 ha 的斑块。
+  留出评估情景 20 个：基准图逐斑块保留（p = 0.85）∪ 边缘斑块随机加入（p = 0.5），道路阈值 U(30, 250) m。
+需求：村（居）委会点为需求点，WorldPop（七普校准）格点就近归村，需求 = 格内淹没比例 × 人口（全部转移）。
+候选安置点：应急避难场所、中学/职校、小学、综合体育馆/运动场所、乡镇政府（容量为代表值，敏感性 ±50%）；
+  情景中距淹没 50 m 内的安置点不可用。
+模型：一阶段开放 K 个安置点（y），二阶段各情景分配 x_ijs（只允许 90 分钟内可达的村—点对）、
+  舟艇接力转运 b_ijs（送往直线 B_DIST 内的已开放安置点，占用该点容量）、未安置 u_is：
+  min Σ_s p_s [ Σ t_ijs x_ijs + W_B Σ b_ijs + W_U Σ u_is ]
+  s.t. Σ_j x_ijs + Σ_j b_ijs + u_is = d_is；Σ_i (x_ijs + b_ijs) ≤ C_j y_j（情景中被淹则 0）；Σ_j y_j = K；Σ b_ijs ≤ BOAT
+  舟艇只解决"路不通"，不额外增加床位（旧版 b_is 不占容量，等于免费扩容，已改）。
+信息策略（同一 K、容量、舟艇能力）：A 无遥感（需求按沿河 500 m 村庄人口的经验先验，路网完好）；
+  B 确定性遥感（基准图 + 100 m 阈值单情景）；C 不确定性遥感（9 情景）。在留出情景上固定 y、重解二阶段比较。
+运行：uv run python -m flood.q5_rescue [--K 20]   输出 outputs/p5/
+ 
+OLD
+ Problem 5: Post-disaster 24-48 h shelter siting and evacuation allocation (two-stage stochastic programming), decision time: 07-06 evening.
+
+Uses only information available at decision time: LT-1B 07-06 18:41 same-track change detection + Jilin-1 07-06 ~19:45 ponding detection (Problem 4 flood map).
+Scenarios (spatially consistent: each scenario jointly determines village demand, passable roads, and available shelters):
+  3 flood maps x 3 road-cut thresholds (segment impassable if flooded >= 50 / 100 / 200 m) = 9 equiprobable optimization scenarios:
+    base: decision flood map F; expanded: F U low-confidence fringe within 300 m (LT-1B uncertain flip, model prob 0.3-0.5);
+    contracted: retain only patches >= 5 ha.
+  20 holdout evaluation scenarios: keep base patches independently (p = 0.85) U add fringe patches (p = 0.5), road threshold ~ U(30, 250) m.
+Demand: village/residents committee points as demand nodes; WorldPop (7th-census calibrated) cells assigned to nearest village; demand = cell flood fraction x population (full evacuation).
+Candidate shelters: emergency shelters, middle/vocational schools, primary schools, stadiums/sports venues, township governments (nominal capacities, +/-50% sensitivity);
+  shelters within 50 m of flooding in a scenario are unavailable.
+Model: Stage 1 opens K shelters (y); Stage 2 assigns road evacuations x_ijs (village-shelter pairs reachable within 90 min),
+  boat relay transfers b_ijs (to open shelters within straight-line B_DIST, consuming shelter capacity), and unsheltered u_is:
+  min sum_s p_s [ sum t_ijs x_ijs + W_B sum b_ijs + W_U sum u_is ]
+  s.t. sum_j x_ijs + sum_j b_ijs + u_is = d_is; sum_i (x_ijs + b_ijs) <= C_j y_j (0 if flooded in scenario); sum_j y_j = K; sum b_ijs <= BOAT
+  Boats only overcome road cuts without adding extra beds (shared capacity with road arrivals).
+Information strategies (same K, capacity, boat limit): A no-RS (empirical prior from villages within 500 m of rivers, intact road network);
+  B deterministic-RS (base map + 100 m single scenario); C stochastic-RS (9 scenarios). Compare on holdout scenarios with fixed y by re-solving Stage 2.
+Run: uv run python -m flood.q5_rescue [--K 20]   Output: outputs/p5/
+
+scripts/p3_round3.py
+74 "第3问判读点复核指南.md"
+105 "依据"
+117 "第三方复判|三方多数"
+138 编号
+144 编号
+184 "新编号"
+200 "原编号"
+204 编号
+230 编号
+310 "编号"
+314 编号
+316 "切片"
+334 .png 第
+346 行
+353 编号
+357 "参照"
+361 参照
+363 "判读"
+367 "信心"
+371 "备注"
+426 "判读说明.md"
+432 "# 第3问第三轮判读说明\n\n"
+435 共 
+442  个点，切片为 r3_sheet_01.png 起，每张 8 行，编号 n 在第 (n−1)//8+1 张第 (n−1)%8+1 行。\n
+445 "这些点的顺序已打乱，看不出层别，也没有任何此前的判读结果。请独立判读，不与另外两位判读者讨论，\n"
+447 "按下面的规则在 blank_round3.csv 的“判读”列填 1/0/-1，“信心”填 高/低，低信心或 -1 写备注。\n\n"
+461 "第3问判读第三轮.zip"
+501 "判读说明.md"
+528  点；压缩包 
+588 "编号"
+592 "新编号"
+603 原编号
+611 判读
+632 "编号"
+634 "判读"
+640 "编号"
+643 判读
+657 "编号"
+659 "判读"
+665 "编号"
+668 判读
+787 "一致"
+816 "一人无法判读，采用另一人"
+845 "一人无法判读，采用另一人"
+866 "两人分歧，第三位队员判读（三人多数）"
+881 "两人分歧，第三位队员无法判读"
+896 "两人均无法判读，采用第三位队员"
+911 "三人均无法判读"
+921 编号
+944 最终
+948 依据
+984 "编号"
+986 "最终"
+1009 依据
+1026 原编号
+1058 "第三轮未填的原编号："
+scripts/p3_cd_sens.py
+307 "子层"
+316 "子层"
+321 "层"
+331 "判读"
+348 # 与 flood.p3_sampling.estimate 相同的（子）层设计权重：层面积 / 层内有效样本数
+358 "子层"
+372 "子层像元数"
+377 "层像元数"
+394 "子层"
+397 "子层"
+415 "行"
+422 "列"
+429 "判读"
+635 阈值dB
+639 最小斑块ha
+643 新增G
+653 退水L
+664 净增
+682 不确定翻转
+692 用户精度
+696 生产者精度
+701 框内制图G
+scripts/p4_weight_check.py
+37 "研究区内km2"
+54 "研究区内km2"
+59 "观测覆盖率"
+67 "新增淹没km2"
+95 "受淹学校"
+97 "受淹医院卫生院"
+99 "受淹诊所卫生室"
+101 "受淹村居委会"
+148 "受淹人口"
+160 "失去医院服务人口"
+167 "就医时间增加15分钟以上人口"
+173 "镇人口"
+207 "乡镇"
+283 "基准前六："
+scripts/p5_extra.py
+762 策略
+766 留出情景
+770 需求
+1037 "ncdc/x_河网数据"
+1334 ) 需求总量 
+1344 ，需求村 
+1356 ，求解 
+1382 "策略"
+1387 平均需求
+1390 "需求"
+1395 平均未安置
+1398 "未安置"
+1403 最坏未安置
+1406 "未安置"
+1412 平均转移分钟
+1415 "平均转移分钟"
+1532 "A 原（遥感需求村、总量对齐）"
+1541 "A' 无遥感（全县沿河先验）"
+1625 "留出情景"
+1629 "策略"
+1633 "未安置"
+1655 C 优于 
+1659  的情景数：
+1687 "A' 选中："
+1727 "云表镇第二初级中学"
+1733 "云表二中候选："
+1745 "在 B/C 中被选："
+1818 "C 固定选址、云表二中失效"
+1845 "B 固定选址、云表二中失效"
+1886 "C 预先排除云表二中重新选址"
+1941 "排除后新增选址："
+1968 "；被替换："
+2254 "乡镇"
+2259 "综合风险R"
+2264 "综合风险R"
+2281 "综合排名"
+2284 "乡镇"
+2443 "C 等权"
+2456 "C+R 风险加权"
+2492 "策略"
+2497 平均未安置
+2500 "未安置"
+2505 前六镇平均未安置
+2508 "未安置_掩膜村"
+2514 最坏未安置
+2517 "未安置"
+2522 平均转移分钟
+2525 "平均转移分钟"
+2551 "前六镇："
+2558 "；需求村中属于前六镇："
+2588 "C+R 与 C 选址差异：+"
+scripts/fix_schem_p5.py
+91 # 三列缩略图框左上角 x
+102 # 三行（base / expanded / contracted）框左上角 y
+115 # 框宽高；只替换框内区域，保留边框与连线
+215 # 断路位置（相对框左上角）：河流与两条道路的交叉口、交汇点及下方道路
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Select-String -Path paper/code_en/flood/q4_impact.py -Pattern 'township=|town=|\"township\"'; Get-Content -Encoding utf8 flood/p3_sampling.py | Select-Object -Last 108; Get-Content -Encoding utf8 flood/q4_assess.py | Select-Object -Last 30" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 335ms:
+
+paper\code_en\flood\q4_impact.py:222:            township=r.town, area_in_study_km2=inside, observed_fraction=(z & obs)
+.sum() / max(z.sum(), 1),
+paper\code_en\flood\q4_impact.py:247:    cols = ["township", "observed_fraction", "new_flood_km2", "new_flood_fraction"
+, "flooded_population",
+    print("追加", len(add), "点，编号", start, "–", start + len(add) - 1, "；各层：", add.groupby("子层").size().to_dict())
+    render(add, crs, start=(start - 1) // 8 + 1)
+
+
+def estimate():
+    df = pd.read_csv(SMP / "points.csv")
+    if "子层" not in df:
+        df["子层"] = df.层
+    names = dict(STRATA) | {41: "S4a 背景·边缘带", 42: "S4b 背景·远离带"}
+    rows = []
+    tot, var = 0.0, 0.0
+    for h, g in df.groupby("子层"):
+        okg = g[g.判读.isin([0, 1])]
+        Nh = (g.子层像元数.iloc[0] if h in (41, 42) else g.层像元数.iloc[0]) * KM2
+        nh = len(okg)
+        p = okg.判读.mean()
+        tot += Nh * p
+        var += Nh ** 2 * p * (1 - p) / max(nh - 1, 1)
+        up = 1 - 0.05 ** (1 / nh) if p == 0 else np.nan        # 0 次命中时的单侧 95% 上限（精确二项）
+        rows.append(dict(层=names[h], 层面积km2=Nh, 有效样本=nh, 无法判读=int((g.判读 == -1).sum()),
+                         新增比例=p, 估计新增km2=Nh * p, 零命中上限km2=Nh * up if p == 0 else np.nan))
+    t = pd.DataFrame(rows)
+    se = np.sqrt(var)
+    print(t.round(3).to_string(index=False))
+    print(f"抽样总体内新增淹没估计 {tot:.1f} km²，95% 区间 [{tot - 1.96 * se:.1f}, {tot + 1.96 * se:.1f}]"
+          f"（零命中子层另报单侧上限，合计最多再加 {np.nansum(t.零命中上限km2):.1f} km²）")
+    t.to_csv(SMP / "estimate.csv", index=False, encoding="utf-8-sig")
+
+
+def blank():
+    """导出盲判用空白复核表（不含层别、此前标签和备注），每位复核人复制一份改名为 review_<名字>.csv 填写。"""
+    df = pd.read_csv(SMP / "points.csv")
+    out = pd.DataFrame({"编号": df.编号, "切片": [f"sheet_{(i - 1) // 8 + 1:02d}.png 第{(i - 1) % 8 + 1}行" for i in df.编号],
+                        "参照影像": df.参照, "判读": "", "信心": "", "备注": ""})
+    out.to_csv(SMP / "review_blank.csv", index=False, encoding="utf-8-sig")
+    print("已写出", SMP / "review_blank.csv", len(out), "行")
+
+
+def _kappa(a, b):
+    m = a.isin([0, 1]) & b.isin([0, 1])
+    a, b = a[m].astype(int), b[m].astype(int)
+    if len(a) == 0:
+        return np.nan, 0
+    po = (a == b).mean()
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0, len(a)
+
+
+def merge(apply=False):
+    """合并 review_*.csv：一致性统计、分歧清单；--apply 时把最终判读写回 points.csv 并重新估计。
+    最终判读 = review_merged.csv 中人工填写的"最终"列；未填时取复核人一致的结论；仍有分歧则拒绝 apply。"""
+    df = pd.read_csv(SMP / "points.csv").drop(columns=["Claude初判"], errors="ignore")
+    files = sorted(f for f in glob.glob(str(SMP / "review_*.csv")) if not f.endswith(("_blank.csv", "_merged.csv")))
+    if not files:
+        raise SystemExit("没有找到 outputs/p3/samples/review_<名字>.csv")
+    m = df[["编号", "层名"]].copy()
+    names = []
+    for f in files:
+        nm = f.split("review_")[-1][:-4]
+        r = pd.read_csv(f, encoding="utf-8-sig")[["编号", "判读", "信心", "备注"]]
+        r["判读"] = pd.to_numeric(r["判读"], errors="coerce")
+        bad = r[~r.判读.isin([0, 1, -1])]
+        if len(bad):
+            print(f"[{nm}] 有 {len(bad)} 行未填或不是 1/0/-1：编号 {bad.编号.tolist()[:20]}")
+        m = m.merge(r.rename(columns={"判读": nm, "信心": f"{nm}_信心", "备注": f"{nm}_备注"}), on="编号", how="left")
+        names.append(nm)
+    L = m[names]
+    m["一致"] = L.nunique(axis=1, dropna=True).eq(1) & L.notna().all(axis=1)
+    old = SMP / "review_merged.csv"
+    if old.exists():
+        o = pd.read_csv(old, encoding="utf-8-sig")
+        if "最终" in o:
+            m = m.merge(o[["编号", "最终"]], on="编号", how="left")
+    if "最终" not in m:
+        m["最终"] = np.nan
+    m["最终"] = pd.to_numeric(m["最终"], errors="coerce")
+    m["采用"] = m["最终"].where(m["最终"].isin([0, 1, -1]), L.iloc[:, 0].where(m["一致"]))
+    m.to_csv(old, index=False, encoding="utf-8-sig")
+
+    print(f"复核人：{names}；全部一致 {int(m.一致.sum())}/{len(m)} 点")
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            k, n = _kappa(m[a], m[b])
+            print(f"  {a} vs {b}：Cohen κ = {k:.2f}（n={n}）")
+    for lay, g in m.groupby("层名"):
+        print(f"  {lay}：一致率 {g.一致.mean():.2f}")
+    todo = m[m["采用"].isna()]
+    if len(todo):
+        print(f"\n待讨论 {len(todo)} 点（在 review_merged.csv 的'最终'列填 1/0/-1 后重跑）：")
+        print(todo[["编号"] + names].to_string(index=False))
+    if apply:
+        if len(todo):
+            raise SystemExit("仍有未定的点，未写回。")
+        df["判读"] = df.编号.map(m.set_index("编号")["采用"])
+        df["判读人"] = f"团队 {len(names)} 人独立判读全部点，分歧由第三位队员独立判读（三人多数，见 adjudication.csv）"
+        df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
+        print("\n已写回 points.csv。重新估计：")
+        estimate()
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["sample", "extra", "round2", "estimate", "blank", "merge"])
+    ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--apply", action="store_true")
+    a = ap.parse_args()
+    {"sample": lambda: sample(a.n), "extra": extra, "round2": round2, "estimate": estimate, "blank": blank,
+     "merge": lambda: merge(a.apply)}[a.step]()
+    out = pd.DataFrame({
+        "乡镇": towns, "校正淹没km2": area_c.round(2), "淹没占比r": r.round(4), "等级": [GRADES[i] for i in g0],
+        **{f"P({GRADES[i]})": gp[:, i].round(2) for i in range(4)},
+        "误分概率": (1 - gp.max(1)).round(2),
+        "受淹人口": base["受淹人口"].round(0), "暴露E": E.round(0), "失去服务比例V": V.round(3),
+        "综合风险R": R0.round(3),
+    })
+    out["综合排名"] = (-out["综合风险R"]).rank(method="first").astype(int)
+    out["基线排名(受淹人口)"] = (-out["受淹人口"]).rank(method="first").astype(int)
+    out["排名5%"] = np.percentile(ranks, 5, axis=0).astype(int)
+    out["排名中位"] = np.median(ranks, axis=0).astype(int)
+    out["排名95%"] = np.percentile(ranks, 95, axis=0).astype(int)
+    out["进入前5概率"] = (ranks <= 5).mean(0).round(2)
+    out["通报受灾镇"] = out["乡镇"].isin(OFFICIAL)
+    out = out.sort_values("综合排名")
+    out.to_csv(P4 / "assessment.csv", index=False, encoding="utf-8-sig")
+
+    top5, top6 = set(out.head(5)["乡镇"]), set(out.head(6)["乡镇"])
+    b5 = set(out.sort_values("基线排名(受淹人口)").head(5)["乡镇"])
+    pd.set_option("display.width", 300)
+    print(out.drop(columns=["暴露E"]).to_string(index=False))
+    print(f"\n综合前5 与通报受灾镇交集 {len(top5 & OFFICIAL)}/5：{sorted(top5 & OFFICIAL)}；前5 中非通报镇 {sorted(top5 - OFFICIAL)}；"
+          f"遗漏 {sorted(OFFICIAL - top5)}")
+    print(f"综合前6 交集 {len(top6 & OFFICIAL)}/5；基线（受淹人口）前5 交集 {len(b5 & OFFICIAL)}/5：遗漏 {sorted(OFFICIAL - b5)}")
+    sw = out.assign(换位=out["基线排名(受淹人口)"] - out["综合排名"]).sort_values("换位", key=abs, ascending=False).head(4)
+    print("换位最大：", sw[["乡镇", "基线排名(受淹人口)", "综合排名", "淹没占比r", "失去服务比例V"]].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
+
+
+codex
+旧版 `q4_assess.py` 和生成上游数据的 `q4_impact.py` 都用 `township` 表示“乡镇”，与任务示例中的 `town` 有出入。我会按“沿用旧副本”的要求统一使用 `township`，保持上下游列名一致。
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+from collections import defaultdict,Counter
+import unicodedata,json
+docs,overs,extra=json.loads(\"[[\\\"Problem 3, round 3: a third team member who did not participate in the first two rounds independently\\\\nreviews points where the first two interpreters disagreed and a third opinion was needed.\\\\n\\\\nprepare: Select third-interpreter and majority-of-three decisions from adjudication.csv. Shuffle the\\\\npoints, renumber them 1..n, and render chips in the original format, hiding strata, original IDs and\\\\nprevious labels. Package the chips, blank form and rules in outputs/p3/samples/round3/p3_review_round3.zip.\\\\nOnly round3/key.csv links the two sets of IDs and is excluded from the archive.\\\\napply: Read round3/blank_round3.csv and restore the original IDs. Keep agreed labels. If one interpreter\\\\nwas undecided, use the other''s label. For conflicting labels, the third interpreter breaks the tie.\\\\nWrite adjudication.csv and review_merged.csv (id, final), then run flood.p3_sampling merge --apply and estimate.\\\\nRun: uv run python scripts/p3_round3.py prepare | apply\\\",\\\"Problem 3: sensitivity of same-track change detection to parameter choices (reviewer request).\\\\nCross darkening/brightening thresholds of 2/3/4 dB for confirmed transitions with minimum patch sizes\\\\nof 0.25/0.5/1 ha. Report gain G, loss L, net gain G-L, and uncertain transition area. Use 310 labeled\\\\npoints with stratified design weights to estimate user''s and producer''s accuracy for G and its mapped\\\\narea within the sampling frame at each setting. Other steps reuse flood/change_lt1b.py unchanged.\\\\nRun: uv run python scripts/p3_cd_sens.py   Output: outputs/p3/cd_sensitivity.csv\\\",\\\"Problem 4: joint sensitivity to facility weights and the coefficient for increased travel time to care.\\\\nCheck the paper''s claim that the top six are unchanged across all 12 combinations of facility weights\\\\n{0, 25, 50, 100} and equation (7) coefficients {0, 0.5, 1}. Report each top six for comparison with the baseline.\\\\nRun: uv run python scripts/p4_weight_check.py\\\",\\\"Problem 5 supplementary experiments (reviewer request). Data, scenarios and solver match flood/q5_rescue.py. Default K = 30.\\\\n\\\\n1. Strategy A'' uses no remote sensing: demand is 30% of the population of all villages within 500 m of a river,\\\\n   with intact roads. Evaluate A'' on 20 holdout scenarios alongside the original A, which restricts demand to\\\\n   villages identified by remote sensing and scales it to the same total.\\\\n2. Shelter failure: close Yunbiao No. 2 Junior High School in all holdouts. All three strategies selected it,\\\\n   and later reports indicated nearly 5 m of flooding. (a) Keep other sites fixed and reallocate in stage two.\\\\n   (b) Reoptimize stage-one siting under strategy C with the school excluded to assess possible substitutes.\\\\n3. Unsheltered penalty: solve B and C with W_U = 1e3 and 1e5 (baseline 1e4). Report mean unsheltered\\\\n   population and mean evacuation time on the holdouts.\\\\n4. Use the Problem 4 assessment in both stages of strategy C+R. Multiply each village''s unsheltered penalty\\\\n   by 1 + R_town / max R using township composite risk from outputs/p4/assessment.csv. Compare C+R with\\\\n   equal-weight C on unsheltered population overall and in the six highest-risk townships.\\\\nRun: uv run python scripts/p5_extra.py [--K 30] [--part 1,2,3]   Output: outputs/p5/extra_K30/\\\",\\\"Correct the 3 x 3 scenario matrix in paper/figs/schem_p5.png for Problem 5 (reviewer request).\\\\nThe original showed flood extent increasing across columns and no water in the contracted row.\\\\nUse the three original thumbnail sizes to keep extent constant within each row (contracted < base < expanded).\\\\nVary only the road closure threshold across columns. Mark closed segments with red crosses,\\\\nwith more closures at 50 m than at 100 m or 200 m, in that order.\\\\nBack up the original as paper/figs/schem_p5_orig.png on the first run only.\\\\nRun: uv run python scripts/fix_schem_p5.py\\\"],[{\\\"3080\\\":\\\"\\\",\\\"3524\\\":\\\" (one-sided upper bounds for zero-hit substrata sum to at most \\\",\\\"3624\\\":\\\"\\\",\\\"4492\\\":\\\"\\\\\\\\nPending review: \\\",\\\"4499\\\":\\\" points (fill ''final'' in review_merged.csv with 1/0/-1 and rerun):\\\",\\\"4571\\\":\\\"\\\",\\\"4578\\\":\\\" team members independently labeled all points. A third team member independently reviewed disagreements (majority of three; see adjudication.csv).\\\"},{\\\"817\\\":\\\"# Area error scales the flooded population only; facility counts stay fixed.\\\",\\\"1267\\\":\\\"; unreported towns in the top five: \\\",\\\"1280\\\":\\\"missed \\\"},{\\\"2397\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay.\\\\n    Return y and per-scenario results. wu scales the unsheltered penalty per village (default 1; supplementary\\\\n    experiments use Problem 4 township risk). umask selects villages for a separate unsheltered count.\\\\\\\"\\\\\\\"\\\\\\\"\\\"},{\\\"74\\\":\\\"\\\\\\\"p3_sample_review_guide.md\\\\\\\"\\\",\\\"117\\\":\\\"\\\\\\\"third interpreter|majority of three\\\\\\\"\\\",\\\"334\\\":\\\".png row \\\",\\\"346\\\":\\\"\\\",\\\"426\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"432\\\":\\\"\\\\\\\"# Problem 3 round-three review instructions\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"435\\\":\\\"Review \\\",\\\"442\\\":\\\" points, starting with r3_sheet_01.png. Each sheet has 8 rows. Find ID n on sheet (n-1)//8+1, row (n-1)%8+1.\\\\\\\\n\\\",\\\"445\\\":\\\"\\\\\\\"The points are shuffled, with strata and previous labels hidden. Work independently of the other two interpreters.\\\\\\\\n\\\\\\\"\\\",\\\"447\\\":\\\"\\\\\\\"Follow the rules below. In blank_round3.csv, enter 1/0/-1 under ''label'' and high/low under ''confidence''. Add a note for low confidence or -1.\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"461\\\":\\\"\\\\\\\"p3_review_round3.zip\\\\\\\"\\\",\\\"501\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"528\\\":\\\" points; archive: \\\",\\\"787\\\":\\\"\\\\\\\"agree\\\\\\\"\\\",\\\"816\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"845\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"866\\\":\\\"\\\\\\\"conflicting labels, third interpreter decided (majority of three)\\\\\\\"\\\",\\\"881\\\":\\\"\\\\\\\"conflicting labels, third interpreter undecidable\\\\\\\"\\\",\\\"896\\\":\\\"\\\\\\\"both undecidable, third interpreter label used\\\\\\\"\\\",\\\"911\\\":\\\"\\\\\\\"all three undecidable\\\\\\\"\\\",\\\"1058\\\":\\\"\\\\\\\"Original IDs missing a round-three label:\\\\\\\"\\\"},{\\\"348\\\":\\\"# As in flood.p3_sampling.estimate, design weight = (sub)stratum area / valid sample count.\\\"},{\\\"283\\\":\\\"\\\\\\\"Baseline top six:\\\\\\\"\\\"},{\\\"1334\\\":\\\") total demand \\\",\\\"1344\\\":\\\", villages with demand \\\",\\\"1356\\\":\\\", solver status \\\",\\\"1532\\\":\\\"\\\\\\\"A original (RS demand villages, matched total)\\\\\\\"\\\",\\\"1541\\\":\\\"\\\\\\\"A'' no-RS (countywide river proximity prior)\\\\\\\"\\\",\\\"1655\\\":\\\"C outperforms \\\",\\\"1659\\\":\\\" in scenarios: \\\",\\\"1687\\\":\\\"\\\\\\\"Sites selected by A'':\\\\\\\"\\\",\\\"1727\\\":\\\"\\\\\\\"Yunbiao Town No. 2 Junior High School\\\\\\\"\\\",\\\"1733\\\":\\\"\\\\\\\"Yunbiao No. 2 candidates:\\\\\\\"\\\",\\\"1745\\\":\\\"\\\\\\\"Selected by B/C:\\\\\\\"\\\",\\\"1818\\\":\\\"\\\\\\\"C fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1845\\\":\\\"\\\\\\\"B fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1886\\\":\\\"\\\\\\\"C reoptimized with Yunbiao No. 2 excluded\\\\\\\"\\\",\\\"1941\\\":\\\"\\\\\\\"Sites added after exclusion:\\\\\\\"\\\",\\\"1968\\\":\\\"\\\\\\\"Sites replaced:\\\\\\\"\\\",\\\"2443\\\":\\\"\\\\\\\"C equal weights\\\\\\\"\\\",\\\"2456\\\":\\\"\\\\\\\"C+R risk weights\\\\\\\"\\\",\\\"2551\\\":\\\"\\\\\\\"Top six townships:\\\\\\\"\\\",\\\"2558\\\":\\\"\\\\\\\"Demand villages in the top six:\\\\\\\"\\\",\\\"2588\\\":\\\"\\\\\\\"C+R site changes relative to C: +\\\\\\\"\\\"},{\\\"91\\\":\\\"# Left x-coordinate of each thumbnail column\\\",\\\"102\\\":\\\"# Top y-coordinate of each row (base / expanded / contracted)\\\",\\\"115\\\":\\\"# Frame width and height; replace only the interior to preserve borders and connectors\\\",\\\"215\\\":\\\"# Closure marks relative to the top-left corner: road-river crossings, junction and lower road\\\"}],{\\\"编号\\\":\\\"id\\\",\\\"层名\\\":\\\"stratum_name\\\",\\\"新编号\\\":\\\"new_id\\\",\\\"原编号\\\":\\\"original_id\\\",\\\"依据\\\":\\\"basis\\\",\\\"未安置_掩膜村\\\":\\\"unsheltered_masked_villages\\\",\\\"前六镇平均未安置\\\":\\\"mean_unsheltered_top6\\\",\\\"阈值dB\\\":\\\"threshold_dB\\\",\\\"最小斑块ha\\\":\\\"min_patch_ha\\\",\\\"新增G\\\":\\\"gain_G\\\",\\\"退水L\\\":\\\"loss_L\\\",\\\"净增\\\":\\\"net_gain\\\",\\\"不确定翻转\\\":\\\"uncertain_transition\\\",\\\"用户精度\\\":\\\"user_accuracy\\\",\\\"生产者精度\\\":\\\"producer_accuracy\\\",\\\"框内制图G\\\":\\\"mapped_G_in_frame\\\"}]\")
+D=defaultdict(Counter)
+for f in files[:3]:
+ a,m=align(f)
+ for i,x in enumerate(a):
+  if cj(x.string) and i in m:
+   if x.type==t.NAME:D[x.string][m[i]]+=1
+   if x.type==t.STRING and x.string.startswith(''\"'') and not x.string.startswith(''\"\"\"''):D[ast.literal_eval(x.string)][ast.literal_eval(m[i])]+=1
+d={k:v.most_common(1)[0][0] for k,v in D.items()}|extra
+prepared={}
+for j,f in enumerate(files):
+ s=read(f)
+ a,m=align(f) if j<3 else (toks(s),{})
+ offsets=[0]
+ for line in s.splitlines(True): offsets.append(offsets[-1]+len(line))
+ edits=[]
+ for i,x in enumerate(a):
+  v=x.string
+  if str(i) in overs[j]:w=overs[j][str(i)]
+  elif j>=3 and i==0:w=''\"\"\"''+docs[j-3]+''\\n\"\"\"''
+  elif not cj(v):
+   if x.type==t.FSTRING_MIDDLE and re.search(''[，；：（）]'',v):w=v.translate(str.maketrans({''，'':'', '',''；'':''; '',''：'':'': '',''（'':'' ('',''）'':'')''}))
+   else:continue
+  elif x.type==t.NAME:w=d[v]
+  elif x.type==t.STRING and not v.startswith(''\"\"\"'') and ast.literal_eval(v) in d:
+   w=json.dumps(d[ast.literal_eval(v)],ensure_ascii=False)
+  elif i in m:w=m[i]
+  else:raise ValueError((f,i,v))
+  if ''Written back to points.csv (initial labels'' in w:w=''\"\\\\nWritten back to points.csv. Re-estimating:\"''
+  if j==0 and i==0:w=w.replace(''area calibration.'', ''newly flooded area estimation and confidence intervals.'')
+  if j==1 and i==0:w=w.replace(''conservative township multiplicative error lognormal(sigma=0.3).'',''township multiplicative error lognormal(-sigma"'^2/2, sigma=0.3), with mean 1 and a conservative'"\\n   spread because township accuracy was not validated separately.'')
+  edits.append((offsets[x.start[0]-1]+x.start[1],offsets[x.end[0]-1]+x.end[1],w))
+ out=s
+ for lo,hi,w in reversed(edits):out=out[:lo]+w+out[hi:]
+ assert not any(''CJK'' in unicodedata.name(c,'''') or 0x3000<=ord(c)<=0x303f or 0xff00<=ord(c)<=0xffef for c in out),[(c,unicodedata.name(c,'''')) for c in set(out) if ord(c)>127]
+ compile(out,f,''exec'')
+ prepared[f]=out
+ print(f,len(edits))
+'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 2466ms:
+flood/p3_sampling.py 192
+flood/q4_assess.py 76
+flood/q5_rescue.py 93
+scripts/p3_round3.py 59
+scripts/p3_cd_sens.py 23
+scripts/p4_weight_check.py 15
+scripts/p5_extra.py 52
+scripts/fix_schem_p5.py 5
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+from collections import defaultdict,Counter
+import unicodedata,json
+docs,overs,extra=json.loads(\"[[\\\"Problem 3, round 3: a third team member who did not participate in the first two rounds independently\\\\nreviews points where the first two interpreters disagreed and a third opinion was needed.\\\\n\\\\nprepare: Select third-interpreter and majority-of-three decisions from adjudication.csv. Shuffle the\\\\npoints, renumber them 1..n, and render chips in the original format, hiding strata, original IDs and\\\\nprevious labels. Package the chips, blank form and rules in outputs/p3/samples/round3/p3_review_round3.zip.\\\\nOnly round3/key.csv links the two sets of IDs and is excluded from the archive.\\\\napply: Read round3/blank_round3.csv and restore the original IDs. Keep agreed labels. If one interpreter\\\\nwas undecided, use the other''s label. For conflicting labels, the third interpreter breaks the tie.\\\\nWrite adjudication.csv and review_merged.csv (id, final), then run flood.p3_sampling merge --apply and estimate.\\\\nRun: uv run python scripts/p3_round3.py prepare | apply\\\",\\\"Problem 3: sensitivity of same-track change detection to parameter choices (reviewer request).\\\\nCross darkening/brightening thresholds of 2/3/4 dB for confirmed transitions with minimum patch sizes\\\\nof 0.25/0.5/1 ha. Report gain G, loss L, net gain G-L, and uncertain transition area. Use 310 labeled\\\\npoints with stratified design weights to estimate user''s and producer''s accuracy for G and its mapped\\\\narea within the sampling frame at each setting. Other steps reuse flood/change_lt1b.py unchanged.\\\\nRun: uv run python scripts/p3_cd_sens.py   Output: outputs/p3/cd_sensitivity.csv\\\",\\\"Problem 4: joint sensitivity to facility weights and the coefficient for increased travel time to care.\\\\nCheck the paper''s claim that the top six are unchanged across all 12 combinations of facility weights\\\\n{0, 25, 50, 100} and equation (7) coefficients {0, 0.5, 1}. Report each top six for comparison with the baseline.\\\\nRun: uv run python scripts/p4_weight_check.py\\\",\\\"Problem 5 supplementary experiments (reviewer request). Data, scenarios and solver match flood/q5_rescue.py. Default K = 30.\\\\n\\\\n1. Strategy A'' uses no remote sensing: demand is 30% of the population of all villages within 500 m of a river,\\\\n   with intact roads. Evaluate A'' on 20 holdout scenarios alongside the original A, which restricts demand to\\\\n   villages identified by remote sensing and scales it to the same total.\\\\n2. Shelter failure: close Yunbiao No. 2 Junior High School in all holdouts. All three strategies selected it,\\\\n   and later reports indicated nearly 5 m of flooding. (a) Keep other sites fixed and reallocate in stage two.\\\\n   (b) Reoptimize stage-one siting under strategy C with the school excluded to assess possible substitutes.\\\\n3. Unsheltered penalty: solve B and C with W_U = 1e3 and 1e5 (baseline 1e4). Report mean unsheltered\\\\n   population and mean evacuation time on the holdouts.\\\\n4. Use the Problem 4 assessment in both stages of strategy C+R. Multiply each village''s unsheltered penalty\\\\n   by 1 + R_town / max R using township composite risk from outputs/p4/assessment.csv. Compare C+R with\\\\n   equal-weight C on unsheltered population overall and in the six highest-risk townships.\\\\nRun: uv run python scripts/p5_extra.py [--K 30] [--part 1,2,3]   Output: outputs/p5/extra_K30/\\\",\\\"Correct the 3 x 3 scenario matrix in paper/figs/schem_p5.png for Problem 5 (reviewer request).\\\\nThe original showed flood extent increasing across columns and no water in the contracted row.\\\\nUse the three original thumbnail sizes to keep extent constant within each row (contracted < base < expanded).\\\\nVary only the road closure threshold across columns. Mark closed segments with red crosses,\\\\nwith more closures at 50 m than at 100 m or 200 m, in that order.\\\\nBack up the original as paper/figs/schem_p5_orig.png on the first run only.\\\\nRun: uv run python scripts/fix_schem_p5.py\\\"],[{\\\"3080\\\":\\\"\\\",\\\"3524\\\":\\\" (one-sided upper bounds for zero-hit substrata sum to at most \\\",\\\"3624\\\":\\\"\\\",\\\"4492\\\":\\\"\\\\\\\\nPending review: \\\",\\\"4499\\\":\\\" points (fill ''final'' in review_merged.csv with 1/0/-1 and rerun):\\\",\\\"4571\\\":\\\"\\\",\\\"4578\\\":\\\" team members independently labeled all points. A third team member independently reviewed disagreements (majority of three; see adjudication.csv).\\\"},{\\\"817\\\":\\\"# Area error scales the flooded population only; facility counts stay fixed.\\\",\\\"1267\\\":\\\"; unreported towns in the top five: \\\",\\\"1280\\\":\\\"missed \\\"},{\\\"2397\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay.\\\\n    Return y and per-scenario results. wu scales the unsheltered penalty per village (default 1; supplementary\\\\n    experiments use Problem 4 township risk). umask selects villages for a separate unsheltered count.\\\\\\\"\\\\\\\"\\\\\\\"\\\"},{\\\"74\\\":\\\"\\\\\\\"p3_sample_review_guide.md\\\\\\\"\\\",\\\"117\\\":\\\"\\\\\\\"third interpreter|majority of three\\\\\\\"\\\",\\\"334\\\":\\\".png row \\\",\\\"346\\\":\\\"\\\",\\\"426\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"432\\\":\\\"\\\\\\\"# Problem 3 round-three review instructions\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"435\\\":\\\"Review \\\",\\\"442\\\":\\\" points, starting with r3_sheet_01.png. Each sheet has 8 rows. Find ID n on sheet (n-1)//8+1, row (n-1)%8+1.\\\\\\\\n\\\",\\\"445\\\":\\\"\\\\\\\"The points are shuffled, with strata and previous labels hidden. Work independently of the other two interpreters.\\\\\\\\n\\\\\\\"\\\",\\\"447\\\":\\\"\\\\\\\"Follow the rules below. In blank_round3.csv, enter 1/0/-1 under ''label'' and high/low under ''confidence''. Add a note for low confidence or -1.\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"461\\\":\\\"\\\\\\\"p3_review_round3.zip\\\\\\\"\\\",\\\"501\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"528\\\":\\\" points; archive: \\\",\\\"787\\\":\\\"\\\\\\\"agree\\\\\\\"\\\",\\\"816\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"845\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"866\\\":\\\"\\\\\\\"conflicting labels, third interpreter decided (majority of three)\\\\\\\"\\\",\\\"881\\\":\\\"\\\\\\\"conflicting labels, third interpreter undecidable\\\\\\\"\\\",\\\"896\\\":\\\"\\\\\\\"both undecidable, third interpreter label used\\\\\\\"\\\",\\\"911\\\":\\\"\\\\\\\"all three undecidable\\\\\\\"\\\",\\\"1058\\\":\\\"\\\\\\\"Original IDs missing a round-three label:\\\\\\\"\\\"},{\\\"348\\\":\\\"# As in flood.p3_sampling.estimate, design weight = (sub)stratum area / valid sample count.\\\"},{\\\"283\\\":\\\"\\\\\\\"Baseline top six:\\\\\\\"\\\"},{\\\"1334\\\":\\\") total demand \\\",\\\"1344\\\":\\\", villages with demand \\\",\\\"1356\\\":\\\", solver status \\\",\\\"1532\\\":\\\"\\\\\\\"A original (RS demand villages, matched total)\\\\\\\"\\\",\\\"1541\\\":\\\"\\\\\\\"A'' no-RS (countywide river proximity prior)\\\\\\\"\\\",\\\"1655\\\":\\\"C outperforms \\\",\\\"1659\\\":\\\" in scenarios: \\\",\\\"1687\\\":\\\"\\\\\\\"Sites selected by A'':\\\\\\\"\\\",\\\"1727\\\":\\\"\\\\\\\"Yunbiao Town No. 2 Junior High School\\\\\\\"\\\",\\\"1733\\\":\\\"\\\\\\\"Yunbiao No. 2 candidates:\\\\\\\"\\\",\\\"1745\\\":\\\"\\\\\\\"Selected by B/C:\\\\\\\"\\\",\\\"1818\\\":\\\"\\\\\\\"C fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1845\\\":\\\"\\\\\\\"B fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1886\\\":\\\"\\\\\\\"C reoptimized with Yunbiao No. 2 excluded\\\\\\\"\\\",\\\"1941\\\":\\\"\\\\\\\"Sites added after exclusion:\\\\\\\"\\\",\\\"1968\\\":\\\"\\\\\\\"Sites replaced:\\\\\\\"\\\",\\\"2443\\\":\\\"\\\\\\\"C equal weights\\\\\\\"\\\",\\\"2456\\\":\\\"\\\\\\\"C+R risk weights\\\\\\\"\\\",\\\"2551\\\":\\\"\\\\\\\"Top six townships:\\\\\\\"\\\",\\\"2558\\\":\\\"\\\\\\\"Demand villages in the top six:\\\\\\\"\\\",\\\"2588\\\":\\\"\\\\\\\"C+R site changes relative to C: +\\\\\\\"\\\"},{\\\"91\\\":\\\"# Left x-coordinate of each thumbnail column\\\",\\\"102\\\":\\\"# Top y-coordinate of each row (base / expanded / contracted)\\\",\\\"115\\\":\\\"# Frame width and height; replace only the interior to preserve borders and connectors\\\",\\\"215\\\":\\\"# Closure marks relative to the top-left corner: road-river crossings, junction and lower road\\\"}],{\\\"编号\\\":\\\"id\\\",\\\"层名\\\":\\\"stratum_name\\\",\\\"新编号\\\":\\\"new_id\\\",\\\"原编号\\\":\\\"original_id\\\",\\\"依据\\\":\\\"basis\\\",\\\"未安置_掩膜村\\\":\\\"unsheltered_masked_villages\\\",\\\"前六镇平均未安置\\\":\\\"mean_unsheltered_top6\\\",\\\"阈值dB\\\":\\\"threshold_dB\\\",\\\"最小斑块ha\\\":\\\"min_patch_ha\\\",\\\"新增G\\\":\\\"gain_G\\\",\\\"退水L\\\":\\\"loss_L\\\",\\\"净增\\\":\\\"net_gain\\\",\\\"不确定翻转\\\":\\\"uncertain_transition\\\",\\\"用户精度\\\":\\\"user_accuracy\\\",\\\"生产者精度\\\":\\\"producer_accuracy\\\",\\\"框内制图G\\\":\\\"mapped_G_in_frame\\\"}]\")
+D=defaultdict(Counter)
+for f in files[:3]:
+ a,m=align(f)
+ for i,x in enumerate(a):
+  if cj(x.string) and i in m:
+   if x.type==t.NAME:D[x.string][m[i]]+=1
+   if x.type==t.STRING and x.string.startswith(''\"'') and not x.string.startswith(''\"\"\"''):D[ast.literal_eval(x.string)][ast.literal_eval(m[i])]+=1
+d={k:v.most_common(1)[0][0] for k,v in D.items()}|extra
+prepared={}
+for j,f in enumerate(files):
+ s=read(f)
+ a,m=align(f) if j<3 else (toks(s),{})
+ offsets=[0]
+ for line in s.splitlines(True): offsets.append(offsets[-1]+len(line))
+ edits=[]
+ for i,x in enumerate(a):
+  v=x.string
+  if str(i) in overs[j]:w=overs[j][str(i)]
+  elif j>=3 and i==0:w=''\"\"\"''+docs[j-3]+''\\n\"\"\"''
+  elif not cj(v):
+   if x.type==t.FSTRING_MIDDLE and re.search(''[，；：（）]'',v):w=v.translate(str.maketrans({''，'':'', '',''；'':''; '',''：'':'': '',''（'':'' ('',''）'':'')''}))
+   else:continue
+  elif x.type==t.NAME:w=d[v]
+  elif x.type==t.STRING and not v.startswith(''\"\"\"'') and ast.literal_eval(v) in d:
+   w=json.dumps(d[ast.literal_eval(v)],ensure_ascii=False)
+  elif i in m:w=m[i]
+  else:raise ValueError((f,i,v))
+  if ''Written back to points.csv (initial labels'' in w:w=''\"\\\\nWritten back to points.csv. Re-estimating:\"''
+  if j==0 and i==0:w=w.replace(''area calibration.'', ''newly flooded area estimation and confidence intervals.'')
+  if j==1 and i==0:w=w.replace(''conservative township multiplicative error lognormal(sigma=0.3).'',''township multiplicative error lognormal(-sigma"'^2/2, sigma=0.3), with mean 1 and a conservative'"\\n   spread because township accuracy was not validated separately.'')
+  edits.append((offsets[x.start[0]-1]+x.start[1],offsets[x.end[0]-1]+x.end[1],w))
+ out=s
+ for lo,hi,w in reversed(edits):out=out[:lo]+w+out[hi:]
+ assert not any(''CJK'' in unicodedata.name(c,'''') or 0x3000<=ord(c)<=0x303f or 0xff00<=ord(c)<=0xffef for c in out),[(c,unicodedata.name(c,'''')) for c in set(out) if ord(c)>127]
+ compile(out,f,''exec'')
+ prepared[f]=out
+ print(f,len(edits))
+print({k:d[k] for k in [''行'',''列'',''层'',''层名'',''参照'',''编号'',''一致'',''未安置'',''最终'']})
+for f,out in prepared.items():
+ for l in out.splitlines():
+  if (''print(f'' in l or ''rr, cc, y'' in l or ''reviewer\"]'' in l or ''one-sided upper'' in l or ''team members'' in l): print(l)'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 2391ms:
+flood/p3_sampling.py 192
+flood/q4_assess.py 76
+flood/q5_rescue.py 93
+scripts/p3_round3.py 59
+scripts/p3_cd_sens.py 23
+scripts/p4_weight_check.py 15
+scripts/p5_extra.py 52
+scripts/fix_schem_p5.py 5
+{'行': 'row', '列': 'col', '层': 'stratum', '层名': 'stratum_name', '参照': 'ref', '编号': 'id', '一致': 'agreed', '未安置': 'unsheltered', '最终': 'final'}
+    print(f"New inundation in the sampling frame: {tot:.1f} km2, 95% CI [{tot - 1.96 * se:.1f}, {tot + 1.96 * se:.1f}]"
+          f" (one-sided upper bounds for zero-hit substrata sum to at most {np.nansum(t.zero_hit_upper_km2):.1f} km²)")
+            print(f"[{nm}] {len(bad)} rows missing or not in 1/0/-1: ids {bad.id.tolist()[:20]}")
+    print(f"Reviewers: {names}; unanimous {int(m.agreed.sum())}/{len(m)} points")
+            print(f"  {a} vs {b}: Cohen κ = {k:.2f} (n={n})")
+        print(f"  {lay}: agreement {g.agreed.mean():.2f}")
+        print(f"\nPending review: {len(todo)} points (fill 'final' in review_merged.csv with 1/0/-1 and rerun):")
+        df["reviewer"] = f"{len(names)} team members independently labeled all points. A third team member independently reviewed disagreements (majority of three; see adjudication.csv)."
+    print(f"\nComposite top-5 overlap with reported towns {len(top5 & OFFICIAL)}/5: {sorted(top5 & OFFICIAL)}; unreported towns in the top five: {sorted(top5 - OFFICIAL)}; "
+    print(f"Composite top-6 overlap {len(top6 & OFFICIAL)}/5; baseline (flooded pop) top-5 overlap {len(b5 & OFFICIAL)}/5: missed {sorted(OFFICIAL - b5)}")
+    print(f"Demand villages: {len(act)}; candidate shelters: {len(S)}; optimization scenario demands (persons):",
+    print(f"{len(df)} points; archive: {zp} ({zp.stat().st_size / 1e6:.1f} MB)")
+    rr, cc, y, w = pts["row"].values, pts["col"].values, pts["label"].values.astype(float), pts["w"].values
+        print(f"w={w:>3} c={c:<3} top6={order[:6]} set={sorted(order[:6])}")
+    print(f"A({'free' if free else 'matched'}) total demand {dA.sum():.0f}, villages with demand {(dA > 0.5).sum()}, solver status {st}")
+                print(f"C outperforms {a} in scenarios: {(piv['C'] < piv[a] - 0.5).sum()}/20")
+            print(f"W_U={wu:g}\n", s.to_string())
+
+exec
+"D:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'
+D:/dev/python/python.exe -X utf8 -c 'import tokenize as t,io,re,difflib,ast
+from pathlib import Path
+P=Path(''paper/code_en'')
+files=''flood/p3_sampling.py flood/q4_assess.py flood/q5_rescue.py scripts/p3_round3.py scripts/p3_cd_sens.py scripts/p4_weight_check.py scripts/p5_extra.py scripts/fix_schem_p5.py''.split()
+def read(f):return Path(f).read_text(encoding=''utf-8'')
+def toks(s):return list(t.generate_tokens(io.StringIO(s).readline))
+def cj(s):return bool(re.search(r''[\\u3400-\\u9fff]'',s))
+def sig(x):return (x.type, ''*'' if x.type in (t.STRING,t.COMMENT,t.NAME,getattr(t,''FSTRING_MIDDLE'',-1)) else x.string.strip())
+def align(f):
+ a,b=map(toks,(read(f),read(P/f)))
+ m={}
+ for i,j,n in difflib.SequenceMatcher(None,list(map(sig,a)),list(map(sig,b)),autojunk=False).get_matching_blocks():
+  for k in range(n):m[i+k]=b[j+k].string
+ return a,m
+from collections import defaultdict,Counter
+import unicodedata,json
+docs,overs,extra=json.loads(\"[[\\\"Problem 3, round 3: a third team member who did not participate in the first two rounds independently\\\\nreviews points where the first two interpreters disagreed and a third opinion was needed.\\\\n\\\\nprepare: Select third-interpreter and majority-of-three decisions from adjudication.csv. Shuffle the\\\\npoints, renumber them 1..n, and render chips in the original format, hiding strata, original IDs and\\\\nprevious labels. Package the chips, blank form and rules in outputs/p3/samples/round3/p3_review_round3.zip.\\\\nOnly round3/key.csv links the two sets of IDs and is excluded from the archive.\\\\napply: Read round3/blank_round3.csv and restore the original IDs. Keep agreed labels. If one interpreter\\\\nwas undecided, use the other''s label. For conflicting labels, the third interpreter breaks the tie.\\\\nWrite adjudication.csv and review_merged.csv (id, final), then run flood.p3_sampling merge --apply and estimate.\\\\nRun: uv run python scripts/p3_round3.py prepare | apply\\\",\\\"Problem 3: sensitivity of same-track change detection to parameter choices (reviewer request).\\\\nCross darkening/brightening thresholds of 2/3/4 dB for confirmed transitions with minimum patch sizes\\\\nof 0.25/0.5/1 ha. Report gain G, loss L, net gain G-L, and uncertain transition area. Use 310 labeled\\\\npoints with stratified design weights to estimate user''s and producer''s accuracy for G and its mapped\\\\narea within the sampling frame at each setting. Other steps reuse flood/change_lt1b.py unchanged.\\\\nRun: uv run python scripts/p3_cd_sens.py   Output: outputs/p3/cd_sensitivity.csv\\\",\\\"Problem 4: joint sensitivity to facility weights and the coefficient for increased travel time to care.\\\\nCheck the paper''s claim that the top six are unchanged across all 12 combinations of facility weights\\\\n{0, 25, 50, 100} and equation (7) coefficients {0, 0.5, 1}. Report each top six for comparison with the baseline.\\\\nRun: uv run python scripts/p4_weight_check.py\\\",\\\"Problem 5 supplementary experiments (reviewer request). Data, scenarios and solver match flood/q5_rescue.py. Default K = 30.\\\\n\\\\n1. Strategy A'' uses no remote sensing: demand is 30% of the population of all villages within 500 m of a river,\\\\n   with intact roads. Evaluate A'' on 20 holdout scenarios alongside the original A, which restricts demand to\\\\n   villages identified by remote sensing and scales it to the same total.\\\\n2. Shelter failure: close Yunbiao No. 2 Junior High School in all holdouts. All three strategies selected it,\\\\n   and later reports indicated nearly 5 m of flooding. (a) Keep other sites fixed and reallocate in stage two.\\\\n   (b) Reoptimize stage-one siting under strategy C with the school excluded to assess possible substitutes.\\\\n3. Unsheltered penalty: solve B and C with W_U = 1e3 and 1e5 (baseline 1e4). Report mean unsheltered\\\\n   population and mean evacuation time on the holdouts.\\\\n4. Use the Problem 4 assessment in both stages of strategy C+R. Multiply each village''s unsheltered penalty\\\\n   by 1 + R_town / max R using township composite risk from outputs/p4/assessment.csv. Compare C+R with\\\\n   equal-weight C on unsheltered population overall and in the six highest-risk townships.\\\\nRun: uv run python scripts/p5_extra.py [--K 30] [--part 1,2,3]   Output: outputs/p5/extra_K30/\\\",\\\"Correct the 3 x 3 scenario matrix in paper/figs/schem_p5.png for Problem 5 (reviewer request).\\\\nThe original showed flood extent increasing across columns and no water in the contracted row.\\\\nUse the three original thumbnail sizes to keep extent constant within each row (contracted < base < expanded).\\\\nVary only the road closure threshold across columns. Mark closed segments with red crosses,\\\\nwith more closures at 50 m than at 100 m or 200 m, in that order.\\\\nBack up the original as paper/figs/schem_p5_orig.png on the first run only.\\\\nRun: uv run python scripts/fix_schem_p5.py\\\"],[{\\\"3080\\\":\\\"\\\",\\\"3524\\\":\\\" (one-sided upper bounds for zero-hit substrata sum to at most \\\",\\\"3624\\\":\\\"\\\",\\\"4492\\\":\\\"\\\\\\\\nPending review: \\\",\\\"4499\\\":\\\" points (fill ''final'' in review_merged.csv with 1/0/-1 and rerun):\\\",\\\"4571\\\":\\\"\\\",\\\"4578\\\":\\\" team members independently labeled all points. A third team member independently reviewed disagreements (majority of three; see adjudication.csv).\\\"},{\\\"817\\\":\\\"# Area error scales the flooded population only; facility counts stay fixed.\\\",\\\"1267\\\":\\\"; unreported towns in the top five: \\\",\\\"1280\\\":\\\"missed \\\"},{\\\"2397\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"scen: list of (p, d[i], T[i,j], avail[j]); bj[i]: candidate shelters reachable from village i by boat relay.\\\\n    Return y and per-scenario results. wu scales the unsheltered penalty per village (default 1; supplementary\\\\n    experiments use Problem 4 township risk). umask selects villages for a separate unsheltered count.\\\\\\\"\\\\\\\"\\\\\\\"\\\"},{\\\"74\\\":\\\"\\\\\\\"p3_sample_review_guide.md\\\\\\\"\\\",\\\"117\\\":\\\"\\\\\\\"third interpreter|majority of three\\\\\\\"\\\",\\\"334\\\":\\\".png row \\\",\\\"346\\\":\\\"\\\",\\\"426\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"432\\\":\\\"\\\\\\\"# Problem 3 round-three review instructions\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"435\\\":\\\"Review \\\",\\\"442\\\":\\\" points, starting with r3_sheet_01.png. Each sheet has 8 rows. Find ID n on sheet (n-1)//8+1, row (n-1)%8+1.\\\\\\\\n\\\",\\\"445\\\":\\\"\\\\\\\"The points are shuffled, with strata and previous labels hidden. Work independently of the other two interpreters.\\\\\\\\n\\\\\\\"\\\",\\\"447\\\":\\\"\\\\\\\"Follow the rules below. In blank_round3.csv, enter 1/0/-1 under ''label'' and high/low under ''confidence''. Add a note for low confidence or -1.\\\\\\\\n\\\\\\\\n\\\\\\\"\\\",\\\"461\\\":\\\"\\\\\\\"p3_review_round3.zip\\\\\\\"\\\",\\\"501\\\":\\\"\\\\\\\"review_instructions.md\\\\\\\"\\\",\\\"528\\\":\\\" points; archive: \\\",\\\"787\\\":\\\"\\\\\\\"agree\\\\\\\"\\\",\\\"816\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"845\\\":\\\"\\\\\\\"one undecidable, other label used\\\\\\\"\\\",\\\"866\\\":\\\"\\\\\\\"conflicting labels, third interpreter decided (majority of three)\\\\\\\"\\\",\\\"881\\\":\\\"\\\\\\\"conflicting labels, third interpreter undecidable\\\\\\\"\\\",\\\"896\\\":\\\"\\\\\\\"both undecidable, third interpreter label used\\\\\\\"\\\",\\\"911\\\":\\\"\\\\\\\"all three undecidable\\\\\\\"\\\",\\\"1058\\\":\\\"\\\\\\\"Original IDs missing a round-three label:\\\\\\\"\\\"},{\\\"348\\\":\\\"# As in flood.p3_sampling.estimate, design weight = (sub)stratum area / valid sample count.\\\"},{\\\"283\\\":\\\"\\\\\\\"Baseline top six:\\\\\\\"\\\"},{\\\"1334\\\":\\\") total demand \\\",\\\"1344\\\":\\\", villages with demand \\\",\\\"1356\\\":\\\", solver status \\\",\\\"1532\\\":\\\"\\\\\\\"A original (RS demand villages, matched total)\\\\\\\"\\\",\\\"1541\\\":\\\"\\\\\\\"A'' no-RS (countywide river proximity prior)\\\\\\\"\\\",\\\"1655\\\":\\\"C outperforms \\\",\\\"1659\\\":\\\" in scenarios: \\\",\\\"1687\\\":\\\"\\\\\\\"Sites selected by A'':\\\\\\\"\\\",\\\"1727\\\":\\\"\\\\\\\"Yunbiao Town No. 2 Junior High School\\\\\\\"\\\",\\\"1733\\\":\\\"\\\\\\\"Yunbiao No. 2 candidates:\\\\\\\"\\\",\\\"1745\\\":\\\"\\\\\\\"Selected by B/C:\\\\\\\"\\\",\\\"1818\\\":\\\"\\\\\\\"C fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1845\\\":\\\"\\\\\\\"B fixed sites, Yunbiao No. 2 closed\\\\\\\"\\\",\\\"1886\\\":\\\"\\\\\\\"C reoptimized with Yunbiao No. 2 excluded\\\\\\\"\\\",\\\"1941\\\":\\\"\\\\\\\"Sites added after exclusion:\\\\\\\"\\\",\\\"1968\\\":\\\"\\\\\\\"Sites replaced:\\\\\\\"\\\",\\\"2443\\\":\\\"\\\\\\\"C equal weights\\\\\\\"\\\",\\\"2456\\\":\\\"\\\\\\\"C+R risk weights\\\\\\\"\\\",\\\"2551\\\":\\\"\\\\\\\"Top six townships:\\\\\\\"\\\",\\\"2558\\\":\\\"\\\\\\\"Demand villages in the top six:\\\\\\\"\\\",\\\"2588\\\":\\\"\\\\\\\"C+R site changes relative to C: +\\\\\\\"\\\"},{\\\"91\\\":\\\"# Left x-coordinate of each thumbnail column\\\",\\\"102\\\":\\\"# Top y-coordinate of each row (base / expanded / contracted)\\\",\\\"115\\\":\\\"# Frame width and height; replace only the interior to preserve borders and connectors\\\",\\\"215\\\":\\\"# Closure marks relative to the top-left corner: road-river crossings, junction and lower road\\\"}],{\\\"编号\\\":\\\"id\\\",\\\"层名\\\":\\\"stratum_name\\\",\\\"新编号\\\":\\\"new_id\\\",\\\"原编号\\\":\\\"original_id\\\",\\\"依据\\\":\\\"basis\\\",\\\"未安置_掩膜村\\\":\\\"unsheltered_masked_villages\\\",\\\"前六镇平均未安置\\\":\\\"mean_unsheltered_top6\\\",\\\"阈值dB\\\":\\\"threshold_dB\\\",\\\"最小斑块ha\\\":\\\"min_patch_ha\\\",\\\"新增G\\\":\\\"gain_G\\\",\\\"退水L\\\":\\\"loss_L\\\",\\\"净增\\\":\\\"net_gain\\\",\\\"不确定翻转\\\":\\\"uncertain_transition\\\",\\\"用户精度\\\":\\\"user_accuracy\\\",\\\"生产者精度\\\":\\\"producer_accuracy\\\",\\\"框内制图G\\\":\\\"mapped_G_in_frame\\\"}]\")
+D=defaultdict(Counter)
+for f in files[:3]:
+ a,m=align(f)
+ for i,x in enumerate(a):
+  if cj(x.string) and i in m:
+   if x.type==t.NAME:D[x.string][m[i]]+=1
+   if x.type==t.STRING and x.string.startswith(''\"'') and not x.string.startswith(''\"\"\"''):D[ast.literal_eval(x.string)][ast.literal_eval(m[i])]+=1
+d={k:v.most_common(1)[0][0] for k,v in D.items()}|extra
+prepared={}
+for j,f in enumerate(files):
+ s=read(f)
+ a,m=align(f) if j<3 else (toks(s),{})
+ offsets=[0]
+ for line in s.splitlines(True): offsets.append(offsets[-1]+len(line))
+ edits=[]
+ for i,x in enumerate(a):
+  v=x.string
+  if str(i) in overs[j]:w=overs[j][str(i)]
+  elif j>=3 and i==0:w=''\"\"\"''+docs[j-3]+''\\n\"\"\"''
+  elif not cj(v):
+   if x.type==t.FSTRING_MIDDLE and re.search(''[，；：（）]'',v):w=v.translate(str.maketrans({''，'':'', '',''；'':''; '',''：'':'': '',''（'':'' ('',''）'':'')''}))
+   else:continue
+  elif x.type==t.NAME:w=d[v]
+  elif x.type==t.STRING and not v.startswith(''\"\"\"'') and ast.literal_eval(v) in d:
+   w=json.dumps(d[ast.literal_eval(v)],ensure_ascii=False)
+  elif i in m:w=m[i]
+  else:raise ValueError((f,i,v))
+  if ''Written back to points.csv (initial labels'' in w:w=''\"\\\\nWritten back to points.csv. Re-estimating:\"''
+  if j==0 and i==0:w=w.replace(''area calibration.'', ''newly flooded area estimation and confidence intervals.'')
+  if j==1 and i==0:w=w.replace(''conservative township multiplicative error lognormal(sigma=0.3).'',''township multiplicative error lognormal(-sigma"'^2/2, sigma=0.3), with mean 1 and a conservative'"\\n   spread because township accuracy was not validated separately.'')
+  edits.append((offsets[x.start[0]-1]+x.start[1],offsets[x.end[0]-1]+x.end[1],w))
+ out=s
+ for lo,hi,w in reversed(edits):out=out[:lo]+w+out[hi:]
+ assert not any(''CJK'' in unicodedata.name(c,'''') or 0x3000<=ord(c)<=0x303f or 0xff00<=ord(c)<=0xffef for c in out),[(c,unicodedata.name(c,'''')) for c in set(out) if ord(c)>127]
+ compile(out,f,''exec'')
+ prepared[f]=out
+ print(f,len(edits))
+def structure(s):
+ tree=ast.parse(s)
+ for n in ast.walk(tree):
+  for field,value in ast.iter_fields(n):
+   if isinstance(n,ast.Constant) and field==''value'' and isinstance(value,str): n.value=''STR''
+   elif isinstance(value,str) and cj(value): setattr(n,field,d[value])
+  if isinstance(n,ast.JoinedStr): n.values=[v for v in n.values if not isinstance(v,ast.Constant)]
+ return ast.dump(tree)
+for f,out in prepared.items():
+ assert structure(read(f))==structure(out),f
+for f,out in prepared.items():
+ if f==files[0]:out=out.replace(''len(out), \"row\")'',''len(out), \"rows\")'')
+ path=P/f
+ path.write_bytes(out.replace(''\\n'',''\\r\\n'' if b''\\r\\n'' in Path(f).read_bytes() else ''\\n'').encode(''utf-8''))
+ assert read(path)==out
+ assert structure(read(path))==structure(read(f))
+ print(''Verified'',path)
+'" in D:\2026APMCM\2026-APMCM-Problem-A
+ succeeded in 2696ms:
+flood/p3_sampling.py 192
+flood/q4_assess.py 76
+flood/q5_rescue.py 93
+scripts/p3_round3.py 59
+scripts/p3_cd_sens.py 23
+scripts/p4_weight_check.py 15
+scripts/p5_extra.py 52
+scripts/fix_schem_p5.py 5
+Verified paper\code_en\flood\p3_sampling.py
+Verified paper\code_en\flood\q4_assess.py
+Verified paper\code_en\flood\q5_rescue.py
+Verified paper\code_en\scripts\p3_round3.py
+Verified paper\code_en\scripts\p3_cd_sens.py
+Verified paper\code_en\scripts\p4_weight_check.py
+Verified paper\code_en\scripts\p5_extra.py
+Verified paper\code_en\scripts\fix_schem_p5.py
+
+codex
+已在 `paper/code_en/` 下写入 8 个英文展示副本，覆盖了已有的 3 个旧副本。源文件均未修改。
+
+| `paper/code_en/flood/` | `paper/code_en/scripts/` |
+|---|---|
+| [p3_sampling.py](./paper/code_en/flood/p3_sampling.py) | [p3_round3.py](./paper/code_en/scripts/p3_round3.py) |
+| [q4_assess.py](./paper/code_en/flood/q4_assess.py) | [p3_cd_sens.py](./paper/code_en/scripts/p3_cd_sens.py) |
+| [q5_rescue.py](./paper/code_en/flood/q5_rescue.py) | [p4_weight_check.py](./paper/code_en/scripts/p4_weight_check.py) |
+| | [p5_extra.py](./paper/code_en/scripts/p5_extra.py) |
+| | [fix_schem_p5.py](./paper/code_en/scripts/fix_schem_p5.py) |
+
+8 个副本均通过 Python 语法编译和 CJK 字符扫描。逐文件比对抽象语法树后，确认除文本和中文标识符的翻译外，语句、运算、参数及顺序均与源文件一致。
+
+“乡镇”沿用旧版 `q4_assess.py` 和上游 `q4_impact.py` 的实际列名 `township`。
+tokens used
+62,389
+已在 `paper/code_en/` 下写入 8 个英文展示副本，覆盖了已有的 3 个旧副本。源文件均未修改。
+
+| `paper/code_en/flood/` | `paper/code_en/scripts/` |
+|---|---|
+| [p3_sampling.py](./paper/code_en/flood/p3_sampling.py) | [p3_round3.py](./paper/code_en/scripts/p3_round3.py) |
+| [q4_assess.py](./paper/code_en/flood/q4_assess.py) | [p3_cd_sens.py](./paper/code_en/scripts/p3_cd_sens.py) |
+| [q5_rescue.py](./paper/code_en/flood/q5_rescue.py) | [p4_weight_check.py](./paper/code_en/scripts/p4_weight_check.py) |
+| | [p5_extra.py](./paper/code_en/scripts/p5_extra.py) |
+| | [fix_schem_p5.py](./paper/code_en/scripts/fix_schem_p5.py) |
+
+8 个副本均通过 Python 语法编译和 CJK 字符扫描。逐文件比对抽象语法树后，确认除文本和中文标识符的翻译外，语句、运算、参数及顺序均与源文件一致。
+
+“乡镇”沿用旧版 `q4_assess.py` 和上游 `q4_impact.py` 的实际列名 `township`。

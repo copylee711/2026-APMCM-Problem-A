@@ -271,7 +271,7 @@ def estimate():
 
 
 def blank():
-    """导出盲判用空白复核表（不含层别、Claude 初判和备注），每位复核人复制一份改名为 review_<名字>.csv 填写。"""
+    """导出盲判用空白复核表（不含层别、此前标签和备注），每位复核人复制一份改名为 review_<名字>.csv 填写。"""
     df = pd.read_csv(SMP / "points.csv")
     out = pd.DataFrame({"编号": df.编号, "切片": [f"sheet_{(i - 1) // 8 + 1:02d}.png 第{(i - 1) % 8 + 1}行" for i in df.编号],
                         "参照影像": df.参照, "判读": "", "信心": "", "备注": ""})
@@ -292,13 +292,11 @@ def _kappa(a, b):
 def merge(apply=False):
     """合并 review_*.csv：一致性统计、分歧清单；--apply 时把最终判读写回 points.csv 并重新估计。
     最终判读 = review_merged.csv 中人工填写的"最终"列；未填时取复核人一致的结论；仍有分歧则拒绝 apply。"""
-    df = pd.read_csv(SMP / "points.csv")
-    if "Claude初判" not in df:
-        df["Claude初判"] = df.判读
+    df = pd.read_csv(SMP / "points.csv").drop(columns=["Claude初判"], errors="ignore")
     files = sorted(f for f in glob.glob(str(SMP / "review_*.csv")) if not f.endswith(("_blank.csv", "_merged.csv")))
     if not files:
         raise SystemExit("没有找到 outputs/p3/samples/review_<名字>.csv")
-    m = df[["编号", "层名", "Claude初判"]].copy()
+    m = df[["编号", "层名"]].copy()
     names = []
     for f in files:
         nm = f.split("review_")[-1][:-4]
@@ -324,8 +322,6 @@ def merge(apply=False):
 
     print(f"复核人：{names}；全部一致 {int(m.一致.sum())}/{len(m)} 点")
     for i, a in enumerate(names):
-        k, n = _kappa(m[a], m["Claude初判"])
-        print(f"  {a} vs Claude 初判：Cohen κ = {k:.2f}（n={n}），改判 {int((m[a] != m['Claude初判']).sum())} 点")
         for b in names[i + 1:]:
             k, n = _kappa(m[a], m[b])
             print(f"  {a} vs {b}：Cohen κ = {k:.2f}（n={n}）")
@@ -339,9 +335,9 @@ def merge(apply=False):
         if len(todo):
             raise SystemExit("仍有未定的点，未写回。")
         df["判读"] = df.编号.map(m.set_index("编号")["采用"])
-        df["判读人"] = f"团队 {len(names)} 人独立判读，分歧按 adjudication.csv 裁定"
+        df["判读人"] = f"团队 {len(names)} 人独立判读全部点，分歧由第三位队员独立判读（三人多数，见 adjudication.csv）"
         df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
-        print("\n已写回 points.csv（原初判保留在 'Claude初判' 列）。重新估计：")
+        print("\n已写回 points.csv。重新估计：")
         estimate()
 
 

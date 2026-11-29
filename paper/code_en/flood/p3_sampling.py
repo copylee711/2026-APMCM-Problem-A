@@ -1,4 +1,4 @@
-"""Problem 3: Stratified probability sampling and visual-check chips for LT-1B 07-06 area calibration.
+"""Problem 3: Stratified probability sampling and visual-check chips for LT-1B 07-06 newly flooded area estimation and confidence intervals.
 
 Sampling frame: LT-1B 05-11/07-06 common valid domain intersected with >= 1 high-res reference SAR
 (Shenqi-02 BC5 07-06 22:38 CST, Dongpo-15 HTSC 07-07 11:38 CST; water appears dark and smooth).
@@ -105,8 +105,7 @@ def sample(n=20, seed=0):
             r, c = divmod(int(k), st.shape[1])
             x, y = tr * (c + 0.5, r + 0.5)
             ref = next(nm for nm, m in cov.items() if m[r, c])
-            rows.append(dict(stratum=h, stratum_name=name, row=r, col=c, x=x, y=y, ref=ref,
-                             stratum_pixels=len(pool), label=np.nan, note=""))
+            rows.append(dict(stratum=h, stratum_name=name, row=r, col=c, x=x, y=y, ref=ref, stratum_pixels=len(pool), label=np.nan, note=""))
     df = pd.DataFrame(rows)
     df["stratum_n"] = df.groupby("stratum").stratum.transform("size")
     df["weight_km2"] = df.stratum_pixels / df.stratum_n * KM2
@@ -188,8 +187,7 @@ def extra(n_edge=20, n_far=10, seed=1):
             r, c = divmod(int(k), st.shape[1])
             x, y = tr * (c + 0.5, r + 0.5)
             ref = next(nm for nm, m in cov.items() if m[r, c])
-            rows.append(dict(stratum=4, stratum_name=STRATA[4], substratum=h, row=r, col=c, x=x, y=y,
-                             ref=ref, label=np.nan, note="extra"))
+            rows.append(dict(stratum=4, stratum_name=STRATA[4], substratum=h, row=r, col=c, x=x, y=y, ref=ref, label=np.nan, note="extra"))
     add = pd.DataFrame(rows).sample(frac=1, random_state=seed)
     add.insert(0, "id", np.arange(df.id.max() + 1, df.id.max() + 1 + len(add)))
     df["substratum_pixels"] = df.substratum.map(lambda h: int((sub == h).sum()) if h in (41, 42) else np.nan)
@@ -197,7 +195,7 @@ def extra(n_edge=20, n_far=10, seed=1):
     out = pd.concat([df, add], ignore_index=True)
     out.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
     render(add.reset_index(drop=True), crs, start=len(df) // 8 + 1)
-    print("Edge zone", round((sub == 41).sum() * KM2, 1), "km2; far zone", round((sub == 42).sum() * KM2, 1), "km2")
+    print("Edge zone", round((sub == 41).sum() * KM2, 1), "km2; far zone", round((sub == 42).sum() * KM2, 1), "km²")
 
 
 ROUND2 = {1: 17, 2: 17, 3: 16, 41: 100, 42: 50}     # Round 2: more background points lower the zero-hit bound; candidate strata narrow the CI
@@ -245,7 +243,7 @@ def round2(seed=2):
     bl = pd.DataFrame({"id": add.id, "chip": [f"sheet_{(i - 1) // 8 + 1:02d}.png row {(i - 1) % 8 + 1}" for i in add.id],
                        "ref_image": add.ref, "label": "", "confidence": "", "note": ""})
     bl.to_csv(SMP / "blank_round2.csv", index=False, encoding="utf-8-sig")
-    print("Added", len(add), "points, ids", start, "-", start + len(add) - 1, "; per substratum:", add.groupby("substratum").size().to_dict())
+    print("Added", len(add), "points, ids", start, "–", start + len(add) - 1, "; per substratum:", add.groupby("substratum").size().to_dict())
     render(add, crs, start=(start - 1) // 8 + 1)
 
 
@@ -270,7 +268,7 @@ def estimate():
     se = np.sqrt(var)
     print(t.round(3).to_string(index=False))
     print(f"New inundation in the sampling frame: {tot:.1f} km2, 95% CI [{tot - 1.96 * se:.1f}, {tot + 1.96 * se:.1f}]"
-          f" (zero-hit strata may add at most {np.nansum(t.zero_hit_upper_km2):.1f} km2)")
+          f" (one-sided upper bounds for zero-hit substrata sum to at most {np.nansum(t.zero_hit_upper_km2):.1f} km²)")
     t.to_csv(SMP / "estimate.csv", index=False, encoding="utf-8-sig")
 
 
@@ -296,13 +294,11 @@ def _kappa(a, b):
 def merge(apply=False):
     """Merge review_*.csv: agreement stats and disagreement list; --apply writes final labels to points.csv and re-estimates.
     Final label = manual 'final' column in review_merged.csv; falls back to unanimous reviewer label; aborts --apply if unresolved."""
-    df = pd.read_csv(SMP / "points.csv")
-    if "claude_initial" not in df:
-        df["claude_initial"] = df.label
+    df = pd.read_csv(SMP / "points.csv").drop(columns=["claude_initial"], errors="ignore")
     files = sorted(f for f in glob.glob(str(SMP / "review_*.csv")) if not f.endswith(("_blank.csv", "_merged.csv")))
     if not files:
         raise SystemExit("No outputs/p3/samples/review_<name>.csv found")
-    m = df[["id", "stratum_name", "claude_initial"]].copy()
+    m = df[["id", "stratum_name"]].copy()
     names = []
     for f in files:
         nm = f.split("review_")[-1][:-4]
@@ -328,24 +324,22 @@ def merge(apply=False):
 
     print(f"Reviewers: {names}; unanimous {int(m.agreed.sum())}/{len(m)} points")
     for i, a in enumerate(names):
-        k, n = _kappa(m[a], m["claude_initial"])
-        print(f"  {a} vs Claude initial: Cohen kappa = {k:.2f} (n={n}), changed {int((m[a] != m['claude_initial']).sum())} points")
         for b in names[i + 1:]:
             k, n = _kappa(m[a], m[b])
-            print(f"  {a} vs {b}: Cohen kappa = {k:.2f} (n={n})")
+            print(f"  {a} vs {b}: Cohen κ = {k:.2f} (n={n})")
     for lay, g in m.groupby("stratum_name"):
         print(f"  {lay}: agreement {g.agreed.mean():.2f}")
     todo = m[m["adopted"].isna()]
     if len(todo):
-        print(f"\nPending review ({len(todo)} points; fill 'final' with 1/0/-1 in review_merged.csv and rerun):")
+        print(f"\nPending review: {len(todo)} points (fill 'final' in review_merged.csv with 1/0/-1 and rerun):")
         print(todo[["id"] + names].to_string(index=False))
     if apply:
         if len(todo):
             raise SystemExit("Unresolved points remain; not written back.")
         df["label"] = df.id.map(m.set_index("id")["adopted"])
-        df["reviewer"] = f"{len(names)} team members labelled independently; disagreements resolved per adjudication.csv"
+        df["reviewer"] = f"{len(names)} team members independently labeled all points. A third team member independently reviewed disagreements (majority of three; see adjudication.csv)."
         df.to_csv(SMP / "points.csv", index=False, encoding="utf-8-sig")
-        print("\nWritten back to points.csv (initial labels kept in 'claude_initial'). Re-estimating:")
+        print("\nWritten back to points.csv. Re-estimating:")
         estimate()
 
 

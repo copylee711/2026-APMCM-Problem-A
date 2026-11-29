@@ -114,7 +114,7 @@ def load_models(dev):
         m.load_state_dict(torch.load(f, map_location=dev))
         m.eval()
         ms.append(m)
-    print("Deployed models:", len(ms))
+    print("Deployed", len(ms), "models")
     return ms
 
 

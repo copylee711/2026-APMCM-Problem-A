@@ -4,7 +4,7 @@
 1) 受灾程度分级（尺度不变指标为主）：r = 校正后新增淹没面积 / 研究区内有效面积，沿用第2问的 Jenks 断点
    （Ⅰ < 1.19%，Ⅱ 1.19–5.66%，Ⅲ 5.66–29.4%，Ⅳ ≥ 29.4%）；面积为辅：校正面积 < 1 km² 的镇最高只评Ⅱ级
    （避免小面积单元因占比被抬级）。蒙特卡洛给各等级概率：共同精度系数 UA/PA ~ N(1.04, 0.125)（第3问抽样
-   区间换算），镇级乘性误差 lognormal(σ=0.3)（镇级精度未单独验证，取保守值）。
+   区间换算），镇级乘性误差 lognormal(−σ²/2, σ=0.3)（均值为 1；镇级精度未单独验证，取保守值）。
 2) 综合风险 R = H^a · E^b · V^c（乘法结构：任一维为零则风险低，不被其他维线性补偿）
    H 危险性 = r；E 暴露 = 受淹人口 + 50×(受淹学校 + 医院 + 诊所 + 村居委会)；V 脆弱性/救援难度 =
    (失去医院服务人口 + 0.5×就医增加 15 分钟以上人口) / 镇人口。各维按 0.1 + 0.9×(x / max) 缩放。
@@ -67,7 +67,7 @@ def main(n=2000, seed=0):
     # 等级概率（只受面积误差影响）
     G = np.zeros((n, len(towns)), int)
     for k in range(n):
-        f = rng.normal(FACT_MU, FACT_SD) * rng.lognormal(0, TOWN_SIG, len(towns))
+        f = rng.normal(FACT_MU, FACT_SD) * rng.lognormal(-TOWN_SIG ** 2 / 2, TOWN_SIG, len(towns))
         rr, ac, _, _ = components(base, fact=1.0)
         G[k] = grade((rr * f).values, (ac * f).values)
     gp = np.stack([(G == i).mean(0) for i in range(4)], 1)
@@ -77,10 +77,11 @@ def main(n=2000, seed=0):
     k = 0
     for s, d in scen.items():
         for _ in range(n):
-            f = rng.normal(FACT_MU, FACT_SD) * rng.lognormal(0, TOWN_SIG, len(towns))
+            f = rng.normal(FACT_MU, FACT_SD) * rng.lognormal(-TOWN_SIG ** 2 / 2, TOWN_SIG, len(towns))
             rr, _, EE, VV = components(d, fact=1.0)
             w = rng.dirichlet([4, 4, 4])
-            R = risk(rr * f, EE * f, VV, w)
+            fac = d[["受淹学校", "受淹医院卫生院", "受淹诊所卫生室", "受淹村居委会"]].sum(axis=1)
+            R = risk(rr * f, d["受淹人口"] * f + 50 * fac, VV, w)        # 面积误差只缩放受淹人口，设施计数不变
             ranks[k] = (-R).argsort().argsort() + 1
             k += 1
     out = pd.DataFrame({
