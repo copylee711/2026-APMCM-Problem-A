@@ -1,49 +1,26 @@
 \section{Sensitivity Analysis and Model Evaluation}\label{sec:eval}
 
 \subsection{Sensitivity summary}
-Across all sensitivity tests (Table~\ref{tab:sens}), main rankings persist even when absolute counts shift: random seeds and thresholds alter scores without changing model ordering; the Hengzhou area estimate depends primarily on edge-band labeller judgement; and both the top town tier and the rescue strategy ranking survive every road, weight and capacity setting, whereas absolute access loss and unsheltered counts do not.
+Rankings persist while absolute counts shift (Table~\ref{tab:sens}); single-lake transfer is the least stable result.
 \begin{table}[!htbp]
-\centering\small
+\centering\footnotesize\renewcommand{\arraystretch}{1.08}
 \caption{Sensitivity of the main conclusions.}\label{tab:sens}
-\begin{tabular}{p{0.9cm}p{4.0cm}p{4.2cm}p{5.1cm}}
+\begin{tabular}{p{0.7cm}p{3.6cm}p{4.4cm}p{5.5cm}}
 \toprule
 Prob. & Factor & Range tested & Effect on conclusion \\
 \midrule
-P1 & Random seed; encoder initialization & seeds; random vs ImageNet & Cross-region F1 varies $\pm0.05$; ImageNet gains 0.015 F1 in CV only \\
-P1 & Decision threshold & 0.2--0.7 (cross-fitted) & Area error $-7.6\%\to-1.3\%$, IoU $0.797\to0.788$ \\
-P2 & Seeds of the main model & 3 seeds & F1 s.d. 0.006--0.016 \\
-P2 & Number of labelled tiles & 10--100 & RMSE 25\%$\to$7\% (Dongting) \\
-P2 & Residual model for grades & additive vs logit & ECE 0.099 vs 0.068; Poyang worse \\
-P3 & Labeller; background misses & either labeller alone; binomial bound & 52.4 / 124.0\km vs 50.7\km; far band $\le$14.6\km \\
-P3 & Change-detection rule & 2--4\,dB; 0.25--1\,ha & $G$ 82--105\km, net 36--54\km; UA/PA 0.79--0.86 / 0.73--0.78 \\
-P4 & Road threshold (A6) & 50/100/200\,m & access loss 194k/75k/34k; town order stable \\
-P4 & Weights, area accuracy & Dirichlet(4,4,4), lognormal(0.3); facility weight 0--100 & first tier of six unchanged \\
-P5 & Shelters $K$; road rule & 20/30; 30--250\,m & C beats B in 20/20 ($K=20$) and 17/20 ($K=30$) scenarios, A in all \\
-P5 & Capacity, boats (A8, A9) & $\pm50\%$; 1500/6000 & C$<$B$<$A in every setting; gain of C over B $-3\%$ (capacity halved), otherwise $-27\%$ to $-36\%$ \\
-P5 & Penalty $W_U$; baseline A; shelter loss & $10^3$--$10^5$; map-free prior; Yunbiao No.\,2 closed & C$<$B kept; map-free A worse (10,131); C 4,056$\to$4,637, still below B \\
+P1 & Seed; initialization; threshold & 3 seeds; random vs ImageNet; cross-fitted & CV F1 s.d.\ 0.010; transfer F1 0.47--0.78; area $-7.6\%\to-1.3\%$ \\
+P2 & Terrain fusion; labelled tiles & early, late (mask, stacking); 10--100 tiles & Terrain never helps; PPI RMSE 25\%$\to$7\% (Dongting) \\
+P3 & Labeller; change rule; Jilin-1 & either labeller; 2--4\,dB, 0.25--1\,ha; 80 points & 52.4/124.0 vs 50.7\km; $G$ 82--105\km; UA/PA 40/28\% \\
+P4 & Roads, weights, accuracy, factors & 50--200\,m; Dirichlet; lognormal; buildings, terrain & Same top six and grades; Yunbiao first \\
+P5 & $K$, capacity, boats, $W_U$, closure & 20/30; $\pm50\%$; 1500/6000; $10^3$--$10^5$; Yunbiao No.\,2 & C$<$B$<$A everywhere; gain $-3\%$ if capacity halved \\
+P5 & Evaluation flood & 20 simulated vs observed 7--8 July & C over B: $-32\%$ simulated, $-10\%$ observed \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Strengths}
-\begin{itemize}
-\item \textbf{Honest validation.} Spatial-block and cross-region tests, multiple seeds, independent-event model selection and explicit reporting of negative ablations.
-\item \textbf{Area as a statistical estimate.} Totals carry design-based intervals that propagate into grades, ranks and rescue scenarios.
-\item \textbf{Decision-time reconstruction.} Problems 4 and 5 rely only on flood imagery acquired by the evening of 6 July and verify results afterwards against later images and reports (a retrospective reconstruction using later static layers and accuracy factors).
-\item \textbf{Measured value of information.} Hold-out tests quantify how much satellite mapping and its uncertainty reduce unsheltered populations on unseen simulated scenarios; they test robustness to map error, not transfer to a new event.
-\end{itemize}
+\vspace{-6pt}
+\subsection{Strengths and limits}
+Spatial blocks test new sites and a held-out lake tests transfer, which remains harder (F1 $\approx$ 0.8). The 310-point LT-1B and 80-point Jilin-1 surveys give design-based intervals within their frames, limited by edge disagreement and single-date radar noise; new events still need local probability samples, especially in built-up and cropped areas.
 
-\subsection{Weaknesses and improvements}
-\begin{itemize}
-\item Cross-region transfer remains the main weak point (F1 about 0.8); in Hengzhou, the transferred model alone was less accurate than same-orbit change detection.
-\item In the 310-point Hengzhou sample, labellers disagreed over faint darkening adjacent to flooded patches ($\kappa=0.65$), concentrating remaining uncertainty in the edge band; field reports or very-high-resolution optical imagery would settle these cases.
-\item Without water depth, road closures rely on flooded length; deriving depth from flood edges and a DEM (FwDET \cite{fwdet}) with a depth--speed function \cite{pregnolato} would replace assumption A6.
-\item Town boundaries come from third-party village polygons, shelter and boat capacities are assumed, and SAR poorly detects built-up flooding. The Jilin-1 part of the map (Yunbiao, Maling) has no sample of its own, so the 135\km total and these towns' grades rest on the LT-1B accuracy.
-\end{itemize}
-
-\subsection{Extension}
-\begin{itemize}
-\item \textbf{Other events and sensors.} Because scene normalization, multi-event training and same-orbit change detection require no event-specific tuning, the chain should transfer to other floods with little tuning, needing a fresh small labelled sample per event (tested here on one event only).
-\item \textbf{Rolling updates.} Each new radar image adds a scenario set; re-solving only the second-stage linear program with open shelters fixed supports a 12--24\,h update cycle.
-\item \textbf{Beyond area.} The same sampling design can correct exposure counts (people, roads) directly, while water depth would upgrade hazard from area to volume and road closures from flooded length to depth.
-\end{itemize}
+Town ranks rely on third-party boundaries and a flooded-length road rule; field depths or DEM reconstruction \cite{fwdet} could enable depth-dependent speeds \cite{pregnolato}. Shelter plans use assumed beds and boat lift; on the observed 7--8 July flood the advantage of uncertainty-aware siting shrinks to about 10\%, and registered arrivals would give the next independent check.

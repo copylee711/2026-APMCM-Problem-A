@@ -1,4 +1,5 @@
-"""Correct the 3 x 3 scenario matrix in paper/figs/schem_p5.png for Problem 5 (reviewer request).
+"""Correct the 3 x 3 scenario matrix in paper/figs/schem_p5.png for Problem 5 (reviewer request),
+and change "by boat or drone" in the right panel to "by boat".
 The original showed flood extent increasing across columns and no water in the contracted row.
 Use the three original thumbnail sizes to keep extent constant within each row (contracted < base < expanded).
 Vary only the road closure threshold across columns. Mark closed segments with red crosses,
@@ -39,6 +40,13 @@ for r, thumb in rows.items():
             x0, y0, s = XS[c] + x, YS[r] + y, 6
             dr.line((x0 - s, y0 - s, x0 + s, y0 + s), fill=(214, 39, 40), width=3)
             dr.line((x0 - s, y0 + s, x0 + s, y0 - s), fill=(214, 39, 40), width=3)
+# Right panel: "by boat or drone" -> "by boat" (the model has boat relays only, no drones)
+ox, oy = 1380, 150                                  # Origin of the right-panel crop (in full-image pixels)
+bg = out.getpixel((ox + 360, oy + 250))
+dr.rectangle((ox + 185, oy + 205, ox + 362, oy + 296), fill=bg)
+from PIL import ImageFont  # noqa: E402
+font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 31)
+dr.text((ox + 190, oy + 232), "by boat", font=font, fill=(40, 40, 40))
 out.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(F / "schem_p5.png", optimize=True)
 out.crop((790, 170, 1350, 680)).resize((1120, 1020)).save(F.parent / "polish" / "schem_p5_check.png")
 print("saved")

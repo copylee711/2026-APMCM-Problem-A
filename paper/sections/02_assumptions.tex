@@ -6,7 +6,7 @@ To separate assumed parameters from observations, Table~\ref{tab:assume} lists o
 \begin{table}[!htbp]
 \centering\small
 \caption{Assumptions. ``Parameter'' marks values that are assumed rather than observed.}\label{tab:assume}
-\begin{tabular}{p{0.5cm}p{7.4cm}p{2.0cm}p{4.2cm}}
+\begin{tabular}{p{0.65cm}p{7.25cm}p{2.0cm}p{4.2cm}}
 \toprule
 No. & Assumption & Type & Influence tested in \\
 \midrule
@@ -15,11 +15,13 @@ A2 & After linear rescaling to the training scene quantile, Hengzhou SAR follows
 A3 & The far background stratum of the Hengzhou sample (no hits in 70 points) contains few missed floods. & Statistical & Exact binomial upper bound reported \\
 A4 & Map accuracy measured inside the reference-image footprint holds elsewhere. & Extrapolation & Town-level error in Monte Carlo \\
 A5 & Population is uniform within a 100\,m WorldPop cell. & Simplification & -- \\
-A6 & A road segment with $\ge$100\,m of flooded length is impassable. & Parameter & 50/100/200\,m scenarios (P4, P5) \\
+A6 & A road segment with $\ge$100\,m of flooded length is impassable; access uses 60\,min / +15\,min cut-offs. & Parameter & 50/100/200\,m scenarios (P4, P5) \\
 A7 & Town boundaries are the union of third-party village polygons (not an official release). & Data substitute & Total area within 0.5\% of the official 3464\km \\
-A8 & Shelter capacity is set by facility type (2000/1000/1500/500/400/300). & Parameter & Sec.~\ref{sec:p5} \\
-A9 & Boats and drones can move 3000 people in 24\,h. & Parameter & Sec.~\ref{sec:p5} \\
-A10 & All residents of inundated cells must be relocated. & Simplification & Lower bound for official 54,468 (Sec.~\ref{sec:p4}) \\
+A8 & Shelter capacity is set by facility type (2000/1000/1500/500/400/300). & Parameter & $\pm50\%$ scaling (Sec.~\ref{sec:p5}) \\
+A9 & Assumed boat lift is 3000 people in 24\,h (15\,km relay radius). & Parameter & 1500/6000 per day (Sec.~\ref{sec:p5}) \\
+A10 & All residents of inundated cells must be relocated. & Simplification & Order-of-magnitude check vs 54,468 (Sec.~\ref{sec:p4}) \\
+A11 & Town grading caps $A_c<1\km$ at grade II; facility weight is 50 person-equivalents (50\,m buffer). & Parameter & 0--3\km cap; weights 0--100 (Sec.~\ref{sec:p4}) \\
+A12 & MILP penalties $W_U=10^4$, $W_B=240$\,min/person prioritize sheltering over road time. & Parameter & $W_U\in\{10^3,10^4,10^5\}$ (Sec.~\ref{sec:p5}) \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -15,12 +15,13 @@ Sentinel-1 (4 and 16 July) missed the peak and is used only as context.
 \textbf{Pre-flood false alarms.} Applied to single scenes, the model flags 149.5\km on 8 July, but also 73.9\km on the pre-flood LT-1B scene of 11 May. On the 6 July LT-1B scene it flags 111.3\km in the 2264\km common valid area of Table~\ref{tab:transfer}. The pre-flood detections are seasonal dark areas (irrigated paddies and river stages differ between the March--April optical and the May--July SAR) and are not caused by the flood. A single-scene ``new inundation'' area is therefore biased high and must be differenced against a pre-flood SAR of the same season, which motivates the fusion below.
 
 \subsection{Same-orbit change detection and decision fusion}
-\begin{figure}[!ht]
+Same-orbit change detection and decision fusion (Fig.~\ref{fig:s3}) produce an exactly balanced water budget (Table~\ref{tab:transfer}). For each LT-1B scene we compute the log amplitude of a $3\times3$ mean and set water thresholds at the equal-error point separating permanent water (JRC occurrence $\ge90$, eroded) from vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse, and patches below 0.5\,ha are removed. Flips that fail the 3\,dB test or the minimum-patch test form an \emph{uncertain} class that keeps its pre-flood state, ensuring flood-time water $T=B-L+G$ and exact balance $T-B=G-L$.
+
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.92\textwidth]{schem_p3}
 \caption{Problem 3 pipeline: same-orbit LT-1B change detection, decision fusion with the Problem 2 model map, and stratified sampling for the corrected area (its interval refers to the 928\km sampling frame).}\label{fig:s3}
 \end{figure}
-Same-orbit change detection and decision fusion (Fig.~\ref{fig:s3}) produce an exactly balanced water budget (Table~\ref{tab:transfer}). For each LT-1B scene we compute the log amplitude of a $3\times3$ mean and set water thresholds at the equal-error point separating permanent water (JRC occurrence $\ge90$, eroded) from vegetated land (pre-flood NDVI $>0.4$); Otsu was rejected because it splits dark and bright land. A pixel is \emph{new} ($G$) if it is non-water on 11 May, water on 6 July and at least 3\,dB darker; \emph{receded} ($L$) is the reverse, and patches below 0.5\,ha are removed. Flips that fail the 3\,dB test or the minimum-patch test form an \emph{uncertain} class that keeps its pre-flood state, ensuring flood-time water $T=B-L+G$ and exact balance $T-B=G-L$.
 
 \begin{table}[!ht]
 \centering\small
@@ -71,11 +72,29 @@ Corrected new inundation in the sampling frame is \textbf{50.7\km (95\% CI 38.7-
 \subsection{Spatial distribution}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.86\textwidth]{q3_map}
+\includegraphics[width=0.76\textwidth]{q3_map}
 \caption{Newly inundated areas on the evening of 6 July. Bold labels mark towns named in official reports; town boundaries are aggregated from village polygons.}\label{fig:p3map}
 \end{figure}
 
-New inundation forms continuous east--west belts along the valleys below the two breached reservoirs and along the Yu River (Fig.~\ref{fig:p3map}). Inside LT-1B coverage, the largest new areas occur in Shitang (20.1\km), Hengzhou town (18.6\km), Xiaoyi (13.2\km) and Taoxu (12.1\km). Yunbiao (3\% covered by LT-1B) and Maling (23\%) are filled with Jilin-1 SAR after removing pre-flood water via Sentinel-2 and JRC and excluding slopes $>5^\circ$ and patches $<5$\,ha; its town totals agree well with LT-1B across the 11 commonly covered towns (Spearman $\rho=0.85$). On Jilin-1 alone, Yunbiao records the largest share of any town (40.5\km, 16\% of its area) and Maling 9.3\km (10\%). Combining LT-1B inside its swath with Jilin-1 outside for Problem 4 yields 130.0\km of new inundation over the study area (Hengzhou town 23.4\km including 18.6 from LT-1B; Xiaoyi 14.3 including 13.2; Maling 8.3, of which 7.6 from Jilin-1), or about 135\km after Section~\ref{sec:p4} correction---an indicative total, since no sample covers the Jilin-1 part (per-town split in Appendix B). \textbf{Intensity.} Under Problem 2 breaks, the LT-1B area overall is grade II ($r=4.0\%$ mapped, about 4.2\% corrected), while Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi reach grade III (Table~\ref{tab:p4}). These six towns include all five officially reported towns plus Hengzhou town, the urban area on the Yu River.
+New inundation forms continuous east--west belts along the valleys below the two breached reservoirs and along the Yu River (Fig.~\ref{fig:p3map}). Inside LT-1B coverage, the largest new areas occur in Shitang (20.1\km), Hengzhou town (18.6\km), Xiaoyi (13.2\km) and Taoxu (12.1\km). Yunbiao (3\% covered by LT-1B) and Maling (23\%) are filled with Jilin-1 SAR after removing pre-flood water via Sentinel-2 and JRC and excluding slopes $>5^\circ$ and patches $<5$\,ha; Jilin-1's town totals agree well with LT-1B across the 11 commonly covered towns (Spearman $\rho=0.85$). On Jilin-1 alone, Yunbiao records the largest share of any town (40.5\km, 16\% of its area) and Maling 9.3\km (10\%). To verify the Jilin-1 extension independently, a second blind stratified sample of 80 points (35 mapped ponding, 25 300\,m edge, 20 far background) was interpreted against BC5 (07-06 22:38), HTSC (1.5\,m, 07-07 11:38), BC6 (3\,m, 07-07 12:01) and post-flood Sentinel-2 over the 631.3\km Jilin-1 exclusive frame (covering 100\% of Yunbiao and Maling). Hit rates are 14/35 (40.0\%), 3/25 (12.0\%) and 2/20 (10.0\%), yielding 83.4\km [21.6, 145.1] (area-weighted UA/PA 40\%/28\%, $f_{\text{JZ1}}=1.44$). Single-date Jilin-1 rules are thus much noisier than same-orbit LT-1B change detection, and the 5\,ha/5\textdegree{} filters miss scattered valley floods; applying separate sensor factors yields 158.3\km (indicative 95\% CI 94--223\km, dominated by two far-background hits).
+
+\textbf{Answer to Problem 3} (Table~\ref{tab:p3scope}). Across the 3842.0\km study grid, \textbf{149.9\km is newly inundated (3.90\%)}: 91.7\km from LT-1B and 58.2\km from Jilin-1 outside its swath. The \textbf{net increase is 47.7\km (2.11\%)}, defined only in the 2264\km LT-1B paired domain (59\% of the grid), because Jilin-1 has no pre-flood SAR pair to measure receded water. Within the 2684\km town intersection used by Problems 4--5, 129.9\km is mapped (4.84\%), about 135\km after the LT-1B correction factor. \textbf{Intensity.} Under Problem 2 breaks, the LT-1B area overall is grade II ($r=4.05\%$ mapped, about 4.2\% corrected), while Yunbiao, Hengzhou town, Shitang, Maling, Taoxu and Xiaoyi reach grade III (Table~\ref{tab:p4}, Sec.~\ref{sec:p4}). These six towns include all five officially reported towns plus Hengzhou town, the urban area on the Yu River.
+
+\begin{table}[!ht]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Answer to Problem 3: newly inundated area, net increase and proportion on the evening of 6 July, by spatial scope (bold: headline values).}\label{tab:p3scope}
+\begin{tabular}{lrlll}
+\toprule
+Spatial scope & Area (\km) & Data / estimator & New flood (\km; \%) & Uncertainty / status \\
+\midrule
+\textbf{Full study grid} & 3842.0 & LT-1B + Jilin-1 mosaic & \textbf{149.88 (3.90\%)} & Mapped (91.69 LT-1B + 58.18 Jilin-1) \\
+LT-1B paired domain & 2264.2 & Same-orbit change ($G$) & 91.69 (4.05\%); \textbf{net 47.75 (2.11\%)} & Mapped; $G\times f\approx95\km$ (indicative) \\
+Town intersection & 2684.0 & Mosaic; uniform / split $f$ & 129.88 (4.84\%); 135 / 158 & Split-factor CI 94--223\km; P4/P5 input \\
+LT-1B reference frame & 928.0 & 310-pt stratified sample & 50.7 [38.7, 62.6] (5.46\%) & Design CI; UA/PA 81\%/78\% (far $\le$14.6) \\
+Jilin-1 exclusive frame & 631.3 & 80-pt stratified sample & 83.4 [21.6, 145.1] (13.2\%) & Design CI; UA/PA 40\%/28\% ($f_{\text{JZ1}}=1.44$) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[!ht]
 \centering

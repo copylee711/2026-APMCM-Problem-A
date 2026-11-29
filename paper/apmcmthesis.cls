@@ -134,20 +134,24 @@
 % 每行缩进两个汉字
 \setlength\parindent{2em}
 % 设置字体
-\newcommand{\team}{Team \#\ \tzmcm@tokens@baominghao}
+\newcommand{\team}{Team\ \tzmcm@tokens@tihao\tzmcm@tokens@baominghao}
 \RequirePackage{fancyhdr}
 \pagestyle{fancy}
 
 \fancypagestyle{frontmatterstyle}{% style for frontmatter
     \fancyhf{}% clear fields
-\fancyhf{}
 \lhead{\small \team}
 \rhead{}
 }
 \fancypagestyle{mainmatterstyle}{% style for mainmatter
 \fancyhf{}
 \lhead{\small \team}
-\rhead{\small  Page \thepage\ of \pageref{LastPage}}
+\rhead{\small  Page \thepage\ of \pageref{LastMainPage}}
+}
+\fancypagestyle{appendixstyle}{% style for appendix
+\fancyhf{}
+\lhead{\small \team}
+\rhead{\small  Appendix \thepage}
 }
 % 数学环境, 定理等设置
 \newtheorem{definition}{\tzmcm@cap@definition}
@@ -315,7 +319,7 @@ canceled qualification awards.)
 \renewcommand\thesubsubsection{\thesubsection\thinspace.\thinspace\arabic{subsubsection}}
 
 \titleformat{\section}
-{\centering\normalfont\Large\bfseries}{\Roman{section}.}{.5em}{}
+{\centering\normalfont\Large\bfseries}{\arabic{section}.}{.5em}{}
 \titleformat{\subsection}
 {\normalfont\large\bfseries}{\thesubsection}{.5em}{}
 \titleformat{\subsubsection}

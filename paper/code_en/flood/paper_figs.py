@@ -54,8 +54,8 @@ def frame(ax):
 
 
 # Label offsets for Problem 4 map (meters, UTM 49N)
-OFFS = {"Maling Town": (0, 0), "Xiaoyi Town": (-1500, 2500), "Pingma Town": (-1500, 1500), "Liantang Town": (1500, -2500),
-        "Mashan Town": (-3000, -2500), "Nayang Town": (0, -1500), "Hengzhou Town": (-1000, 0), "Yunbiao Town": (2500, 0),
+OFFS = {"Maling Town": (800, 1200), "Xiaoyi Town": (-1500, 2500), "Pingma Town": (-1500, 1500), "Liantang Town": (-1200, -1800),
+        "Mashan Town": (-3600, -2200), "Nayang Town": (-2000, 1800), "Hengzhou Town": (-1000, 0), "Yunbiao Town": (2500, 0),
         "Liujing Town": (500, 1500), "Taoxu Town": (1500, -1500), "Baihe Town": (-1500, 0)}
 
 
@@ -169,6 +169,13 @@ def q2_ablation():
     for lake, f1, sd, ae in (("Dongting", 0.765, 0.016, -0.298), ("Poyang", 0.844, 0.006, 0.164)):
         m = d.config.str.startswith("C45") & (d["test_region"] == lake)
         d.loc[m, ["F1", "F1_sd", "AreaErr"]] = [f1, sd, ae]
+    # B0 also uses 3 seeds (seeds 1 and 2 added by scripts/run_baseline_seeds.sh)
+    for t, lake in (("0", "Dongting"), ("1", "Poyang")):
+        rs = [pd.read_csv(P2 / f"B0_base_t{t}{s}" / "summary.csv").query("split == 'test'").iloc[0]
+              for s in ("", "_s1", "_s2")]
+        f1 = np.array([r.F1 for r in rs]); ae = np.array([r.RelAreaErr_agg for r in rs])
+        m = (d.config == "B0_base") & (d["test_region"] == lake)
+        d.loc[m, ["F1", "F1_sd", "AreaErr"]] = [f1.mean(), f1.std(ddof=1), ae.mean()]
     order = list(dict.fromkeys(d["name"]))
     fig, ax = plt.subplots(1, 2, figsize=(7.4, 3.3))
     for a, col, ttl in ((ax[0], "F1", "(a) Cross-lake F1"), (ax[1], "AreaErr", "(b) Relative area error")):
@@ -256,9 +263,10 @@ def _towns(ax, tw, ext, label=True):
         for _, r in tw.iterrows():
             p = r.geometry.representative_point()
             if ext[0] < p.x < ext[1] and ext[2] < p.y < ext[3]:
-                ax.text(p.x, p.y, TOWN_EN.get(r.town, r.town), fontsize=7.5, ha="center",
+                dx = -2800 if r.town == "Mashan Town" else 0
+                ax.text(p.x + dx, p.y, TOWN_EN.get(r.town, r.town), fontsize=7.5, ha="center",
                         fontweight="bold" if r.town in OFFICIAL else "normal",
-                        bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.5))
+                        bbox=dict(fc="white", ec="none", alpha=0.65, pad=0.5))
     ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3])
     ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
     frame(ax)
@@ -310,7 +318,10 @@ def q3_bars():
     ax[1].plot(range(6), vals, "o-", color=C["blue"])
     ax[1].axvspan(1.5, 2.0, color=C["red"], alpha=0.12); ax[1].text(1.55, 0.3, "breach\n07-06 09:20", fontsize=7.5, color=C["red"])
     for i, x in enumerate(vals):
-        ax[1].text(i + 0.1, x + 0.1, f"{x:.2f}", ha="left", va="bottom", fontsize=8)
+        dx = -0.05 if i == 0 else 0.1
+        dy = 0.18 if i == 0 else 0.1
+        ha = "center" if i == 0 else "left"
+        ax[1].text(i + dx, x + dy, f"{x:.2f}", ha=ha, va="bottom", fontsize=8)
     ax[1].set_xticks(range(6), tl, fontsize=8); ax[1].set_ylabel("Water surface (km²)"); ax[1].set_ylim(0, 3.8)
     ax[1].set_title("(b) Liulan Reservoir water surface")
     fig.tight_layout()
@@ -334,10 +345,10 @@ def q4_towns():
         p = r.geometry.representative_point()
         if ext[0] < p.x < ext[1] and ext[2] < p.y < ext[3]:
             dx, dy = OFFS.get(r.town, (0, 0))
-            ax[0].text(p.x + dx, p.y + dy, f"{TOWN_EN[r.town]}\n{gm[r['grade']]} · #{int(r['composite_rank'])}", fontsize=7,
+            ax[0].text(p.x + dx, p.y + dy, f"{TOWN_EN[r.town]}\n{gm[r['grade']]} · #{int(r['composite_rank'])}", fontsize=7.5,
                        ha="center", va="center", fontweight="bold" if r.town in OFFICIAL else "normal",
                        color="white" if r["composite_risk_r"] > 0.7 else "k",
-                       path_effects=[pe.withStroke(linewidth=2.2, foreground="k" if r["composite_risk_r"] > 0.7 else "white")])
+                       path_effects=[pe.withStroke(linewidth=2.4, foreground="k" if r["composite_risk_r"] > 0.7 else "white")])
     ax[0].set_xlim(ext[0], ext[1]); ax[0].set_ylim(ext[2], ext[3]); ax[0].set_xticks([]); ax[0].set_yticks([])
     ax[0].set_xlabel(""); ax[0].set_ylabel(""); frame(ax[0])
     ax[0].set_title("(a) Risk R, grade · rank (bold: reported)")

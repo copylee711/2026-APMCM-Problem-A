@@ -1,4 +1,4 @@
-"""修正第5问示意图 paper/figs/schem_p5.png 的 3×3 情景矩阵（评审意见）：
+"""修正第5问示意图 paper/figs/schem_p5.png 的 3×3 情景矩阵（评审意见），并把右栏 "by boat or drone" 改为 "by boat"：
 原图同一行三列的淹没范围逐列扩大、"contracted" 一行没有水，画错了变量。改为：
   每行淹没范围相同（contracted < base < expanded，取原图中三种大小的缩略图），
   列只改变道路断开阈值，用红色 × 表示断开的路段，断路数 50 m > 100 m > 200 m。
@@ -38,6 +38,13 @@ for r, thumb in rows.items():
             x0, y0, s = XS[c] + x, YS[r] + y, 6
             dr.line((x0 - s, y0 - s, x0 + s, y0 + s), fill=(214, 39, 40), width=3)
             dr.line((x0 - s, y0 + s, x0 + s, y0 - s), fill=(214, 39, 40), width=3)
+# 右栏 "by boat or drone" → "by boat"（模型只有舟艇接力，没有无人机）
+ox, oy = 1380, 150                                  # 右栏裁剪原点（相对整图）
+bg = out.getpixel((ox + 360, oy + 250))
+dr.rectangle((ox + 185, oy + 205, ox + 362, oy + 296), fill=bg)
+from PIL import ImageFont  # noqa: E402
+font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 31)
+dr.text((ox + 190, oy + 232), "by boat", font=font, fill=(40, 40, 40))
 out.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(F / "schem_p5.png", optimize=True)
 out.crop((790, 170, 1350, 680)).resize((1120, 1020)).save(F.parent / "polish" / "schem_p5_check.png")
 print("saved")

@@ -19,15 +19,17 @@ File & Purpose \\
 \texttt{flood/train\_unet.py} & U-Net training and evaluation (P1, P2) \\
 \texttt{flood/error\_analysis.py}, \texttt{flood/crossfit\_threshold.py} & error decomposition, cross-fitted threshold \\
 \texttt{flood/area\_ppi.py}, \texttt{flood/grading.py} & PPI / Olofsson area correction, grading \\
+\texttt{flood/late\_fusion.py} & late (decision-level) terrain fusion check (P2) \\
 \texttt{flood/hengzhou.py} & Hengzhou preprocessing and inference (P3) \\
 \texttt{flood/change\_lt1b.py}, \texttt{flood/change\_sar.py} & SAR change detection \\
-\texttt{flood/p3\_sampling.py}, \texttt{scripts/p3\_round3.py} & stratified sampling, third-labeller round, estimation \\
+\texttt{flood/p3\_sampling.py}, \texttt{scripts/p3\_round3.py}, \texttt{scripts/p3\_jz1\_sampling.py} & stratified sampling (LT-1B, third-labeller round, Jilin-1 exclusive check) \\
 \texttt{scripts/p3\_cd\_sens.py} & change-detection parameter sensitivity \\
 \texttt{flood/jz1\_flood.py}, \texttt{flood/township\_stats.py}, \texttt{flood/reservoir.py} & town statistics, reservoir \\
 \texttt{flood/q4\_impact.py}, \texttt{flood/q4\_assess.py} & exposure, accessibility, grading and risk (P4) \\
-\texttt{scripts/p4\_weight\_check.py} & facility-weight sensitivity \\
+\texttt{scripts/p4\_weight\_check.py}, \texttt{scripts/p4\_bldg\_terrain.py} & facility-weight, building and terrain sensitivity \\
 \texttt{flood/q5\_rescue.py} & two-stage stochastic model (P5) \\
 \texttt{scripts/p5\_extra.py} & map-free baseline, shelter closure, penalty weight, risk-weighted plan \\
+\texttt{scripts/p5\_realized.py} & test of fixed shelter plans on the flood observed on 7--8 July \\
 \texttt{flood/paper\_figs.py}, \texttt{scripts/fix\_schem\_p5.py} & figures \\
 \bottomrule
 \end{tabular}
@@ -36,6 +38,7 @@ File & Purpose \\
 \subsection*{D. Complete source code}
 All source code of the project is listed below, grouped by problem. For this English paper, comments, messages and Chinese field names in the code were translated into English; the program logic is unchanged (checked by comparing the syntax trees with the original files). The original, runnable code is identical apart from these strings and is provided in the support material. Credentials are read from a local \texttt{.env} file and are not part of the code.
 
-\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,showstringspaces=false,
-  literate={²}{{$^2$}}1 {–}{{--}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {±}{{$\pm$}}1}
+\newfontfamily\codefont{Consolas}
+\lstset{language=Python,basicstyle=\codefont\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,frame=single,showstringspaces=false,
+  literate={κ}{{$\kappa$}}1 {²}{{$^2$}}1 {–}{{--}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {±}{{$\pm$}}1}
 \input{sections/appendix_code_full}

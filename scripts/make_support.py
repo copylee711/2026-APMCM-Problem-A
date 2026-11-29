@@ -11,9 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TEAM = "Aapmcm26301936"
 OUT = ROOT / "submission" / f"{TEAM}fj.zip"
 SKIP_SUFFIX = {".pt", ".npz", ".npy", ".pyc", ".aux", ".log", ".toc", ".fls", ".fdb_latexmk", ".xdv", ".out", ".gz"}
-SKIP_PARTS = {"__pycache__", ".env",
-              "round1_backup", "round2_ai_backup"}   # 判读的旧版备份，已被定稿结果替代
-SKIP_NAMES = {"第3问判读第三轮.zip"}                 # 发给第三位队员的压缩包，内容与 round3/ 中的文件重复
+SKIP_PARTS = {"__pycache__", ".env", "chips", "sheets",
+              "round1_backup", "round2_ai_backup"}   # 判读的旧版备份与大体积切片
+SKIP_NAMES = {"第3问判读第三轮.zip", "polish_apply.py", "polish_flatten.py", "zh_check.py",
+              "paper_layout_check.py", "code_en_check.py", "appendix_code.py", "appendix_full.py",
+              "appendix_supp.py", "make_support.py", "appendix_code.tex", "label_jz1.html"}
 
 
 def files(src, dst):

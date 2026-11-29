@@ -1,0 +1,21 @@
+{
+ "train": "0",
+ "epochs": 40,
+ "bs": 16,
+ "lr": 0.001,
+ "encoder": "resnet34",
+ "weights": null,
+ "area_w": 0.0,
+ "seed": 1,
+ "sar_norm": "scene",
+ "name": "noimg_t0_s1",
+ "feats": "",
+ "aug_gain": 1.25,
+ "out": "p1_unet",
+ "drop": "",
+ "tex_mask": false,
+ "legacy": false,
+ "boundary": 0.0,
+ "boundary_r": 1,
+ "val": "att"
+}
